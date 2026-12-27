@@ -1,7 +1,7 @@
 'use strict';
 /* Lo que cambia entre la página web, la app de Android y el programa de Windows: versión, actualizar, pantalla y salir. */
 const PC=window.MochaPC||null,DROID=window.MochaAndroid||null,APP=PC?'pc':DROID?'android':null;
-const REPO='fdoahch-glitch/dino-crasher',BAJADAS='https://github.com/'+REPO+'/releases/latest';
+const REPO='fdoahch-glitch/dino-crasher',BAJADAS='https://github.com/'+REPO+'/tree/HEAD/descargas',ULTIMA='https://raw.githubusercontent.com/'+REPO+'/HEAD/descargas/version.json';
 const VERSION=PC?PC.version.replace(/\.0$/,''):DROID?DROID.version():'';
 /* ---------- actualizar ---------- */
 /* e: quieto, busca, aldia, nueva, baja, lista o pagina */
@@ -15,10 +15,9 @@ async function actualiza(){
   if(ACT.e=='nueva'){if(!PC){abre(ACT.url);toast('Bajando la '+ACT.v,'Al terminar, ábrela. Tu partida se conserva');return}
     ACT.e='baja';ACT.p=0;try{await PC.baja(p=>ACT.p=p);ACT.e='lista';toast('Versión '+ACT.v+' lista','Toca Instalar y abrir')}catch(e){ACT.e='nueva';toast('No se pudo bajar','Revisa tu internet y prueba otra vez')}return}
   ACT.e='busca';
-  try{const r=PC?await PC.busca():await fetch('https://api.github.com/repos/'+REPO+'/releases/latest',{cache:'no-store'}).then(async r=>({ok:r.ok,d:r.ok?await r.json():null}));
+  try{const r=PC?await PC.busca():await fetch(ULTIMA,{cache:'no-store'}).then(async r=>({ok:r.ok,d:r.ok?await r.json():null}));
     if(!r.ok){ACT.e='pagina';abre(BAJADAS);toast('Abrí las descargas','Entra con tu cuenta de GitHub. Tienes la '+VERSION);return}
-    const a=(r.d.assets||[]).find(a=>/\.apk$/.test(a.name)==!PC&&/\.(apk|exe)$/.test(a.name));
-    if(a&&masNueva(r.d.tag_name,VERSION)){ACT.v=r.d.tag_name.replace(/^v/,'');ACT.url=a.browser_download_url;ACT.e='nueva';toast('Hay una versión nueva','Toca Bajar la '+ACT.v)}else{ACT.e='aldia';toast('Estás al día','Tienes la versión '+VERSION);setTimeout(()=>{if(ACT.e=='aldia')ACT.e='quieto'},6000)}
+    if(masNueva(r.d.version,VERSION)){ACT.v=r.d.version;ACT.url='https://github.com/'+REPO+'/raw/HEAD/descargas/'+r.d.apk;ACT.e='nueva';toast('Hay una versión nueva','Toca Bajar la '+ACT.v)}else{ACT.e='aldia';toast('Estás al día','Tienes la versión '+VERSION);setTimeout(()=>{if(ACT.e=='aldia')ACT.e='quieto'},6000)}
   }catch(e){ACT.e='quieto';toast('Sin conexión','Para actualizar se necesita internet')}}
 /* ---------- pantalla completa ---------- */
 const puedeLlena=()=>APP!='android'&&(PC||document.documentElement.requestFullscreen);

@@ -1,21 +1,26 @@
-# Prueba el instalador en un Windows de verdad. Solo corre cuando se pide a mano.
+# Arma el instalador y lo prueba en un Windows de verdad. Solo corre cuando se pide a mano.
 name: Prueba en Windows
-on:
-  workflow_dispatch:
-    inputs:
-      version: {description: 'Versión publicada, por ejemplo v2.16', required: true}
-permissions: {contents: write}
+on: workflow_dispatch
+permissions: {contents: read}
 jobs:
-  instala:
-    runs-on: windows-latest
+  arma:
+    runs-on: ubuntu-latest
     timeout-minutes: 15
-    env: {GH_TOKEN: '${{ github.token }}', V: '${{ inputs.version }}'}
     steps:
       - uses: actions/checkout@v4
-      - shell: pwsh
-        run: |
-          gh release download $env:V --pattern '*.exe' --dir baja
-          node tests/windows.js (Get-ChildItem baja/*.exe).FullName
-      - if: always()
-        shell: pwsh
-        run: if (Test-Path windows.jpg) { gh release upload $env:V windows.jpg --clobber }
+        with: {fetch-depth: 0}
+      - run: |
+          sudo apt-get update -q && sudo apt-get install -yq nsis
+          curl -sSfLO https://github.com/electron/electron/releases/download/v45.8.2/electron-v45.8.2-win32-x64.zip
+          mkdir sale && ELECTRON=$PWD/electron-v45.8.2-win32-x64.zip sh pc/compila.sh sale/MochaDinos-Instalar.exe
+      - uses: actions/upload-artifact@v4
+        with: {name: instalador, path: sale, retention-days: 1, compression-level: 0}
+  prueba:
+    needs: arma
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {name: instalador, path: baja}
+      - run: node tests/windows.js baja/MochaDinos-Instalar.exe baja/MochaDinos-Actualizar.exe

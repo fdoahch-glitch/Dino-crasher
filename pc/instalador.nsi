@@ -1,4 +1,5 @@
 ; Instalador de Mocha Dinos para Windows. Se instala solo para la persona que lo abre, sin pedir permisos de administrador.
+; Con -DSOLOJUEGO arma el actualizador: cambia solo el juego de un programa ya instalado, y pesa menos de 1 MB.
 ; Instalarlo encima actualiza el juego. La partida vive en %APPDATA%\MochaDinos y nunca se toca.
 Unicode true
 !include MUI2.nsh
@@ -46,11 +47,23 @@ VIAddVersionKey "LegalCopyright" "Mocha Dinos"
 
 Section
   SetShellVarContext current
+!ifdef SOLOJUEGO
+  ${IfNot} ${FileExists} "$INSTDIR\MochaDinos.exe"
+    MessageBox MB_OK|MB_ICONEXCLAMATION "Primero instala Mocha Dinos con MochaDinos-Instalar.exe. Este archivo solo actualiza el juego." /SD IDOK
+    Abort
+  ${EndIf}
+!endif
   !insertmacro ESPERA
-  RMDir /r "$INSTDIR\resources"
+  RMDir /r "$INSTDIR\resources\app"
+!ifdef SOLOJUEGO
+  SetOutPath "$INSTDIR\resources\app"
+  File /r "${CARPETA}/resources/app/*"
+  SetOutPath "$INSTDIR"
+!else
   RMDir /r "$INSTDIR\locales"
   SetOutPath "$INSTDIR"
   File /r "${CARPETA}/*"
+!endif
   WriteUninstaller "$INSTDIR\Desinstalar.exe"
   CreateShortCut "$DESKTOP\Mocha Dinos.lnk" "$INSTDIR\MochaDinos.exe"
   CreateShortCut "$SMPROGRAMS\Mocha Dinos.lnk" "$INSTDIR\MochaDinos.exe"

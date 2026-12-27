@@ -32,7 +32,7 @@ public class Juego extends Activity {
   /* Dirección reservada por Google para archivos internos. No cambiarla: la partida guardada depende de ella. */
   private static final String CASA = "https://appassets.androidplatform.net/";
   /* lo único de internet que se permite: preguntar por la última versión y abrir las descargas del juego */
-  private static final String VERSIONES = "https://api.github.com/repos/fdoahch-glitch/dino-crasher/releases/latest";
+  private static final String VERSIONES = "https://raw.githubusercontent.com/fdoahch-glitch/dino-crasher/HEAD/descargas/version.json";
   private static final String BAJADAS = "https://github.com/fdoahch-glitch/dino-crasher/";
   private WebView web;
   private long atras = -10000;

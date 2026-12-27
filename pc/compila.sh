@@ -2,6 +2,7 @@
 # Arma el instalador de Windows con el juego completo adentro.
 # Necesita node, npm, makensis (paquete nsis) y el Electron oficial para Windows:
 #   ELECTRON=ruta/electron-vXX-win32-x64.zip sh pc/compila.sh salida.exe
+# Junto al instalador deja MochaDinos-Actualizar.exe, que trae solo el juego y va en descargas/ con su version.json.
 # Con CARPETA=ruta además deja ahí el programa sin instalar.
 set -e
 D=$(cd "$(dirname "$0")" && pwd); R=$(dirname "$D"); T=$(mktemp -d); O=${1:-MochaDinos-Instalar.exe}
@@ -17,5 +18,7 @@ mv "$P/electron.exe" "$P/MochaDinos.exe"
 (cd "$T" && npm init -y >/dev/null && npm i --silent --no-audit --no-fund resedit@3.1.1)
 cp "$D/marca.mjs" "$T/"; node "$T/marca.mjs" "$P/MochaDinos.exe" "$D/icono.ico" "$VN"
 makensis -V2 -DSALIDA="$O" -DCARPETA="$P" -DVERSION="$VN" -DICONO="$D/icono.ico" "$D/instalador.nsi"
+U=$(dirname "$O")/MochaDinos-Actualizar.exe
+makensis -V2 -DSOLOJUEGO -DSALIDA="$U" -DCARPETA="$P" -DVERSION="$VN" -DICONO="$D/icono.ico" "$D/instalador.nsi"
 if [ -n "$CARPETA" ]; then mkdir -p "$CARPETA"; cp -r "$P/." "$CARPETA/"; fi
 rm -rf "$T"; echo "OK $O versión $VN"
