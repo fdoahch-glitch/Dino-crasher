@@ -122,7 +122,7 @@ function buildBg(name){
   bgL={L,g,top:T.top?mk(1500,-20,230,.8,s+11,T.top):null,fg:T.fg?mk(1500,-150,60,1.45,91,(c,R)=>{[[90,1],[560,.8],[1010,1.1]].forEach(([x,k])=>{for(const[a,b,l]of[[-2.7,-.8,150],[-2.2,-.8,170],[-1.65,.3,165],[-1.05,.8,175],[-.5,.8,150]])fern(c,x,50,l*k,a,b,'#0f3a37','#17504a')})}):null};
   if(T.ray){rayC=lienzo(W/2|0,(GY+90)/2);const r=rayC.getContext('2d');r.scale(.5,.5);for(const[x,w,a]of[[.1,60,.34],[.28,110,.28],[.52,50,.32],[.7,130,.25],[.95,70,.3]]){const g=r.createLinearGradient(0,0,0,GY+90);g.addColorStop(0,`rgba(255,247,180,${a})`);g.addColorStop(1,'rgba(255,247,180,0)');r.fillStyle=g;const u=x*W+90;r.fill(poly([u,-10],[u+w*.6,-10],[u+w-230,GY+90],[u-w*.6-270,GY+90]))}rayC=foto(rayC)}else rayC=null;
 }
-const motes=Array.from({length:26},(_,i)=>({x:Math.random(),y:Math.random(),s:1.5+Math.random()*2.5,p:i}));
+const motes=Array.from({length:64},(_,i)=>({x:Math.random(),y:Math.random(),s:1.5+Math.random()*2.5,p:i}));
 /* gr: sin color; a y b: franja que se va a ver, en píxeles de pantalla */
 function drawBg(X,cam,t,gr,a,b){
   const k=gr?'cg':'cc',Y1=GY+14;let Q=bgT[k];
@@ -134,9 +134,9 @@ function drawBg(X,cam,t,gr,a,b){
 }
 function drawFront(X,cam,t){
   const k=bgT.part,A={hojas:['#8fc94f',34,-22],hojasR:['#f0903a',40,-26],petalos:['#ff9ec0',26,-18],nieve:['#fff',46,-14],ceniza:['#ffd0a0',18,-20],brasas:['#ff9a3a',-40,8],viento:['#fff3cf',4,-170],agua:['#e8fbff',10,-6],motas:['#fff6c0',-7,6],gaviota:['#fff',4,-40]}[k]||['#fff',-7,6];
-  for(const m of motes){const x=(((m.x*W+Math.sin(t*.7+m.p)*26-cam*.5+t*A[2])%W)+W)%W,y=((m.y*H+t*A[1]*(.7+m.s*.2))%H+H)%H;
+  const cu=[16,26,64][FX];for(let i=0;i<cu;i++){const m=motes[i],x=(((m.x*W+Math.sin(t*.7+m.p)*26-cam*.5+t*A[2])%W)+W)%W,y=((m.y*H+t*A[1]*(.7+m.s*.2))%H+H)%H;
     if(k=='hojas'||k=='hojasR'||k=='petalos'){leaf(X,x,y,13,5,Math.sin(t*2+m.p)*1.2);X.fillStyle=A[0];X.fill();X.lineWidth=1.5;X.strokeStyle='#0006';X.stroke()}
     else if(k=='viento'){X.globalAlpha=.3;X.fillStyle=A[0];X.fillRect(x,y,60,2);X.globalAlpha=1}
     else{X.globalAlpha=.5+Math.sin(t*2+m.p)*.35;X.fillStyle=A[0];X.beginPath();X.arc(x,y,m.s*(k=='nieve'?1.5:1),0,7);X.fill();X.globalAlpha=1}}
-  if(bgL.fg)put(X,bgL.fg,cam,H);
+  if(bgL.fg)put(X,bgL.fg,cam,H);if(FX>1)cerquita(X,cam,t,A[0]);
 }

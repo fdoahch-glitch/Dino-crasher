@@ -27,7 +27,7 @@ function cargaParte(n){const S=g.S0,Q=parteDe(S,n),N=nPartes(S.i),ult=n==N-1,R=r
     for(let i=0;i<2;i++)g.props.push(aldeano(R,300+(g.len-600)*(i+R())/2,22,1));ponerVida(rng(S.i*131+n*17+5));ponerMomentos(rng(S.i*77+n*29+3))}
   g.nEv=g.ev.length;Snd.music(ult&&S.i>=33?'final':[S.i>=33?'misterio':['cueca','cueca','batalla','cumbia','misterio','cueca','misterio','hielo','final'][S.w-1],'batalla',['cumbia','andino','sirilla','playa'][S.w%4],'cueca',['andino','playa','tormenta'][S.w%3],'tormenta'][n%6]);
   g.ps[0].cd.ck={i:S.i,n,t:g.ins?1:0,d:g.dmin};store();
-  if(S.tut&&!n&&!g.ins)g.tips=showTouch()?[[1.2,'Palanca suave: caminar. A fondo: correr'],[7,'Golpe, Golpe, Golpe. ¡Y Golpe, Fuerte levanta!'],[15,'Escudo en movimiento es una voltereta'],[24,'Botón ★ lleno: poder especial']]:[[1.2,'Muévete. Doble toque para correr'],[7,'Golpe ×3 es combo. Golpe y Fuerte levanta'],[15,'Voltereta para esquivar justo a tiempo'],[24,'Con el humor lleno, usa tu poder']]}
+  if(S.tut&&!n&&!g.ins)g.tips=showTouch()?[[1.2,'Palanca suave: caminar. A fondo: correr'],[7,'Golpe, Golpe, Golpe. ¡Y Golpe, Fuerte levanta!'],[15,'Escudo en movimiento es una voltereta'],[24,'Botón ★ lleno: poder especial']]:[[1.2,'Muévete. Doble toque para correr'],[7,`Golpe (${nomBoton('L')}) ×3 es combo. Golpe y Fuerte (${nomBoton('H')}) levanta`],[15,`Voltereta (${nomBoton('R')}) para esquivar justo a tiempo`],[24,`Con el humor lleno, usa tu poder (${nomBoton('E')})`]]}
 /* siguiente parte: se da vuelta la página del Libro */
 function finParte(){if(g.sale)return;g.sale=1;for(const p of g.ps){fest(p,pick(['brazo','baile']),1.5);p.pad.q.length=0}gx('ok');g.cfT=g.len;g.later(1.1,()=>pagina(g.parte+1))}
 function pagina(n){gx('pagina');Game.pag={t:0,n,Q:parteDe(g.S0,n),N:nPartes(g.S0.i),S:g.S0,done:0}}
@@ -122,7 +122,7 @@ function drawGris(X,cam){g.cf=lerp(g.cf,g.cfT,1-Math.exp(-DT*3.2));const x=g.cf-
 /* ---------- clima ---------- */
 const TINTE={a:['#ff9ac8',.13],t:['#ff7a2a',.17],n:['#1a1a6a',.22],b:['#e8eef4',.2],l:['#2a4a7a',.2]};
 function drawClima(X){const k=g.cl,T=TINTE[k];if(T){X.globalAlpha=T[1];X.fillStyle=T[0];X.fillRect(-20,-20,W+40,H+40);X.globalAlpha=1}
-  if(k=='l'){X.strokeStyle='#d8f0ff';X.lineWidth=2;X.globalAlpha=.55;X.beginPath();for(let i=0;i<70;i++){const x=((i*97-time*260-g.cam*.6)%(W+80)+W+80)%(W+80)-40,y=(i*53+time*1100)%(H+60)-30;X.moveTo(x,y);X.lineTo(x-7,y+26)}X.stroke();X.globalAlpha=1}
+  if(k=='l'){X.strokeStyle='#d8f0ff';X.lineWidth=2;X.globalAlpha=.55;X.beginPath();for(let i=0,n=[45,70,150][FX];i<n;i++){const x=((i*97-time*260-g.cam*.6)%(W+80)+W+80)%(W+80)-40,y=(i*53+time*1100)%(H+60)-30;X.moveTo(x,y);X.lineTo(x-7,y+26)}X.stroke();X.globalAlpha=1;if(FX>1)salpica(X)}
   if(k=='b'){X.fillStyle='#f2f6fa';for(let i=0;i<9;i++){const x=((i*211+time*(14+i*2)-g.cam*.35)%(W+500)+W+500)%(W+500)-250;X.globalAlpha=.17;X.beginPath();X.ellipse(x,GY-30+(i*67%230),230,38,0,0,7);X.fill()}X.globalAlpha=1}
   if(k=='v'){X.strokeStyle='#fff';X.lineWidth=3;X.globalAlpha=.4;X.beginPath();for(let i=0;i<14;i++){const x=((i*191-time*620)%(W+300)+W+300)%(W+300)-150,y=(i*83)%H;X.moveTo(x,y);X.quadraticCurveTo(x+60,y-9,x+130,y+4)}X.stroke();X.globalAlpha=1}}
 /* ---------- dibujo de jaulas, tótems y demás ---------- */

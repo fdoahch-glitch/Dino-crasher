@@ -2,15 +2,21 @@ package cl.mochadinos.juego;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.content.ActivityNotFoundException;
+import android.content.Intent;
 import android.content.pm.PackageInfo;
+import android.content.pm.PackageManager;
 import android.graphics.Color;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.SystemClock;
+import android.view.Display;
 import android.view.View;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 import android.view.WindowManager;
+import android.webkit.JavascriptInterface;
 import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
@@ -21,10 +27,13 @@ import android.widget.Toast;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 
-/** Muestra el juego, que viene completo dentro de la app. No usa internet. */
+/** Muestra el juego, que viene completo dentro de la app. Solo usa internet al tocar «Actualizar». */
 public class Juego extends Activity {
   /* Dirección reservada por Google para archivos internos. No cambiarla: la partida guardada depende de ella. */
   private static final String CASA = "https://appassets.androidplatform.net/";
+  /* lo único de internet que se permite: preguntar por la última versión y abrir las descargas del juego */
+  private static final String VERSIONES = "https://api.github.com/repos/fdoahch-glitch/dino-crasher/releases/latest";
+  private static final String BAJADAS = "https://github.com/fdoahch-glitch/dino-crasher/";
   private WebView web;
   private long atras = -10000;
   private int caidas;
@@ -37,8 +46,34 @@ public class Juego extends Activity {
       p.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
       getWindow().setAttributes(p);
     }
+    rapida();
     abre();
     if (motor() < 99) avisa("Tu celular tiene un componente antiguo y el juego puede verse mal. Actualiza «Android System WebView» y «Chrome» en Play Store.");
+  }
+
+  /* pide a la pantalla todos los cuadros por segundo que tenga, sin cambiar la resolución */
+  private void rapida() {
+    Display d = getWindowManager().getDefaultDisplay();
+    Display.Mode m = d.getMode();
+    for (Display.Mode x : d.getSupportedModes())
+      if (x.getPhysicalWidth() == m.getPhysicalWidth() && x.getPhysicalHeight() == m.getPhysicalHeight() && x.getRefreshRate() > m.getRefreshRate()) m = x;
+    WindowManager.LayoutParams p = getWindow().getAttributes();
+    p.preferredDisplayModeId = m.getModeId();
+    getWindow().setAttributes(p);
+  }
+
+  /* lo que el juego puede pedirle a la app */
+  private class Puente {
+    @JavascriptInterface public String version() {
+      try { return getPackageManager().getPackageInfo(getPackageName(), 0).versionName; } catch (PackageManager.NameNotFoundException e) { return ""; }
+    }
+
+    @JavascriptInterface public void abre(String u) {
+      if (u == null || !u.startsWith(BAJADAS)) return;
+      runOnUiThread(() -> {
+        try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(u))); } catch (ActivityNotFoundException e) { avisa("No hay un navegador para abrir las descargas."); }
+      });
+    }
   }
 
   /* versión del navegador interno de Android, que es el que dibuja el juego */
@@ -64,6 +99,7 @@ public class Juego extends Activity {
     s.setSupportZoom(false);
     s.setTextZoom(100);
     s.setUserAgentString(s.getUserAgentString() + " MochaApp");
+    web.addJavascriptInterface(new Puente(), "MochaAndroid");
     web.setWebViewClient(new Cliente());
     setContentView(web);
     web.requestFocus();
@@ -74,6 +110,7 @@ public class Juego extends Activity {
   private class Cliente extends WebViewClient {
     @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
       String u = r.getUrl().toString();
+      if (u.equals(VERSIONES)) return null;
       if (u.startsWith(CASA)) {
         String ruta = r.getUrl().getPath().substring(1);
         try {

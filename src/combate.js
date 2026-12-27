@@ -25,7 +25,7 @@ function hurtP(p,d,o={}){if(p.ally)return hurtAliado(p,d);
     gx('block');fxSpark(p.x+p.f*50,p.z,p.y-90,'#fff',6);p.vx=-p.f*(o.kb||120)*.6;p.bt=.2;if(o.st=='gaze')return false;d*=.04;p.hp=Math.max(1,p.hp-d);return false}
   if(p.mon)return montaGolpe(p,sx);
   if(o.st=='gaze'){if(!face)return false;o={...o,st:'pet'}}
-  d=Math.max(1,Math.round(d*p.s.res*(p.big>0||p.don&&p.don.k=='lana'?.5:1)*g.dm*rnd(.9,1.1)));p.hp-=d;gx('hurt');fxNum(p.x,p.z,p.y-170,d,'#ff6a5a');fxSpark(p.x,p.z,p.y-80,'#ffb0a0',5);g.shake=Math.max(g.shake,5);p.combo=0;p.grab=null;p.fest=null;addPw(p,3);g.ay=.8;
+  d=Math.max(1,Math.round(d*p.s.res*(p.big>0||p.don&&p.don.k=='lana'?.5:1)*g.dm*rnd(.9,1.1)));p.hp-=d;gx('hurt');vibra(p.i,.65,150);fxNum(p.x,p.z,p.y-170,d,'#ff6a5a');fxSpark(p.x,p.z,p.y-80,'#ffb0a0',5);g.shake=Math.max(g.shake,5);p.combo=0;p.grab=null;p.fest=null;addPw(p,3);g.ay=.8;
   const kf=sgn(p.x-sx);
   if(p.hp<=0&&!sieteVidas(p)){p.hp=0;p.st='dead';p.vy=-420;p.y-=1;p.vx=kf*240;p.atk=null;p.rev=0;gx('die');fxText(p.x,p.z,p.y-200,pick(['¡CHUTA!','¡ME CAIGO!','¡NOOO!']),'#ff6a5a');burla(p);return true}
   if((o.st=='frz'&&p.y==0&&!p.s.fx.warm&&!(g.t<p.nofrz))||o.st=='pet'){if(o.st=='frz')p.nofrz=g.t+5;setHurt(p,o.st,o.st=='pet'?1.8:.85);p.vx=0;gx('ice');return true}

@@ -68,7 +68,7 @@ const near=(e)=>{if(g.aliado&&!e.boss&&(e.al===undefined?e.al=rnd()<.5:e.al))ret
 /* Dibujos en caché. Cada pose se dibuja una vez, a la resolución exacta de la pantalla, y se recorta a su tamaño real:
    ocupa menos memoria y al celular le cuesta mucho menos pintarla que volver a trazar todas sus piezas. */
 const SPR={m:new Map(),px:0,get(k){const s=this.m.get(k);if(s){this.m.delete(k);this.m.set(k,s)}return s},clear(){this.m.clear();this.px=0},get size(){return this.m.size},
- set(k,s){this.m.set(k,s);this.px+=s.n;for(const[q,v]of this.m){if(this.px<24e6||q==k)break;this.m.delete(q);this.px-=v.n}}};
+ set(k,s){this.m.set(k,s);this.px+=s.n;for(const[q,v]of this.m){if(this.px<24e6*clamp(PX*PX/2.56,1,3.6)||q==k)break;this.m.delete(q);this.px-=v.n}}};
 const MED={s:null,k:.14};
 /* recorta: caja [x,y,ancho,alto] donde podría caer el dibujo; f lo pinta con el origen en 0,0; q es la escala final */
 function estampa(k,x,y,w,h,q,f){let s=SPR.get(k);if(s)return s;const m=MED.k;if(!MED.s){MED.s=document.createElement('canvas');MED.s.width=112;MED.s.height=112;MED.x=MED.s.getContext('2d',{willReadFrequently:true})}
@@ -121,7 +121,7 @@ function stepWorld(dt){
   for(const o of g.eff){o.t+=dt;o.upd&&o.upd(o,dt)}g.eff=g.eff.filter(o=>o.t<o.life);
   stepShots(dt);
   for(const k of g.pick){k.t+=dt;if(k.y<0||k.vy<0){k.vy+=1300*dt;k.y+=k.vy*dt;k.x+=k.vx*dt;if(k.y>=0){k.y=0;k.vy=k.vy>240?-k.vy*.4:0}}k.x=clamp(k.x,g.cam+30,g.cam+W-30);if(k.t>.35)for(const p of g.ps)if(p.st!='dead'&&Math.abs(p.x-k.x)<50&&Math.abs(p.z-k.z)<34&&p.y>-90)takePick(k,p)}g.pick=g.pick.filter(k=>!k.got&&(k.t<14||['arma','llavecita','ingre'].includes(k.k)||k.k=='mascota'));
-  for(const b of g.fx){b.l-=dt;b.x+=b.vx*dt;b.y+=b.vy*dt;if(b.k=='num')b.vy+=420*dt;if(b.k=='bit')b.vy+=1200*dt;if(b.k=='puff')b.vx*=1-3*dt}g.fx=g.fx.filter(b=>b.l>0);
+  for(const b of g.fx){b.l-=dt;b.x+=b.vx*dt;b.y+=b.vy*dt;if(b.k=='num')b.vy+=420*dt;if(b.k=='bit')b.vy+=1200*dt;if(b.k=='hoja'){b.vy+=330*dt;b.vx*=1-2*dt}if(b.k=='puff')b.vx*=1-3*dt}g.fx=g.fx.filter(b=>b.l>0);
   if(g.fiesta>0)g.fiesta-=dt;for(const q of g.props){if(q.sh>0)q.sh-=dt;if(q.ald)stepAld(q,dt);if(q.k=='npc'){q.ouch-=dt;if(q.y<0){q.vy+=1700*dt;q.y=Math.min(0,q.y+q.vy*dt)}}}stepVida(dt);stepEntrada(dt);stepPlat(dt);
   if(g.tips&&g.tips.length&&g.t>g.tips[0][0])fxBanner('',g.tips.shift()[1]);
   director(dt);

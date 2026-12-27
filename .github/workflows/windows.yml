@@ -1,0 +1,21 @@
+# Prueba el instalador en un Windows de verdad. Solo corre cuando se pide a mano.
+name: Prueba en Windows
+on:
+  workflow_dispatch:
+    inputs:
+      version: {description: 'Versión publicada, por ejemplo v2.16', required: true}
+permissions: {contents: write}
+jobs:
+  instala:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    env: {GH_TOKEN: '${{ github.token }}', V: '${{ inputs.version }}'}
+    steps:
+      - uses: actions/checkout@v4
+      - shell: pwsh
+        run: |
+          gh release download $env:V --pattern '*.exe' --dir baja
+          node tests/windows.js (Get-ChildItem baja/*.exe).FullName
+      - if: always()
+        shell: pwsh
+        run: if (Test-Path windows.jpg) { gh release upload $env:V windows.jpg --clobber }

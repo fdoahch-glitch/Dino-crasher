@@ -75,10 +75,10 @@ const SON=[[[0,'music:cueca'],[1.7,'magic'],[7,'swing2'],[7.6,'risa']],[[3.6,'ta
 let PELI=null;function pelicula(then){PELI={i:0,t:0,then,s:0};go2('peli')}
 SCR.peli=X=>{const P=PELI;if(!P){go2('title');return}const S=BOSTEZO[P.i],a=P.t;P.t+=DT;for(const[t,k]of SON[P.i])if(t>=a&&t<P.t){if(k.startsWith('music:'))Snd.music(k.slice(6)||null);else gx(k)}
   S.f(X,P.t);if(S.gris)gris(X,S.gris(P.t)*.94);
-  // franjas de cine y fundidos
-  X.fillStyle='#120a1c';X.fillRect(0,0,W,38);X.fillRect(0,H-38,W,38);const f=Math.max(0,1-P.t/.35,1-(S.d-P.t)/.35);if(f>0)dim(X,Math.min(1,f),'#120a1c');
-  const fin=()=>{const f=P.then;PELI=null;Snd.music('menu');f()};if(btn(X,'skip',W-150,H-66,134,50,'Saltar',{c:'g',n:24})||UI.back){fin();return}
-  if((UI.any||(click&&click.y<H-80))&&P.t>.8){click=null;P.t=S.d}
+  // a pantalla completa, con fundidos entre tomas
+  const f=Math.max(0,1-P.t/.35,1-(S.d-P.t)/.35);if(f>0)dim(X,Math.min(1,f),'#120a1c');
+  const fin=()=>{const f=P.then;PELI=null;Snd.music('menu');f()};// solo se omite con el botón (o Esc, o el botón de volver del mando): tocar la pantalla u otra tecla no cambia nada
+  UI.ok=UI.foc=null;const pad=lastIn=='pad',tecla=lastIn=='key';if(btn(X,'skip',W-(pad||tecla?186:150),H-66,pad||tecla?170:134,50,'Omitir',{c:'g',n:24,dx:pad||tecla?22:0,draw:pad?(X,w)=>dibBoton(X,MANDO=='nin'?0:1,-w/2+28,0,14):tecla?(X,w)=>dibTecla(X,'Esc',-w/2+32,0,26):0})||UI.back){fin();return}
   if(P.t>=S.d){P.i++;P.t=0;if(P.i>=BOSTEZO.length)fin()}};
 /* ---------- conversaciones con actuación ---------- */
 SCR.story=X=>{const S=STO,[th,who,s,ex]=S.L[S.i],fin=S.t*34>=s.length;if(S.tt===undefined)S.tt=0;S.tt+=DT;S.t+=DT;if(S.li!==S.i+th){if(S.lth!==th){S.lth=th;S.en={}}S.li=S.i+th}scene(th);
@@ -91,4 +91,4 @@ SCR.story=X=>{const S=STO,[th,who,s,ex]=S.L[S.i],fin=S.t*34>=s.length;if(S.tt===
   if(ex&&ex.gema!==undefined){const k=suave(S.t/.8),y=-150-k*60+Math.sin(time*3)*8,col=GEMAS[ex.gema][1];luz(X,()=>{const q=X.createRadialGradient(wx+70,y,6,wx+70,y,210*k+1);q.addColorStop(0,col);q.addColorStop(1,'#0000');X.globalAlpha=.7;X.fillStyle=q;X.fillRect(wx-200,y-260,560,520)});gema(X,wx+70,y,col,2.6*k);for(let i=0;i<8;i++)destello(X,wx+70+Math.cos(i+time*2)*90*k,y+Math.sin(i+time*2)*70*k,6,'#fff')}
   X.restore();drawFront(X,120,time);X.restore();
   const bh=140,bw=Math.min(W-60,1040),x=W/2-bw/2,y=H-bh-16,nw=Math.max(180,WHO[who][0].length*17+40);plank(X,x,y,bw,bh,'#fffdf2','#e0d4b4',22);plank(X,x+24,y-28,nw,48,...COL[who=='brujo'?'p':who=='sabio'?'z':'a'],14,5);txt(X,WHO[who][0],x+24+nw/2,y-3,28,'#fff','center',{max:nw-16});para(X,s.slice(0,Math.ceil(S.t*34)),x+34,y+52,28,bw-190,INK,'left',{b:1,flat:1});if(!fin&&(S.t*34|0)%3==0)gx('talk');
-  const cierra=()=>{STO=null;S.then()};if(btn(X,'skip',W-170,16,150,54,'Saltar',{c:'g',n:26})||UI.back){cierra();return}const next=btn(X,'next',x+bw-140,y+bh-68,120,54,S.i==S.L.length-1?'Listo':'Sigue',{c:'v',n:26});UI.def='next';if(next||click){click=null;if(!fin)S.t=99;else if(S.i<S.L.length-1){S.i++;S.t=0;gx(S.L[S.i][3]?'lvl':'ui')}else cierra()}};
+  const cierra=()=>{STO=null;S.then()};if(btn(X,'skip',W-170,16,150,54,'Omitir',{c:'g',n:26})||UI.back){cierra();return}const next=btn(X,'next',x+bw-140,y+bh-68,120,54,S.i==S.L.length-1?'Listo':'Sigue',{c:'v',n:26});UI.def='next';if(next||click){click=null;if(!fin)S.t=99;else if(S.i<S.L.length-1){S.i++;S.t=0;gx(S.L[S.i][3]?'lvl':'ui')}else cierra()}};

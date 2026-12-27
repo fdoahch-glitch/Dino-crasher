@@ -1,0 +1,41 @@
+'use strict';
+/* Programa de Windows: abre el juego, que viene completo adentro, en su propia ventana. Solo usa internet al tocar «Actualizar». */
+const {app,BrowserWindow,protocol,net,ipcMain,shell,powerSaveBlocker,Menu}=require('electron');
+const path=require('path'),fs=require('fs'),{pathToFileURL}=require('url'),{spawn}=require('child_process'),crypto=require('crypto');
+const REPO='fdoahch-glitch/dino-crasher',WEB='https://github.com/'+REPO+'/',API=process.env.MOCHA_API||'https://api.github.com/repos/'+REPO+'/releases/latest';
+/* La partida guardada depende de esta carpeta y de la dirección mocha://juego. No cambiarlas. */
+app.setPath('userData',path.join(app.getPath('appData'),'MochaDinos'));
+const CASA='mocha://juego/',JUEGO=path.join(__dirname,'juego'),AJUSTES=path.join(app.getPath('userData'),'programa.json');
+let aj={llena:true,libre:false};try{aj={...aj,...JSON.parse(fs.readFileSync(AJUSTES,'utf8'))}}catch(e){}
+const guarda=()=>{try{fs.mkdirSync(path.dirname(AJUSTES),{recursive:true});fs.writeFileSync(AJUSTES,JSON.stringify(aj))}catch(e){}};
+protocol.registerSchemesAsPrivileged([{scheme:'mocha',privileges:{standard:true,secure:true,supportFetchAPI:true}}]);
+app.commandLine.appendSwitch('force_high_performance_gpu');app.commandLine.appendSwitch('ignore-gpu-blocklist');app.commandLine.appendSwitch('disable-component-update');
+if(aj.libre){app.commandLine.appendSwitch('disable-frame-rate-limit');app.commandLine.appendSwitch('disable-gpu-vsync')}
+let v=null,nueva=null,bajado=null;
+if(!app.requestSingleInstanceLock())app.quit();else{
+  app.on('second-instance',()=>{if(v){if(v.isMinimized())v.restore();v.focus()}});
+  app.whenReady().then(()=>{
+    protocol.handle('mocha',r=>{const u=new URL(r.url),f=path.normalize(path.join(JUEGO,decodeURIComponent(u.pathname)));if(u.host!='juego'||!f.startsWith(JUEGO+path.sep))return new Response('No existe',{status:404});return net.fetch(pathToFileURL(f).toString()).catch(()=>new Response('No existe',{status:404}))});
+    Menu.setApplicationMenu(null);powerSaveBlocker.start('prevent-display-sleep');ventana()});
+  app.on('window-all-closed',()=>app.quit())}
+function ventana(){
+  v=new BrowserWindow({width:1280,height:720,minWidth:640,minHeight:360,useContentSize:true,fullscreen:aj.llena,backgroundColor:'#1b1030',title:'Mocha Dinos',show:false,
+    webPreferences:{preload:path.join(__dirname,'puente.js'),contextIsolation:true,sandbox:true,spellcheck:false,nodeIntegration:false,autoplayPolicy:'no-user-gesture-required',additionalArguments:['--mocha-version='+app.getVersion()]}});
+  v.once('ready-to-show',()=>v.show());
+  const w=v.webContents;w.setWindowOpenHandler(()=>({action:'deny'}));w.on('will-navigate',e=>e.preventDefault());w.session.setPermissionRequestHandler((_,p,ok)=>ok(p=='fullscreen'));
+  w.on('before-input-event',(e,i)=>{if(i.type=='keyDown'&&!i.isAutoRepeat&&(i.key=='F11'||i.alt&&i.key=='Enter')){e.preventDefault();pantalla()}});
+  w.on('render-process-gone',(_,d)=>{if(d.reason!='clean-exit')w.reload()});
+  v.loadURL(CASA+'index.html')}
+function pantalla(){aj.llena=!v.isFullScreen();v.setFullScreen(aj.llena);guarda()}
+ipcMain.on('pantalla',pantalla);ipcMain.on('salir',()=>app.quit());
+ipcMain.on('limite',(e,b)=>{const cambia=aj.libre!=!!b;aj.libre=!!b;if(cambia)guarda();e.returnValue=!!b&&!app.commandLine.hasSwitch('disable-gpu-vsync')});
+ipcMain.on('abre',(_,u)=>{if(typeof u=='string'&&u.startsWith(WEB))shell.openExternal(u)});
+/* ---------- actualizar ---------- */
+ipcMain.handle('busca',async()=>{const r=await net.fetch(API,{headers:{accept:'application/vnd.github+json'},cache:'no-store'});if(!r.ok)return{ok:false};const d=await r.json();nueva=(d.assets||[]).find(a=>/\.exe$/.test(a.name))||null;return{ok:true,d:{tag_name:d.tag_name,assets:(d.assets||[]).map(a=>({name:a.name,browser_download_url:a.browser_download_url}))}}});
+/* baja el instalador y comprueba su huella antes de aceptarlo */
+ipcMain.handle('baja',async e=>{const a=nueva,sha=a&&/^sha256:([0-9a-f]{64})$/.exec(a.digest||'');if(!a||!sha||!(process.env.MOCHA_API||a.browser_download_url.startsWith(WEB+'releases/download/')))throw new Error('sin instalador');
+  const r=await net.fetch(a.browser_download_url);if(!r.ok)throw new Error('no se pudo bajar');const f=path.join(fs.mkdtempSync(path.join(app.getPath('temp'),'mocha-')),'MochaDinos-Instalar.exe'),h=crypto.createHash('sha256'),s=fs.createWriteStream(f);let n=0,p=-1;
+  for await(const c of r.body){n+=c.length;h.update(c);if(!s.write(c))await new Promise(o=>s.once('drain',o));const q=Math.min(99,Math.floor(n/a.size*100));if(q!=p){p=q;e.sender.send('avance',q)}}
+  await new Promise((o,x)=>{s.on('error',x);s.end(o)});if(h.digest('hex')!=sha[1]){fs.rmSync(f,{force:true});throw new Error('archivo dañado')}bajado=f;return true});
+/* el instalador espera a que el juego se cierre, reemplaza los archivos y lo vuelve a abrir */
+ipcMain.on('instala',()=>{if(!bajado)return;spawn(bajado,['/S','/abrir'],{detached:true,stdio:'ignore'}).unref();app.quit()});

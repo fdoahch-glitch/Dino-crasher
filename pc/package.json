@@ -1,0 +1,7 @@
+{
+  "name": "mocha-dinos",
+  "productName": "Mocha Dinos",
+  "version": "0.0.0",
+  "main": "principal.js",
+  "private": true
+}
