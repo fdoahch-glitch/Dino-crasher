@@ -65,7 +65,7 @@ const STAGES=[
  ST(2,'El Molino Abandonado','lenga',['compi','ladron'],0,{mode:'run',sec:[],npc:[],ob:'tronco'}),
  ST(2,'Rápidos del Biobío','rio',['ladron','compi','arquero'],0,{mode:'raft',ob:'roca'}),
  ST(2,'El Monstruo del Río','rio',[],0,{boss:'mosasaurio',mode:'arena'}),
- ST(3,'Pampa de Coirón','pampa',['milodon','milodon','compi','arquero'],7,{boss:'megaterio',sec:['centolla','llave','paraguas','merluza','pet:cernicalo','pet:carnero','pet:milo'],npc:['guanaco','micro']}),
+ ST(3,'Pampa de Coirón','pampa',['milodon','milodon','compi','arquero'],7,{boss:'megaterio',sec:['tijera','centolla','llave','paraguas','merluza','pet:cernicalo','pet:carnero','pet:milo'],npc:['guanaco','micro']}),
  ST(3,'Cueva del Cerro Guido','cueva',['pteri','pteri','fosil','compi'],7,{boss:'pterodactilo',sec:['pet:pterito','cania'],npc:['tele']}),
  ST(4,'Campo Florido','flores',['invitado','apicultor','apicultor'],6,{sec:['mazafina','bate'],npc:['radio','alergia']}),
  ST(4,'La Boda Interrumpida','boda',['invitado','invitado','bruto'],5,{boss:'novio',sec:['pelapapas','laser'],npc:['suegra','completo']}),
@@ -86,7 +86,7 @@ const STAGES=[
  ST(7,'El Amonite Gigante','humedal',['culebra'],2,{boss:'amonite',sec:['gruesa']}),
  ST(7,'El Templo Inundado','templo',['culebra','fosil','culebra','bruto'],7,{wat:1,sec:['pet:gallina','masticada'],npc:['moai']}),
  ST(7,'Guarida de la Titanoboa','templo',['culebra','bruto'],4,{wat:1,boss:'titanoboa',sec:['mazaboa','fideos'],npc:['estatua']}),
- ST(8,'Luna Llena','luna',['estufa','estufa','pteri','bruto'],7,{sec:['llavemag','pet:ojon','carnicero'],npc:['asado']}),
+ ST(8,'Luna Llena','luna',['estufa','estufa','pteri','bruto'],7,{sec:['garrotazo','llavemag','pet:ojon','carnicero'],npc:['asado']}),
  ST(8,'Campos de Hielo','nieve',['esquimal','esquimal','milodon','bruto'],7,{sec:['cazuela','pet:alpaca','pet:pudu'],npc:['helado','telefono']}),
  ST(8,'El Castillo de Hielo','hielo',['esquimal','guardia','esquimal','bruto'],7,{boss:'mamut',sec:['asado','espadahielo'],npc:['estufita']}),
  ST(9,'Asalto al Castillo Fome','fomenoche',['cultista','esgrima','cultista','bruto'],6,{boss:'pintor',sec:['cuerno'],npc:['cartel']}),
@@ -102,7 +102,7 @@ const SHOPS=[ // después de qué etapa se abre
  {at:17,n:'Picada del Volcán',it:{pocion:13,bomba:16},w:[['mazaza',600]],p:[['gliptito',680]]},
  {at:26,n:'Almacén del Humedal',it:{pocion:11,bomba:19},w:[['gruesa',700]],p:[['chancho',585],['chinchilla',620]]},
  {at:31,n:'Refugio de la Nieve',it:{pocion:18,bomba:19,completo:20},w:[['carnicero',800],['hueso',700],['lanza',900]],p:[['quiltro',750],['paco',400]]},
- {at:36,n:'Fonda Modo Terrible',it:{pocion:25,bomba:25,completo:25},w:[['craneo',1500],['dorabacan',2500],['motosierra',2200],['completisimo',3000],['anguila',1800],['micro',1400]],p:[]},
+ {at:36,n:'Fonda Modo Terrible',it:{pocion:25,bomba:25,completo:25},w:[['reyal',1200],['craneo',1500],['dorabacan',2500],['motosierra',2200],['completisimo',3000],['anguila',1800],['micro',1400]],p:[]},
 ];
 const ITEMS={pocion:{n:'Mote con Huesillo',d:'Recupera toda la vida',max:5},bomba:{n:'Bomba',d:'Daña y abre zonas ocultas',max:9},completo:{n:'Completo Gigante',d:'Te agranda y te da fuerza',max:9},arco:{n:'Arco',d:'Flechas sin fin. Mejora con Agilidad',max:1}};
 /* personajes extra: quién es, elemento, arma, cómo se gana (a: arena, f: terminar con, e: etapa, t: etapa en Modo Terrible, o: oro) */

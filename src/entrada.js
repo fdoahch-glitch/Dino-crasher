@@ -13,7 +13,7 @@ const ptr={x:0,y:0,down:false,hit:false,up:false,drag:0};const touch=new Map();l
 const TB=()=>{const r=46,R=W-62,b=H-62;return{L:[R-104,b-4,r],H:[R-6,b-46,r],J:[R-196,b-24,r-4],S:[R-22,b-150,r-8],M:[R-122,b-108,r-6],I:[R-214,b-122,r-12],N:[R-278,b-92,22]}};
 const STK={x:118,y:H-112,r:72};
 function pDown(e){Snd.init();const[x,y]=toGame(e.clientX,e.clientY);ptr.x=x;ptr.y=y;ptr.down=ptr.hit=true;ptr.sx=x;ptr.sy=y;ptr.drag=0;if(e.pointerType!='mouse')hasTouch=true;lastIn=e.pointerType=='mouse'?'mouse':'touch';
-  if((Game.mode=='play'&&!Game.paused)||(Game.mode=='mini'&&MINI.k=='voley'&&!MINI.end)){let k=null,bd=1e9;if(showTouch()){for(const[n,q]of Object.entries(TB())){const d=Math.hypot(x-q[0],y-q[1]);if(d<q[2]+14&&d<bd){bd=d;k=n}}if(!k&&x<W*.42&&y>H*.3)k='stick'}
+  if((Game.mode=='play'&&!Game.paused)||(Game.mode=='mini'&&MINI.k=='voley'&&!MINI.end)){let k=null,bd=1e9;if(showTouch()&&Game.mode=='play'&&x>W-96&&y<86)k='P';if(showTouch()&&!k){for(const[n,q]of Object.entries(TB())){const d=Math.hypot(x-q[0],y-q[1]);if(d<q[2]+14&&d<bd){bd=d;k=n}}if(!k&&x<W*.42&&y>H*.3)k='stick'}
     if(k){touch.set(e.pointerId,{k,x,y});if(k!='stick')press(pads[0],k);if(Game.mode=='play'||k!='P')ptr.hit=Game.mode=='mini'?ptr.hit:false}}}
 function pMove(e){const[x,y]=toGame(e.clientX,e.clientY);const t=touch.get(e.pointerId);if(t){t.x=x;t.y=y;return}if(ptr.down)ptr.drag+=Math.abs(x-ptr.x)+Math.abs(y-ptr.y);ptr.dx=(ptr.dx||0)+(ptr.down?x-ptr.x:0);ptr.x=x;ptr.y=y}
 function pUp(e){const t=touch.get(e.pointerId);if(t){if(t.k!='stick')pads[0][t.k]=0;touch.delete(e.pointerId)}if(ptr.down)ptr.up=true;ptr.down=false}

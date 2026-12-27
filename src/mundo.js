@@ -145,10 +145,11 @@ function mkFoe(type,x,z,o={}){const T=FOES[type],i=g.S.i,m=(22+i*9)*(g.ins?10:1)
   e.max=e.hp;if(e.ai=='fly'){e.y=-90;e.fly=1}g.foes.push(e);return e}
 function hurtF(e,d,o={}){
   if(e.hp<=0||e.hid)return false;
-  if(e.inv||(e.only=='mag'&&!o.mag)||(e.only=='fis'&&o.mag)||(e.only=='big'&&!o.big)){if(time-(e.ct||0)>.25){e.ct=time;gx('block');fxText(e.x,e.z,e.y-e.h-20,e.only=='mag'?'¡Solo magia!':e.only=='fis'?'¡Solo golpes!':e.only=='big'?'¡Muy chico! Come un completo':'¡CLANC!','#fff',.7);if((e.only=='mag'||e.only=='fis')&&o.src&&o.src.pl&&!o.pet)hurtP(o.src,e.dmg*.5,{x:e.x,vy:-260,unb:1})}return false}
+  if(e.inv||(e.only=='mag'&&!o.mag)||(e.only=='fis'&&o.mag)||(e.only=='big'&&!o.big)){if(time-(e.ct||0)>.25){e.ct=time;gx('block');fxText(e.x,e.z,e.y-e.h-20,e.only=='mag'?'¡Solo magia!':e.only=='fis'?'¡Solo golpes!':e.only=='big'?'¡Come un completo!':'¡CLANC!','#fff',.7);if((e.only=='mag'||e.only=='fis')&&o.src&&o.src.pl&&!o.pet)hurtP(o.src,e.dmg*.5,{x:e.x,vy:-260,unb:1})}return false}
   const sx=o.x!==undefined?o.x:o.src?o.src.x:e.x,front=sgn(sx-e.x)==e.f;
   if(e.T&&e.T.blk&&front&&e.st=='walk'&&!o.mag&&!o.hv&&Math.random()<e.T.blk){e.st='blk';e.t=.35;gx('block');fxSpark(e.x+e.f*40,e.z,e.y-90,'#fff',6);return false}
   if(e.st=='blk'&&front&&!o.hv&&!o.mag){gx('block');return false}
+  if(e.boss&&!e.cnt)d/=(1+(g.ins?.01:.045)*((o.src&&o.src.pl?o.src:g.ps[0]).cd.lv))*(g.ins?1:e.cz||1); // coraza de jefe: la vida del informe rinde lo mismo a cualquier nivel
   d=Math.max(1,d*rnd(.92,1.08));if(e.frz>0)d*=1.15;const real=Math.min(d,e.hp);e.hp-=d;e.fl=.1;const p=o.src&&o.src.pl?o.src:null;
   gx(o.hv||o.vy<-500?'hit2':'hit');fxNum(e.x+rnd(-14,14),e.z,e.y-e.h-10,Math.round(d),o.crit?'#ffe95a':'#fff',o.crit?1.4:1);fxSpark(e.x-sgn(e.x-sx)*18,e.z,e.y-e.h*.55,o.mag&&p?p.el.c[0]:'#fff3b0',o.hv?9:5);
   if(o.hv&&Math.random()<.22)fxText(e.x,e.z,e.y-e.h-40,pick(['¡PAF!','¡PUM!','¡TOMA!','¡CATAPLÚN!','¡ZAS!','¡CHARCHAZO!']),'#ffe95a');
@@ -162,7 +163,7 @@ function hurtF(e,d,o={}){
   if(o.vy&&(e.w==0||o.hv||e.y<0)){e.st='air';e.vy=o.vy*(o.vy<0?k:1)*(e.y<-20&&o.vy<0?.72:1);e.vx=sgn(e.x-sx)*(o.kb||80)*k;if(e.y==0)e.y=-1;e.jug=(e.jug||0)+1;e.fly=0}
   else{e.st='hurt';e.t=.34;e.vx=sgn(e.x-sx)*(o.kb||90)*k}
   return true}
-function die(e,o={},sx=e.x){e.hp=0;if(e.boss){e.dead=1;bossDead(e);return}
+function die(e,o={},sx=e.x){if(e.dead)return;e.hp=0;if(e.boss){e.dead=1;bossDead(e);return}
   e.st='dying';e.t=.9;e.vy=-430;e.y=Math.min(e.y,-1);e.vx=sgn(e.x-sx)*(260+rnd(140));e.frz=0;e.fly=0;fxDust(e.x,e.z,4,160);
   const p=o.src&&o.src.pl?o.src:g.ps[0],F=p.s.fx,n=1+(e.T.coin||0)+(e.w>1?3:0)+(rnd()<.4?1:0);for(let i=0;i<n;i++)drop(e.x,e.z,'oro',1+(g.S.i/7|0)+(rnd()<.12?5:0));
   const lk=F.luck?2:1;if(rnd()<.075*lk||(F.food&&rnd()<.12))drop(e.x,e.z,pick(['sopaipilla','empanada','fruta']));if(rnd()<.012*lk)drop(e.x,e.z,'pocion');if(rnd()<.014*lk)drop(e.x,e.z,'bomba');if(F.treasure&&rnd()<.12)drop(e.x,e.z,'oro',10+g.S.i)}
@@ -238,13 +239,13 @@ function hitProp(q,p,D0){if(q.k=='npc'){q.vy=-300;q.y=-1;q.ouch=1.8;return}
   q.hp--;q.sh=.3;gx('hit');if(q.hp<=0)breakProp(q)}
 /* ---------- armado de la etapa ---------- */
 function startStage(S,opt={}){SPR.clear();const R=rng(S.i*97+13);
-  g={S,ins:!!opt.ins,dm:opt.ins?6:1,ps:[],foes:[],shots:[],fx:[],eff:[],pick:[],props:[],lat:[],cam:0,scroll:0,shake:0,stop:0,att:0,maxAtt:2+(S.i>8)+(S.i>22),zr:[40,142],t:0,w:0,waves:[],lock:null,phase:'go',boss:null,cut:0,won:0,over:0,noAtk:true,usedMag:0,hits0:0,last:null,lastT:0,dir:1,opt,time:0,
+  g={S,ins:!!opt.ins,dm:opt.ins?4:1,ps:[],foes:[],shots:[],fx:[],eff:[],pick:[],props:[],lat:[],cam:0,scroll:0,shake:0,stop:0,att:0,maxAtt:2+(S.i>8)+(S.i>22),zr:[40,142],t:0,w:0,waves:[],lock:null,phase:'go',boss:null,cut:0,won:0,over:0,noAtk:true,usedMag:0,hits0:0,last:null,lastT:0,dir:1,opt,time:0,
     later(t,f){this.lat.push({t,f})}};
   buildBg(S.th);const ids=opt.ids||[Game.hid];ids.forEach((h,i)=>g.ps.push(mkPlayer(i,h,170-i*50)));
   if(S.arena){g.len=W;g.waves=S.arena.w.map(w=>({x:0,l:w}));g.end=0}
   else if(S.mode){g.len=W;g.auto=S.mode=='run'?'run':S.mode=='raft'?'raft':null;g.dur=S.mode=='arena'?0:52;if(S.mode!='run'){g.raft=1;g.zr=[46,136]}g.ob=2;g.sp=5;g.hit=0}
   else{let x=W*.55;for(let i=0;i<S.wv;i++){x+=i?620+R()*200:260;const n=Math.min(8,3+(i/2|0)+(S.i>8)+(S.i>20)+(R()<.4)),l=[];for(let k=0;k<n;k++){let t=S.mix[R()*S.mix.length|0];if(t=='bruto'&&(l.includes('bruto')||(i<2&&S.i<12)))t=S.mix[0];l.push(t)}if(i==S.wv-1&&S.mix.includes('bruto')&&!l.includes('bruto'))l[0]='bruto';g.waves.push({x,l})}g.len=x+W*.9;
-    const sec=[...(S.sec||[]),null,null,null],n=sec.length;sec.forEach((v,i)=>{const px=520+(g.len-900)*(i+.5)/n+R()*120,k=v?['arbusto','roca','x'][i%3]:['arbusto','cofre'][i%2];g.props.push({k,x:px,z:k=='x'?70+R()*50:30,hp:k=='x'?3:2,v,hit:1})});
+    const ver=['fiesta','torre','cueva','huesos','lava','fabrica','muelle','barco','nave','arena','techo','templo','hielo','fome','fomenoche'].includes(S.th)?'cofre':'arbusto';const sec=[...(S.sec||[]),null,null,null],n=sec.length;sec.forEach((v,i)=>{const px=520+(g.len-900)*(i+.5)/n+R()*120,k=v?[ver,'roca','x'][i%3]:[ver,'cofre'][i%2];g.props.push({k,x:px,z:k=='x'?70+R()*50:30,hp:k=='x'?3:2,v,hit:1})});
     (S.npc||[]).forEach((id,i)=>{const N=NPCS[id];g.props.push({k:N.look||N.prop!='cartel'?'npc':'cartel',id,N,x:430+(g.len-800)*(i+.3)/Math.max(1,S.npc.length)+R()*160,z:24,y:0,vy:0,ouch:0,hit:N.look||N.prop=='moai'?1:0,s:pick(SIGNS)})});
     if(S.i>1)g.props.push({k:'cartel',x:430+R()*60,z:22,s:SIGNS[S.i%SIGNS.length]})}
   g.bosses=[S.boss,S.boss2].filter(Boolean);Snd.music(S.i>=33?'misterio':['cueca','cueca','batalla','cumbia','misterio','cueca','misterio','hielo','final'][S.w-1]);Game.mode='play';Game.paused=false;fxBanner(S.arena?S.arena.n:S.n,S.arena?'Aguanta 4 rondas':'Mundo '+S.w+' · '+WORLDS[S.w]);

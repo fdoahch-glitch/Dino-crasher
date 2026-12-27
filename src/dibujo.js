@@ -114,7 +114,7 @@ function drawFx(X,b){const f=b.l/b.m;X.save();X.translate(b.x,b.z);
   else if(b.k=='star'){X.translate(0,b.y);X.rotate(b.x);const p=[];for(let i=0;i<16;i++){const a=i*PI/8,r=i%2?b.r*.42:b.r*(1.15-f*.3);p.push([Math.cos(a)*r,Math.sin(a)*r])}const q=poly(...p);X.fillStyle=b.c;X.fill(q);line(X,q,4,INK);X.scale(.5,.5);X.fillStyle='#fff';X.fill(q)}
   else if(b.k=='ring'){X.scale(1,.36);X.globalAlpha=f;X.lineWidth=16*f+3;X.strokeStyle=b.c;X.beginPath();X.arc(0,0,b.r*(1-f*f*.7),0,7);X.stroke()}
   else if(b.k=='bolt'){X.setTransform(X.getTransform().translate(-b.x,-b.z));for(const[w,q]of[[18,INK],[11,b.c],[4,'#fff']]){X.lineWidth=w;X.strokeStyle=q;X.lineJoin='miter';X.beginPath();b.p.forEach(p=>X.lineTo(...p));X.stroke()}}
-  else if(b.k=='txt'||b.k=='num'){X.translate(0,(b.oz-b.z)+b.y);const k=b.k=='txt'?Math.min(1,(1-f)*9)*(1+Math.max(0,f-.86)*3):(1+Math.max(0,f-.75)*2)*(b.r||1);X.scale(k,k);X.globalAlpha=Math.min(1,f*3);if(b.k=='txt')X.rotate(-.05);txt(X,b.s,0,0,b.k=='txt'?32:27,b.c,'center')}
+  else if(b.k=='txt'||b.k=='num'){X.translate(b.k=='txt'?clamp(b.x,g.cam+150,g.cam+W-150)-b.x:0,(b.oz-b.z)+b.y);const k=b.k=='txt'?Math.min(1,(1-f)*9)*(1+Math.max(0,f-.86)*3):(1+Math.max(0,f-.75)*2)*(b.r||1);X.scale(k,k);X.globalAlpha=Math.min(1,f*3);if(b.k=='txt')X.rotate(-.05);txt(X,b.s,0,0,b.k=='txt'?32:27,b.c,'center')}
   X.restore()}
 /* ---------- personajes ---------- */
 function drawTrail(X,p){const T=p.trail,n=T.length;if(n<3)return;const o=[],m=[];T.forEach((s,i)=>{const f=i/(n-1);o.push([s.x1,s.y1]);const q=1-Math.pow(f,1.3)*.92;m.unshift([lerp(s.x0,s.x1,q),lerp(s.y0,s.y1,q)])});
