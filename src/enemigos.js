@@ -9,14 +9,14 @@ function mkFoe(type,x,z,o={}){const T=FOES[type],i=g.S.i,m=(24+i*10)*(g.hpm)*(g.
 function mkMini(type,n,x,z,k=1){const T=FOES[type],s=(type=='compi'?.95:1.24)*(type=='bruto'?1.12:1);const e=mkFoe(type,x,z,{n,sc:s,w0:36*s,h:150*s,mini:1,w:2,cd:.8});e.hp=e.max=(24+g.S.i*10)*(g.hpm)*(T.hp>2?11:9)*(1+g.ps.length*.35)*k/Math.max(.8,T.hp)*Math.max(1,T.hp*.7);e.dmg*=1.25;e.sp*=1.12;return e}
 function hurtF(e,d,o={}){
   if(e.hp<=0||e.hid||e.esq>0)return false;
-  if(e.inv||(e.only=='mag'&&!o.mag)||(e.only=='fis'&&o.mag)||(e.only=='big'&&!o.big)){if(time-(e.ct||0)>.25){e.ct=time;gx('block');fxText(e.x,e.z,e.y-e.h-20,e.only=='mag'?'¡Solo magia!':e.only=='fis'?'¡Solo golpes!':e.only=='big'?'¡Come un completo!':'¡CLANC!','#fff',.7);if((e.only=='mag'||e.only=='fis')&&o.src&&o.src.pl&&!o.pet)hurtP(o.src,e.dmg*.5,{x:e.x,vy:-260,unb:1})}return false}
+  if(e.inv||(e.only=='mag'&&!o.mag)||(e.only=='fis'&&o.mag)||(e.only=='big'&&!o.big)){if(time-(e.ct||0)>.25){e.ct=time;gx('block');fxText(e.x,e.z,e.y-e.h-20,e.only=='mag'?'¡La espada me da risa!':e.only=='fis'?'¡La magia me da risa!':e.only=='big'?'¡Te falta tamaño!':'¡CLANC!','#fff',.7);if((e.only=='mag'||e.only=='fis')&&o.src&&o.src.pl&&!o.pet)hurtP(o.src,e.dmg*.5,{x:e.x,vy:-260,unb:1})}return false}
   const sx=o.x!==undefined?o.x:o.src?o.src.x:e.x,front=sgn(sx-e.x)==e.f;
   if(e.T&&!o.mag&&!o.hv&&front&&e.st=='walk'&&Math.random()<Math.max(e.T.blk||0,g.S.i>3?.1:0)){e.st='blk';e.t=.4;gx('block');fxSpark(e.x+e.f*40,e.z,e.y-90,'#fff',6);return false}
   if(e.st=='blk'&&front&&!o.hv&&!o.mag){gx('block');return false}
   if(e.st=='blk'&&o.hv){fxText(e.x,e.z,e.y-e.h-20,'¡Guardia rota!','#ffe95a',.7);e.stn=.9}
   if(e.boss&&!e.cnt)d/=(1+(g.ins?.01:.045)*((o.src&&o.src.pl?o.src:g.ps[0]).cd.lv))*(g.ins?1:e.cz||1); // coraza de jefe: la vida del informe rinde lo mismo a cualquier nivel
-  d=Math.max(1,d*rnd(.92,1.08));if(e.frz>0)d*=1.15;const real=Math.min(d,e.hp);e.hp-=d;e.fl=.1;const p=o.src&&o.src.pl?o.src:null;
-  gx(o.hv||o.vy<-500?'hit2':'hit');fxNum(e.x+rnd(-14,14),e.z,e.y-e.h-10,Math.round(d),o.crit?'#ffe95a':'#fff',o.crit?1.4:1);fxSpark(e.x-sgn(e.x-sx)*18,e.z,e.y-e.h*.55,o.mag&&p?p.el.c[0]:'#fff3b0',o.hv?10:6);
+  d=Math.max(1,d*rnd(.92,1.08));if(e.frz>0)d*=1.15;if(e.cnt)d=o.big?(o.hv?.35:.2):.12; /* al volcán se le gana de a poco: antes caía de un solo golpe */const real=Math.min(d,e.hp);e.hp-=d;e.fl=.1;const p=o.src&&o.src.pl?o.src:null;
+  gx(o.hv||o.vy<-500?'hit2':'hit');fxNum(e.x+rnd(-14,14),e.z,e.y-e.h-10,Math.max(1,Math.round(d)),o.crit?'#ffe95a':'#fff',o.crit?1.4:1);fxSpark(e.x-sgn(e.x-sx)*18,e.z,e.y-e.h*.55,o.mag&&p?p.el.c[0]:'#fff3b0',o.hv?10:6);
   if(o.hv&&Math.random()<.24)fxText(e.x,e.z,e.y-e.h-40,pick(['¡PAF!','¡PUM!','¡TOMA!','¡CATAPLÚN!','¡ZAS!','¡CHARCHAZO!','¡PLOP!','¡COSCACHO!']),'#ffe95a');
   g.pinta=Math.min(1,(g.pinta||0)+.012);if(rnd()<.35)colorGota(e.x,e.z,e.y-e.h*.5);
   if(p){gainXP(p,real/(g.ins?3:1.15*g.hpm/DIFS[g.dif].xp));g.last=e;g.lastT=2.5}if(o.auto)g.selfHit=1;

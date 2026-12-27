@@ -1,0 +1,14 @@
+/* Prueba corta de los miedos de los jefes y de las pistas de Fácil. Uso: node tests/miedos.js [foto.jpg] */
+const {chromium}=require('playwright'),path=require('path'),assert=require('assert');
+(async()=>{const foto=process.argv[2],b=await chromium.launch(),p=await(await b.newContext({viewport:{width:900,height:415},deviceScaleFactor:1})).newPage(),err=[];p.on('pageerror',e=>err.push(e.message));
+ await p.goto('file://'+path.resolve(__dirname,'../index.html'));await p.waitForFunction(()=>typeof Game!='undefined'&&save);
+ const[r,u]=await p.evaluate(foto=>{Game.hold=1;const T=tick;tick=()=>{};Snd.init();const out={},cw=430,ch=Math.round(430*H/W),ids=Object.keys(MIEDO_J),C=document.createElement('canvas');C.width=cw*6;C.height=ch*7;const Y=C.getContext('2d');
+  const pinta1=()=>{CX.setTransform(PX,0,0,PX,0,0);drawWorld(CX);drawHud(CX);drawBanner(CX)},foto1=(n,k)=>{pinta1();if(foto)Y.drawImage(CX.canvas,((n%3)*2+k)*cw,(n/3|0)*ch,cw,ch)};
+  const corre=(s,f)=>{for(let i=0;i<s*60;i++){const q=g.ps[0];q.hp=q.s.hp;stepWorld(1/60);if(f&&f())return true}return false};
+  ids.forEach((id,n)=>{const S=STAGES.find(s=>s.boss==id||s.boss2==id);save.opt.dif=n%2?1:0;Game.hid='ataca';charData('ataca').ck=null;Game.go(S,false,0);cargaParte(nPartes(S.i)-1);g.tips=null;Game.banner=null;g.ev=[];g.bosses=[];g.b1=1;g.props=[];g.cam=g.minCam=g.lock=g.len-W;g.cf=g.cfT=1e5;const q=g.ps[0];q.x=g.cam+400;spawnBoss(id);const e=g.boss;corre(13,()=>!g.ent);const o={};
+   q.inv=1e9;e.mdT=0;o.sale=corre(40,()=>{for(const c of g.foes)if(c.cris)c.gone=1;return g.props.some(c=>c.k=='miedo')});const m=g.props.find(c=>c.k=='miedo');if(!m){out[id]=o;return}o.pista=!!(Game.banner&&Game.banner.b[0]=='«')==(g.dif==0);corre(.7);
+   q.st='free';q.y=0;q.vy=0;q.atk=null;q.mon=null;q.x=m.x;q.z=m.z;o.toma=corre(1,()=>{q.x=m.x;q.z=m.z;return!!q.lleva});for(let k=0;k<9;k++)corre(1/60);foto1(n,0);let v=e.hp;o.susto=false;for(let k=0;k<6&&!o.susto;k++){corre(25,()=>!e.hid);if(!q.lleva)q.lleva={o:m.o,id,t:14};q.st='free';q.atk=null;q.roll=null;pads[0].q.push('H');o.susto=corre(1.2,()=>e.susto>0)}
+   o.abre=!e.inv&&!e.only;o.duele=e.cnt?true:e.hp<v;corre(.5);foto1(n,1);v=e.hp;hurtF(e,50,{src:q,x:q.x});o.pega=e.hp<v;corre(6,()=>!(e.susto>0));o.sigue=!(e.susto>0);const x=e.x;corre(3);o.vive=e.hp>0;out[id]=o});
+  tick=T;return[out,foto?C.toDataURL('image/jpeg',.85):null]},!!foto);
+ if(foto)require('fs').writeFileSync(foto,Buffer.from(u.split(',')[1],'base64'));for(const k in r){const m=['sale','pista','toma','susto','abre','duele','pega','sigue','vive'].filter(q=>!r[k][q]);if(m.length)console.log(k,'falla:',m.join())}
+ console.log(err);assert(Object.keys(r).length==21&&Object.values(r).every(o=>o.sale&&o.pista&&o.toma&&o.susto&&o.abre&&o.duele&&o.pega&&o.sigue&&o.vive));assert.deepEqual(err,[]);console.log('OK miedos');await b.close()})().catch(e=>{console.error(String(e.message).slice(0,900));process.exit(1)});

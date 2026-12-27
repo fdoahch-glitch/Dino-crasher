@@ -15,7 +15,7 @@ function cargaParte(n){const S=g.S0,Q=parteDe(S,n),N=nPartes(S.i),ult=n==N-1,R=r
   Object.assign(g,{foes:[],shots:[],eff:[],pick:[],props:[],lat:[],cam:0,scroll:0,minCam:0,lock:null,boss:null,b1:0,auto:null,raft:0,zr:[30,222],dur:0,res:null,ac:null,w:0,ev:[],bosses:jefes,won:0,maxX:0,haz:null,cl:Q.cl,hielo:Q.cl=='h'?1:0,grav:Q.cl=='e'?.55:1,slow:0,dark:0,cf:-60,cfT:-60,gang:7,sale:0,aliado:null,plat:null});
   buildBg(Q.th);preparar();
   g.ps.forEach((p,i)=>{p.x=190-i*46;p.z=110+i*24;p.y=0;p.vx=p.vy=p.vz=0;p.f=1;p.atk=p.roll=p.fest=p.grab=null;if(p.pet){p.pet.x=p.x-60;p.pet.go=null}if(p.st=='dead'||p.st=='down'||p.st=='fly')p.st='free';p.hp=n&&n!=g.parte0?Math.min(p.s.hp,Math.max(p.hp,0)+p.s.hp*.35):Math.max(p.hp,p.s.hp);p.t=0});
-  for(const p of g.ps)if(sp)p.mon=null;
+  for(const p of g.ps){p.lleva=null;if(sp)p.mon=null}
   if(sp=='Z'){g.len=W;iniPlat(Q.pl);for(const p of g.ps)p.x=g.cam+240-p.i*46}
   else if(sp){g.len=W;g.auto=sp=='R'?'run':'raft';g.dur=sp=='J'?0:62;if(sp=='J')g.auto='raft';if(sp!='R'){g.raft=1;g.zr=[46,200]}g.ob=2.4;g.sp=5}
   else{let x=W*.62;[...Q.ev].forEach((k,i)=>{if(i)x+=k=='x'?620:640+R()*260;g.ev.push({k,x,i});if(k=='x')x+=1500});g.len=x+W*(jefes.length?1.05:.8);

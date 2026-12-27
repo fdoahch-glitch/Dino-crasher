@@ -30,7 +30,7 @@ const RARO={
  asado:q=>convida(q,'empanada'),completo:q=>convida(q,'empanada'),helado:q=>convida(q,'fruta'),
 };
 function convida(q,k){if(q.dio)return;q.dio=1;drop(q.x,q.z+44,k)}
-function stepVecino(q,dt){for(const k of['eno','tira','llora','rt'])if(q[k]>0)q[k]-=dt;if(q.pkT>0&&(q.pkT-=dt)<=0)q.pk=0;if(!q.ald&&q.dice&&(q.dice[1]-=dt)<=0)q.dice=null;
+function stepVecino(q,dt){if(q.ald)rumorVecino(q);for(const k of['eno','tira','llora','rt'])if(q[k]>0)q[k]-=dt;if(q.pkT>0&&(q.pkT-=dt)<=0)q.pk=0;if(!q.ald&&q.dice&&(q.dice[1]-=dt)<=0)q.dice=null;
   if(q.llora>0&&rnd()<dt*22)g.fx.push({k:'puff',x:q.x+rnd(-14,14),z:q.z+1,y:q.y-104,vx:rnd(-150,150),vy:-rnd(60,150),l:.45,m:.45,r:rnd(5,9),c:'#8fd8ff'});
   if(q.car){const C1=q.car,p=C1.p;C1.t-=dt;q.mv=[p.x,p.z];if(Math.abs(q.x-p.x)<56&&Math.abs(q.z-p.z)<34&&p.y>-70){fxText(p.x,p.z,-210,golpeChiste(p,q.x)?'¡PANZAZO!':'¡Olé!','#ffd24a',1.2);g.shake=8;C1.t=0}if(C1.t<=0){q.car=null;q.vel=0;q.mv=[C1.x,C1.z]}return}
   // si te quedas tranquilo a su lado, conversa y a veces convida algo
@@ -81,7 +81,7 @@ function stepBicho(q,dt){if(q.dice&&(q.dice[1]-=dt)<=0)q.dice=null;if(q.x<g.cam-
   const e=g.foes.find(e=>e.hp>0&&!e.hid&&Math.abs(e.x-q.x)<80&&Math.abs(e.z-q.z)<50);if(e){asusta(q,e.x);return}
   if(cerca0&&!q.hecho&&!vivos()){q.f=sgn(cerca0.x-q.x)||1;q.ir=null;const a=q.mim*3|0;q.mim+=dt;if((q.mim*3|0)>a)fxText(q.x+rnd(-20,20),q.z,-70,'♥','#ff7ab0',.7);if(q.mim>.95)amistad(q,cerca0);return}q.mim=0;
   if(q.ir){if(mueve(...q.ir,70)){q.ir=null;q.es=rnd(1.2,3.6)}}else if((q.es-=dt)<=0)q.ir=[clamp(q.x+rnd(-130,130),60,g.len-60),clamp(q.z+rnd(-40,40),g.zr[0]+10,g.zr[1]-20)]}
-function stepVida(dt){for(const q of g.props){if(q.k=='bicho')stepBicho(q,dt);else if(q.k=='extra')stepExtra(q,dt);else if(q.k=='caca')stepCaca(q,dt);else if(q.k=='montura')stepMontura(q,dt);else if(q.k=='barrilx')stepBarrilx(q,dt);else if(q.k=='hongo')stepHongo(q,dt);else if(q.k=='npc')stepVecino(q,dt);
+function stepVida(dt){for(const q of g.props){if(q.k=='bicho')stepBicho(q,dt);else if(q.k=='extra')stepExtra(q,dt);else if(q.k=='caca')stepCaca(q,dt);else if(q.k=='montura')stepMontura(q,dt);else if(q.k=='barrilx')stepBarrilx(q,dt);else if(q.k=='hongo')stepHongo(q,dt);else if(q.k=='miedo')stepMiedo(q,dt);else if(q.k=='npc')stepVecino(q,dt);
     else if(q.k=='arbusto'&&!q.broken){q.ru=(q.ru||0)-dt;if(q.ru<=0)for(const p of g.ps)if(Math.abs(p.x-q.x)<58&&p.z<92&&Math.abs(p.vx)>90){q.ru=1.6;q.sh=.3;gx('paso');nubes(q.x,q.z+1,-50,4,bgT&&bgT.part=='nieve'?'#fff':['#66b344','#8fd052'],130,8);if(q.gato){q.gato=0;const b=bicho('gato',q.x,q.z+14);nace.push(b);asusta(b,p.x)}}}}
   if(nace.length){g.props.push(...nace);nace.length=0}if(g.props.some(q=>q.fuera))g.props=g.props.filter(q=>!q.fuera);
   for(const p of g.ps)if(p.don&&(p.don.t-=dt)<=0)p.don=null}
