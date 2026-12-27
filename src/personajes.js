@@ -14,6 +14,7 @@ const HEROES=[
  {id:'stego',n:'Stegouros',el:'fuego',look:{...SK.naranja,head:'anky',cloth:['#f08a24','#b3551a'],hat:'helm',wear:'plate',shield:['#f08a24','#b3551a'],emblem:'fuego',tail:'club'},w:'hacha',d:'Su cola parece un garrote. Porque es un garrote.'},
  {id:'gonko',n:'Gonkoken',el:'flechas',look:{...SK.lila,head:'duck',cloth:['#8d97a6','#5b6473'],hat:'helm',wear:'plate',shield:['#8d97a6','#5b6473'],emblem:'huella',tail:'spike'},w:'flaca',d:'Pico de pato, puntería de campeón. Se suma al vencer al Capitán Bostezo.',un:'Vence al Capitán Bostezo'},
 ];
+for(const h of HEROES)Object.assign(h.look,{eye:'kid',nino:1});
 const w=(s,a,b)=>({s,a,b});
 const LOOKS={
  raptor:{...SK.oliva,head:'raptor',cloth:['#8a5231','#5b3222'],hat:'olla',wear:'vest',weap:w('club','#9c6a41','#6d4329'),tail:'smooth'},

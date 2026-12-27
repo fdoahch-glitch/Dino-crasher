@@ -4,7 +4,7 @@ const EL={veneno:{n:'Veneno',c:['#8fe04a','#4f9a2a'],s:'psn',area:'nube',m:['Nub
  electricidad:{n:'Electricidad',c:['#ffe95a','#e0a01f'],s:'stn',area:'rayos',m:['Tormenta','Chispazo','Salto eléctrico']},
  hielo:{n:'Hielo',c:['#bfeeff','#5aa8e0'],s:'frz',area:'puas',m:['Camanchaca helada','Témpano','Salto de escarcha']},
  fuego:{n:'Fuego',c:['#ffb84a','#e8501f'],s:'brn',area:'puas',m:['Fogata','Bola de fuego','Salto en llamas']},
- flechas:{n:'Sin elemento',c:['#fff3d2','#a97b4a'],s:'',area:'lluvia',m:['Lluvia de flechas','Bomba','Salto polvoriento'],bomb:1},
+ flechas:{n:'Sin elemento',c:['#fff3d2','#a97b4a'],s:'',area:'lluvia',m:['Lluvia de flechas','Abanico de flechas','Salto polvoriento']},
  batalla:{n:'Batalla',c:['#e8c08a','#8a5231'],s:'',area:'lluvia',m:['Lluvia de garrotes','Hacha voladora','Salto poderoso']},
  viento:{n:'Viento',c:['#e8fbff','#8ac0c8'],s:'',area:'nube',m:['Terral','Ráfaga','Salto de viento']},
  arena:{n:'Arena',c:['#ffd98a','#c08a3a'],s:'stn',area:'nube',m:['Remolino del desierto','Arenazo','Salto de duna']},

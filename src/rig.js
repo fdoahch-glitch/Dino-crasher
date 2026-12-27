@@ -66,6 +66,9 @@ function eyeball(x,y,rx,ry,p,S){
   if(!ps)return;const E=ell(x,y,rx,ry),m=S.eye||'angry';
   if(m=='socket'){c.fillStyle=INK;c.fill(E);dot(x+3,y+2,5+Math.sin(p.t*6),S.glow||'#7ef0ff');return}
   if(m=='glow'){c.fillStyle=S.glow||'#ffb347';c.fill(E);line(c,E,4,INK);dot(x+3,y,rx*.4,'#fff');c.fillStyle=S.sd;c.fill(poly([x-22,y-24],[x+24,y-24],[x+22,y-2],[x-20,y-12]));line(c,poly([x-20,y-12],[x+22,y-2],[x+20,y-5]),4,INK);return}
+  if(m=='x'){strokeP([[x-10,y-10],[x+10,y+10]],6,INK);strokeP([[x+10,y-10],[x-10,y+10]],6,INK);return}
+  if(m=='estrella'){const q=[];for(let i=0;i<10;i++){const a=-PI/2+i*PI/5+Math.sin(p.t*5)*.2,r=i%2?rx*.55:rx*1.25;q.push([x+Math.cos(a)*r,y+Math.sin(a)*r])}const s=poly(...q);line(c,s,5,INK);c.fillStyle='#ffe95a';c.fill(s);return}
+  if((m=='kid'||m=='susto')&&!p.blink){const k=m=='susto'?1.2:1.12,E2=ell(x+1,y-1,rx*k,ry*k);c.fillStyle='#ff8a7a66';c.beginPath();c.ellipse(x+4,y+ry*1.75,11,6,0,0,7);c.fill();c.fillStyle='#fff';c.fill(E2);c.save();c.clip(E2);if(m=='susto')dot(x+6,y,4.5,INK);else{dot(x+6,y+1,rx*.68,S.iris||'#6a3d1c');dot(x+7,y+1,rx*.46,INK);dot(x+2,y-5,4.6,'#fff');dot(x+11,y+6,2.4,'#fff')}c.restore();line(c,E2,4,INK);const u=m=='susto'?-9:-2;strokeP([[x-13,y-ry*1.35+u],[x+3,y-ry*1.72+u],[x+17,y-ry*1.4+u]],5,INK);return}
   if(p.blink||m=='happy'){c.lineWidth=5;c.strokeStyle=INK;c.beginPath();if(m=='happy')c.arc(x,y+4,rx*.8,PI*1.08,PI*1.92);else{c.moveTo(x-rx,y);c.lineTo(x+rx,y+3)}c.stroke();return}
   c.fillStyle='#fff';c.fill(E);c.save();c.clip(E);dot(x+7,y+2,rx*.5,S.iris||'#f6c945');dot(x+8.5,y+2,p.an>.4?4.8:3,INK);dot(x+6.5,y-1,2,'#fff');
   if(m!='wide'){const zz=m=='sleep',l=zz?y+1:lerp(y-26,y-11,p.an),r=zz?y+1:lerp(y-24,y+2,p.an);c.fillStyle=S.sd;c.fill(poly([x-24,y-40],[x+26,y-40],[x+26,r],[x-24,l]));c.lineWidth=5;c.strokeStyle=INK;c.beginPath();c.moveTo(x-24,l);c.lineTo(x+26,r);c.stroke()}
@@ -99,6 +102,7 @@ function head(S,p,t){
     if(H.smile){c.lineWidth=3;c.strokeStyle=S.sd;c.beginPath();c.arc(30,-26,9,.2,1.8);c.stroke()}});
   if(S.head=='rex'){c.save();c.translate(jx,jy);c.rotate(j);part(sm([[74,-9,1],[82,-31,1],[89,-10,1]]),C.bo,C.bs,null,-2,0,3);c.restore()}
   if(S.patch){part(ell(34,-60,18,18),'#2b2330',INK);strokeP([[-40,-84],[34,-62],[70,-44]],5,INK)}else eyeball(34,-60,17,18,p,S);
+  if(S.eye=='kid'||S.eye=='happy'&&S.nino)strokeP([[L*.52,-15],[L*.72,-9+(j>.2?-2:0)],[L*.93,-22]],3.5,INK);
   if(S.brow)strokeP([[14,-84],[34,-86],[54,-74]],8,INK);
   if(S.mustache)part(sm([[60,-22,1],[40,-10],[20,0,1],[44,4],[66,-8],[90,2],[108,-4,1],[90,-14]]),S.mustache,INK,null,-1,-2,3);
   if(H.front)H.front(S);
