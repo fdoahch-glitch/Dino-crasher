@@ -25,10 +25,10 @@ Juego de pelea lateral 2D con dinos chilenos. Se juega en horizontal, en el celu
 Hasta 4 jugadores en el mismo aparato, conectando mandos.
 
 ## Contenido
-36 etapas divididas en 209 partes y repartidas por las 16 regiones de Chile, 201 jaulas con aldeanos, 21 jefes, 7 poderes chistosos, 31 personajes, 70 armas, 27 mascotas, 7 tiendas, 5 arenas, 3 minijuegos, 15 logros, 4 niveles de dificultad, 6 clases de animales que reaccionan, inicio animado e historia completa.
+36 etapas divididas en 245 partes y repartidas por las 16 regiones de Chile, 201 jaulas con aldeanos, 21 jefes con entrada propia, 9 escenarios gigantes que se mueven, 5 animales para montar, 7 poderes chistosos, 31 personajes, 70 armas, 27 mascotas, 7 tiendas, 5 arenas, 3 minijuegos, 15 logros, 4 niveles de dificultad, 6 clases de animales que reaccionan, inicio animado e historia completa.
 
 ## Duración
-Medida con `tests/robot.js` de corrido, con un solo dino: 5 horas de pelea, sin contar menús, tiendas, escenas ni repeticiones. No está medida con personas.
+Medida con `tests/robot.js` de corrido, con un solo dino: cerca de 5 horas y 50 minutos de pelea, sin contar menús, tiendas, escenas ni repeticiones. No está medida con personas.
 
 ## Diferencias con el informe
 - **No hay juego en línea**: requiere un servidor. Los varios jugadores son en el mismo aparato.
@@ -41,12 +41,14 @@ Medida con `tests/robot.js` de corrido, con un solo dino: 5 horas de pelea, sin 
 - `src/datos.js`: armas, mascotas, etapas, historia y chistes. `src/capitulos.js`: partes, regiones, jaulas y gemas. Aquí se ajusta casi todo.
 - `src/combate.js`, `enemigos.js`, `jefes.js`, `poderes.js`, `mundo.js`: combate, enemigos y poderes.
 - `src/vida.js`: aldeanos que responden, animales y sus regalos.
+- `src/entradas.js`: entradas de los jefes, carteles y huellas. `src/monturas.js`: animales para montar. `src/plataformas.js`: tramos sobre algo gigante que se mueve. `src/sucesos.js`: rescates, rodeos y peleas con trampas.
 - `src/secciones.js`: sucesos de cada parte, color y clima. `src/mapa.js`: las dos vistas del mapa. `src/cine.js`: inicio animado y escenas.
 - `src/ui.js`, `minijuegos.js`, `entrada.js`, `audio.js`, `sonidos.js`, `principal.js`: menús, controles, sonido y arranque.
 
 ## Pruebas (requieren Playwright)
 - `node tests/prueba.js`: menús, toques, pelea y pantalla girada.
 - `node tests/vida.js`: aldeanos y animales. `node tests/dificultad.js`: niveles de dificultad.
+- `node tests/epico.js`: entradas de jefes, monturas, tramos móviles, rescates y partidas viejas.
 - `SEGUIDO=1 node tests/robot.js 0 35`: un robot juega todas las etapas y mide la duración.
 - `sh tests/nombres.sh`: busca nombres repetidos entre archivos.
 

@@ -1,8 +1,8 @@
 'use strict';
 /* Partida guardada, menús, mapa, tienda, hoja del dino, historia y marcador. */
 const KEY='mocha-dinos-1';let time=0,save=null;
-const newSave=()=>({v:1,hid:'chile',chars:{},weaps:{},pets:{},ach:{},ar:{},buy:{},digs:0,terr:0,co:['chile','arackar','ataca','stego'],seen:0,opt:{snd:1,mus:1,shake:1,dif:1}});
-function loadSave(){let s=null;try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}save={...newSave(),...(s&&s.v?s:{})};save.opt={...newSave().opt,...save.opt};for(const h of HEROES)save.weaps[h.w]=1;if(gemas())save.weaps.cetro=1;Snd.on=!!save.opt.snd;Snd.mus=!!save.opt.mus}
+const newSave=()=>({v:1,tramos:1,hid:'chile',chars:{},weaps:{},pets:{},ach:{},ar:{},buy:{},digs:0,terr:0,co:['chile','arackar','ataca','stego'],seen:0,opt:{snd:1,mus:1,shake:1,dif:1}});
+function loadSave(){let s=null;try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}save={...newSave(),...(s&&s.v?s:{})};save.opt={...newSave().opt,...save.opt};for(const h of HEROES)save.weaps[h.w]=1;if(s&&s.v&&!s.tramos){save.tramos=0;mudaPartida(save)}else save.tramos=1;if(gemas())save.weaps.cetro=1;Snd.on=!!save.opt.snd;Snd.mus=!!save.opt.mus}
 function store(){try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}}
 function charData(h){let d=save.chars[h];if(!d){const H=HERO[h];d=save.chars[h]={lv:1,xp:0,pts:1,at:{F:2,M:2,D:2,A:2},w:H.w,pet:null,oro:0,it:{pocion:1,bomba:1,completo:1},pr:0,pt:0}}return d}
 const top0=k=>Math.max(0,...Object.values(save.chars).map(d=>d[k]));
@@ -108,7 +108,7 @@ function drawHud(X){const n=g.ps.length;g.ps.forEach((p,i)=>{const x=14+i*(n>1?M
   else if(g.last&&g.lastT>0&&!g.boss&&n==1){const e=g.last;bar(X,W/2-80,20,200,12,Math.max(0,e.hp/e.max),'#ff8a4a');txt(X,e.n,W/2+20,50,20,'#fff','center')}
   if(g.ac&&!g.ac.ok&&EV[g.ac.k].pista&&!g.boss){const s=EV[g.ac.k].pista(g.ac);if(s){X.font=FT(24);const w=X.measureText(s).width+44;X.globalAlpha=.86;plank(X,W/2-w/2,72,w,38,'#5a4a6a','#3a2e4a',14,4);X.globalAlpha=1;txt(X,s,W/2,92,23,'#ffe95a','center')}}
   if(!g.S.arena&&n==1){const t=jaulasDe(g.S.i);txt(X,'Parte '+(g.parte+1)+' de '+nPartes(g.S.i)+' · Jaulas '+libresDe(g.S.i)+' de '+t,14,120,17,'#fff','left',{b:1,lw:4})}
-  if(g.auto&&g.dur>0){bar(X,W/2-120,H-30,240,12,1-g.dur/62,'#ffe95a');txt(X,g.auto=='run'?'¡Corre! Salta los obstáculos':'¡Aguanta el río!',W/2,H-50,22,'#fff','center')}
+  if(g.auto&&g.dur>0){bar(X,W/2-120,H-30,240,12,1-g.dur/(g.plat?g.dur0:62),'#ffe95a');txt(X,g.auto=='run'?'¡Corre! Salta los obstáculos':g.plat?g.plat.P.av:'¡Aguanta el río!',W/2,H-50,22,'#fff','center')}
   if(g.goT>0&&g.lock===null){g.goT-=DT;if(g.goT*3%1<.7){txt(X,'¡AVANZA!',W-150,190,42,'#ffe95a','center');const p=poly([W-70,176],[W-34,192],[W-70,208]);line(X,p,9,INK);X.fillStyle='#ffe95a';X.fill(p)}}
   if(showTouch())drawTouch(X);if(!showTouch()){if(btn(X,'pz',W-74,14,58,52,'II',{c:'g',n:26}))Game.paused=true}else{const q=[W-46,40];X.globalAlpha=.8;plank(X,W-74,14,58,52,...COL.g,14,5);txt(X,'II',W-45,42,26,'#fff','center');X.globalAlpha=1}}
 function drawTouch(X){const p=g.ps[0];X.save();X.globalAlpha=.42;X.fillStyle='#fff';X.beginPath();X.arc(STK.x,STK.y,STK.r,0,7);X.fill();X.globalAlpha=.8;X.lineWidth=5;X.strokeStyle=INK;X.stroke();const kx=STK.x+(STK.kx||0)*42,ky=STK.y+(STK.ky||0)*42;X.beginPath();X.arc(kx,ky,34,0,7);X.fillStyle='#ffcf4a';X.fill();X.stroke();

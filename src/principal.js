@@ -9,7 +9,7 @@ addEventListener('wheel',e=>{UI.wh=(UI.wh||0)+e.deltaY+e.deltaX},{passive:true})
 function tick(dt){DT=dt;time+=dt;UI.t+=dt;UI.pads=readInput();nvPlay=nav;const X=CX;X.setTransform(PX,0,0,PX,0,0);X.lineJoin='round';X.lineCap='round';
  if(Game.mode=='play'){const ps=pads.some(p=>{const i=p.q.indexOf('P');if(i>=0){p.q.splice(i,1);return true}return false});if(ps&&!Game.paused&&!g.won&&!g.over){Game.paused=true;nav=null;pads.forEach(p=>p.q.length=0)}
   if(Game.pag&&!Game.paused){nav=null;uiBegin();UI.foc=null;if(Game.pag.t<.5||Game.pag.t>Game.pag.dur-.46)drawWorld(X);drawPagina(X)}
-  else if(!Game.paused){nav=null;uiBegin();UI.foc=null;let n=Game.speed;while(n-->0&&Game.mode=='play')stepWorld(1/60);if(Game.mode=='play'){drawWorld(X);TXR=1;try{drawHud(X)}finally{TXR=0}drawBanner(X);drawCine(X)}}
+  else if(!Game.paused){nav=null;uiBegin();UI.foc=null;let n=Game.speed;while(n-->0&&Game.mode=='play')stepWorld(1/60);if(Game.mode=='play'){drawWorld(X);TXR=1;try{g.ent?drawEntrada(X):drawHud(X)}finally{TXR=0}drawBanner(X);drawCine(X)}}
   else{uiBegin();drawWorld(X);drawPause(X);for(const p of pads)p.q.length=0}}
  else if(Game.mode=='mini'){uiBegin();if(!MINI.end){UI.ok=null;UI.foc=null}MINI.frame(X,dt)}
  else{uiBegin();SCR[UI.scr](X);drawBanner(X);for(const p of pads)p.q.length=0}

@@ -53,7 +53,7 @@ const bicho=(b,x,z)=>({k:'bicho',b,x,z,y:0,vy:0,f:rnd()<.5?-1:1,s:'calma',t:0,ph
 function ponerVida(R){const L=BTEMA[['hielo','nieve'].includes(g.Q.th)?'nieve':['muelle','barco','playa'].includes(g.Q.th)?'mar':'otro'];const n=g.parte;
   for(let i=0;i<3;i++)g.props.push(bicho(L[(g.S.i*2+n+i*(L.length>3?2:1))%L.length],420+(g.len-800)*(i+.2+R()*.6)/3,60+R()*130));
   for(const q of g.props){if(q.k=='arbusto'&&R()<.4)q.gato=1;if(q.k=='cartel'){q.hit=1;q.golpe=q=>{q.sh=.5;gx('madera');if(!q.y1){q.y1=1;fxText(q.x,q.z,-170,'¡Sin rayar los letreros!','#fff',1.2)}}}}}
-function asusta(q,x,fuerte){if(q.s=='huye'||q.s=='muerde'||q.s=='amigo')return;const B=BICHOS[q.b];q.s='huye';q.t=rnd(.9,1.3);q.f=sgn(q.x-x)||1;q.y=-1;q.vy=-B.sal*(fuerte?1.15:1);q.mim=0;q.dz=rnd(-90,90);gx(B.son);dice(q,pick(B.ay),1.1);
+function asusta(q,x,fuerte){if(q.s=='huye'||q.s=='muerde'||q.s=='amigo')return;const B=BICHOS[q.b];q.s='huye';q.t=rnd(.9,1.3);q.f=sgn(q.x-x)||1;q.y=-1;q.vy=-B.sal*(fuerte?1.15:1);q.mim=0;q.dz=rnd(-90,90);if(rnd()<.16)caca(q.x,q.z);gx(B.son);dice(q,pick(B.ay),1.1);
   if(q.b=='gallina'||q.b=='pinguino')plumas(q,8,q.b=='gallina'?'#fff':'#5a6b8a');if(q.b=='gallina'&&!q.huevo){q.huevo=1;drop(q.x,q.z,'huevo')}
   // un gato asustado cae en la cara del enemigo más cercano
   if(q.b=='gato'){const e=g.foes.filter(e=>e.hp>0&&!e.hid&&!e.boss&&Math.abs(e.x-q.x)<230&&Math.abs(e.z-q.z)<90)[0];if(e){q.f=sgn(e.x-q.x);g.later(.32,()=>{if(e.hp>0){e.stn=1.6;fxText(e.x,e.z,e.y-e.h-30,'¡Mi cara!','#fff',1.1);hurtF(e,g.ps[0].s.dmg*.6,{src:g.ps[0],pet:1});gx('swing2')}})}}}
@@ -69,6 +69,7 @@ function amistad(q,p){const B=BICHOS[q.b];q.s='amigo';q.t=B.don=='perro'?B.dt:2.
   if(!save.bich[q.b]){save.bich[q.b]=1;const n=Object.keys(save.bich).length,T=Object.keys(BICHOS).length;toast('Amigo nuevo: '+B.n+' ('+n+' de '+T+')',B.dd);if(n==T){for(const r of g.ps)r.cd.pts+=2;toast('¡Amigo de todos los animales!','Ganaste 2 puntos para repartir')}store()}}
 function stepBicho(q,dt){if(q.dice&&(q.dice[1]-=dt)<=0)q.dice=null;if(q.x<g.cam-500||q.x>g.cam+W+500){if(q.s=='muerde'||q.s=='amigo')q.fuera=1;return}
   if(q.y<0||q.vy<0){q.vy+=1900*dt;q.y+=q.vy*dt;if(q.y>=0){q.y=0;q.vy=0;fxDust(q.x,q.z,2,80)}}
+  if(q.act){q.an=0;return}
   const B=BICHOS[q.b],mueve=(x,z,v)=>{const dx=x-q.x,dz=z-q.z,l=Math.hypot(dx,dz);if(l<6)return true;q.x+=dx/l*Math.min(l,v*dt);q.z+=dz/l*Math.min(l,v*dt);if(Math.abs(dx)>4)q.f=sgn(dx);q.ph+=v*dt*.045;q.an=.1;return false};q.an-=dt;
   if(q.s=='huye'){q.t-=dt;q.x+=q.f*B.v*dt;q.z+=q.dz*dt;q.ph+=dt*22;q.an=.1;if(q.x<40||q.x>g.len-40)q.f*=-1;q.x=clamp(q.x,40,g.len-40);q.z=clamp(q.z,g.zr[0],g.zr[1]-10);if(q.t<=0&&q.y==0){q.s='calma';q.es=rnd(1,2)}return}
   if(q.s=='muerde'){q.t-=dt;const p=q.pr;if(q.t<=0){q.x+=q.f*560*dt;q.ph+=dt*24;q.an=.1;if(q.x<g.cam-120||q.x>g.cam+W+120)q.fuera=1;return}if(!mueve(p.x-q.f*30,p.z+2,620)&&Math.abs(q.x-p.x)>50)return;if(p.y>-60){fxText(p.x,p.z,-210,golpeChiste(p,q.x)?'¡ÑAC! ¡Mi cola!':'¡Ni me alcanzó!','#ffd24a',1.2);gx('ladrido');q.t=0}return}
@@ -80,7 +81,7 @@ function stepBicho(q,dt){if(q.dice&&(q.dice[1]-=dt)<=0)q.dice=null;if(q.x<g.cam-
   const e=g.foes.find(e=>e.hp>0&&!e.hid&&Math.abs(e.x-q.x)<80&&Math.abs(e.z-q.z)<50);if(e){asusta(q,e.x);return}
   if(cerca0&&!q.hecho&&!vivos()){q.f=sgn(cerca0.x-q.x)||1;q.ir=null;const a=q.mim*3|0;q.mim+=dt;if((q.mim*3|0)>a)fxText(q.x+rnd(-20,20),q.z,-70,'♥','#ff7ab0',.7);if(q.mim>.95)amistad(q,cerca0);return}q.mim=0;
   if(q.ir){if(mueve(...q.ir,70)){q.ir=null;q.es=rnd(1.2,3.6)}}else if((q.es-=dt)<=0)q.ir=[clamp(q.x+rnd(-130,130),60,g.len-60),clamp(q.z+rnd(-40,40),g.zr[0]+10,g.zr[1]-20)]}
-function stepVida(dt){for(const q of g.props){if(q.k=='bicho')stepBicho(q,dt);else if(q.k=='npc')stepVecino(q,dt);
+function stepVida(dt){for(const q of g.props){if(q.k=='bicho')stepBicho(q,dt);else if(q.k=='extra')stepExtra(q,dt);else if(q.k=='caca')stepCaca(q,dt);else if(q.k=='montura')stepMontura(q,dt);else if(q.k=='barrilx')stepBarrilx(q,dt);else if(q.k=='hongo')stepHongo(q,dt);else if(q.k=='npc')stepVecino(q,dt);
     else if(q.k=='arbusto'&&!q.broken){q.ru=(q.ru||0)-dt;if(q.ru<=0)for(const p of g.ps)if(Math.abs(p.x-q.x)<58&&p.z<92&&Math.abs(p.vx)>90){q.ru=1.6;q.sh=.3;gx('paso');nubes(q.x,q.z+1,-50,4,bgT&&bgT.part=='nieve'?'#fff':['#66b344','#8fd052'],130,8);if(q.gato){q.gato=0;const b=bicho('gato',q.x,q.z+14);nace.push(b);asusta(b,p.x)}}}}
   if(nace.length){g.props.push(...nace);nace.length=0}if(g.props.some(q=>q.fuera))g.props=g.props.filter(q=>!q.fuera);
   for(const p of g.ps)if(p.don&&(p.don.t-=dt)<=0)p.don=null}

@@ -43,6 +43,8 @@ function stepFoe(e,dt){
   e.fl=Math.max(0,(e.fl||0)-dt);e.esq=Math.max(0,(e.esq||0)-dt);if(e.psn>0||e.brn>0){const q=Math.floor((e.psn+e.brn)*2.5);e.psn=Math.max(0,e.psn-dt);e.brn=Math.max(0,e.brn-dt);if(Math.floor((e.psn+e.brn)*2.5)!=q){e.hp-=e.psd;if(e.psrc)gainXP(e.psrc,Math.min(e.psd,Math.max(0,e.hp)));fxNum(e.x,e.z,e.y-e.h,Math.max(1,Math.round(e.psd)),e.brn>0?'#ff9a3a':'#8fe04a',.8);if(e.hp<=0){die(e,{src:e.psrc});if(e.boss)return}}}
   if(e.boss)return stepBoss(e,dt);
   if(e.frz>0){e.frz-=dt;if(e.y<0){e.vy+=1900*dt;e.y=Math.min(0,e.y+e.vy*dt)}return}
+  // quien se queda sin vida deja de bailar y cae: antes el fin del baile lo ponía de pie otra vez
+  if(e.hp<=0){e.dance=0;if(e.st!='dying')die(e,{src:e.psrc})}
   if(e.dance>0){e.dance-=dt;e.st='hurt';e.t=.1;e.vx*=.9;e.ph+=dt*9;if(e.dance<=0)e.st='walk';return}
   if(e.stn>0&&e.st!='air'&&e.st!='down'&&e.st!='dying'){e.stn-=dt;e.st='hurt';e.t=.1;e.vx*=.9;e.x+=e.vx*dt;if(e.y<0)e.y=Math.min(0,e.y+300*dt);return}
   const p=near(e),dx=p.x-e.x,dz=p.z-e.z,ad=Math.abs(dx),S0=e.sc,i=g.S.i,lis=Math.min(1,.35+i*.02+(g.ins?.2:0));e.t-=dt;let tx=0,tz=0;

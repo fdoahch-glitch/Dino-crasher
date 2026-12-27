@@ -1,6 +1,6 @@
 'use strict';
 /* Motor de partes: arma cada parte de una etapa, sus sucesos, las jaulas, el color que vuelve y los puntos de control. */
-const parteDe=(S,n)=>{const[th,n2,cl,ev,nar]=PARTES[S.i][n].split('|');return{th,n:n2,cl,ev,nar}};
+const parteDe=(S,n)=>{const[th,n2,cl,ev,nar,pl]=PARTES[S.i][n].split('|');return{th,n:n2,cl,ev,nar,pl}};
 const nPartes=i=>PARTES[i].length;
 const jaulasDe=i=>PARTES[i].reduce((s,l)=>s+(l.split('|')[3].match(/j/g)||[]).length,0);
 const TOTAL_ALD=PARTES.reduce((s,_,i)=>s+jaulasDe(i),0);
@@ -8,21 +8,23 @@ const libresDe=i=>Object.keys((save.lib||{})[i]||{}).length;
 const libresTot=()=>Object.keys(save.lib||{}).reduce((s,i)=>s+libresDe(i),0);
 /* ---------- armar una parte ---------- */
 function cargaParte(n){const S=g.S0,Q=parteDe(S,n),N=nPartes(S.i),ult=n==N-1,R=rng(S.i*131+n*37+7);
-  g.parte=n;g.Q=Q;const sp=/^[RBJ]$/.test(Q.ev)?Q.ev:null;
-  g.S={...S,th:Q.th,mode:sp=='R'?'run':sp=='B'?'raft':sp=='J'?'arena':null,ob:sp=='R'?S.ob||['tronco','barril'][n%2]:sp=='B'?'roca':null,boss:null,boss2:null,wat:S.wat&&Q.th=='templo'?1:0};
+  g.parte=n;g.Q=Q;const sp=/^[RBJZ]$/.test(Q.ev)?Q.ev:null;
+  g.S={...S,th:Q.th,mode:sp=='R'?'run':sp=='B'||sp=='Z'?'raft':sp=='J'?'arena':null,ob:sp=='R'?S.ob||['tronco','barril'][n%2]:sp=='B'?'roca':null,boss:null,boss2:null,wat:S.wat&&Q.th=='templo'?1:0};
   if(S.i==23&&sp=='R')g.S.ob='meteorito';
   const jefes=ult?[S.boss,S.boss2].filter(Boolean):[];
-  Object.assign(g,{foes:[],shots:[],eff:[],pick:[],props:[],lat:[],cam:0,scroll:0,minCam:0,lock:null,boss:null,b1:0,auto:null,raft:0,zr:[30,222],dur:0,res:null,ac:null,w:0,ev:[],bosses:jefes,won:0,maxX:0,haz:null,cl:Q.cl,hielo:Q.cl=='h'?1:0,grav:Q.cl=='e'?.55:1,slow:0,dark:0,cf:-60,cfT:-60,gang:7,sale:0,aliado:null});
+  Object.assign(g,{foes:[],shots:[],eff:[],pick:[],props:[],lat:[],cam:0,scroll:0,minCam:0,lock:null,boss:null,b1:0,auto:null,raft:0,zr:[30,222],dur:0,res:null,ac:null,w:0,ev:[],bosses:jefes,won:0,maxX:0,haz:null,cl:Q.cl,hielo:Q.cl=='h'?1:0,grav:Q.cl=='e'?.55:1,slow:0,dark:0,cf:-60,cfT:-60,gang:7,sale:0,aliado:null,plat:null});
   buildBg(Q.th);preparar();
   g.ps.forEach((p,i)=>{p.x=190-i*46;p.z=110+i*24;p.y=0;p.vx=p.vy=p.vz=0;p.f=1;p.atk=p.roll=p.fest=p.grab=null;if(p.pet){p.pet.x=p.x-60;p.pet.go=null}if(p.st=='dead'||p.st=='down'||p.st=='fly')p.st='free';p.hp=n&&n!=g.parte0?Math.min(p.s.hp,Math.max(p.hp,0)+p.s.hp*.35):Math.max(p.hp,p.s.hp);p.t=0});
-  if(sp){g.len=W;g.auto=sp=='R'?'run':'raft';g.dur=sp=='J'?0:62;if(sp=='J')g.auto='raft';if(sp!='R'){g.raft=1;g.zr=[46,200]}g.ob=2.4;g.sp=5}
+  for(const p of g.ps)if(sp)p.mon=null;
+  if(sp=='Z'){g.len=W;iniPlat(Q.pl);for(const p of g.ps)p.x=g.cam+240-p.i*46}
+  else if(sp){g.len=W;g.auto=sp=='R'?'run':'raft';g.dur=sp=='J'?0:62;if(sp=='J')g.auto='raft';if(sp!='R'){g.raft=1;g.zr=[46,200]}g.ob=2.4;g.sp=5}
   else{let x=W*.62;[...Q.ev].forEach((k,i)=>{if(i)x+=k=='x'?620:640+R()*260;g.ev.push({k,x,i});if(k=='x')x+=1500});g.len=x+W*(jefes.length?1.05:.8);
     const ver=['fiesta','torre','cueva','huesos','lava','fabrica','muelle','barco','nave','arena','techo','templo','hielo','fome','fomenoche'].includes(Q.th)?'cofre':'arbusto';
     const sec=(S.sec||[]).filter((v,i)=>i%N==n%Math.max(1,Math.min(N,S.sec.length))&&!(v.startsWith('pet:')?save.pets[v.slice(4)]:0));const L=[...sec,null,null,null];
     L.forEach((v,i)=>{const px=430+(g.len-900)*(i+.5)/L.length+R()*140,k=v?[ver,'roca','x'][(i+n+S.i)%3]:[ver,'cofre'][i%2];g.props.push({k,x:px,z:k=='x'?70+R()*110:28,hp:k=='x'?3:2,v,hit:1})});
     const V=S.npc||[];if(V.length){const id=V[n%V.length],M=NPCS[id];if(n<V.length||n%2==0)g.props.push({k:M.look||M.prop!='cartel'?'npc':'cartel',id,N:M,x:330+R()*(g.len-900),z:22,y:0,vy:0,ouch:0,hit:M.look||M.prop=='moai'?1:0,s:pick(SIGNS)})}
     if(R()<.5)g.props.push({k:'cartel',x:350+R()*60,z:20,s:SIGNS[(S.i+n)%SIGNS.length]});
-    for(let i=0;i<2;i++)g.props.push(aldeano(R,300+(g.len-600)*(i+R())/2,22,1));ponerVida(rng(S.i*131+n*17+5))}
+    for(let i=0;i<2;i++)g.props.push(aldeano(R,300+(g.len-600)*(i+R())/2,22,1));ponerVida(rng(S.i*131+n*17+5));ponerMomentos(rng(S.i*77+n*29+3))}
   g.nEv=g.ev.length;Snd.music(ult&&S.i>=33?'final':[S.i>=33?'misterio':['cueca','cueca','batalla','cumbia','misterio','cueca','misterio','hielo','final'][S.w-1],'batalla',['cumbia','andino','sirilla','playa'][S.w%4],'cueca',['andino','playa','tormenta'][S.w%3],'tormenta'][n%6]);
   g.ps[0].cd.ck={i:S.i,n,t:g.ins?1:0,d:g.dmin};store();
   if(S.tut&&!n&&!g.ins)g.tips=showTouch()?[[1.2,'Palanca suave: caminar. A fondo: correr'],[7,'Golpe, Golpe, Golpe. ¡Y Golpe, Fuerte levanta!'],[15,'Escudo en movimiento es una voltereta'],[24,'Botón ★ lleno: poder especial']]:[[1.2,'Muévete. Doble toque para correr'],[7,'Golpe ×3 es combo. Golpe y Fuerte levanta'],[15,'Voltereta para esquivar justo a tiempo'],[24,'Con el humor lleno, usa tu poder']]}
@@ -114,7 +116,7 @@ function drawGris(X,cam){g.cf=lerp(g.cf,g.cfT,1-Math.exp(-DT*3.2));const x=g.cf-
   if(x<-60){drawBg(X,cam,time,1);return}
   const e=[];for(let y=0;y<=H;y+=30)e.push([Math.max(-30,x)+Math.sin(y*.02+time*2.2)*9+Math.sin(y*.05-time*3)*5,y]);
   // corte recto y alineado al píxel (uno curvo es carísimo): la cinta de colores ondea encima y lo tapa por completo
-  const m=X.getTransform(),x1=Math.round(m.e+(x-18)*PX),zona=(a,b,gr)=>{X.save();X.setTransform(1,0,0,1,0,0);X.beginPath();X.rect(a,-60,b-a,cv.height+120);X.clip();X.setTransform(m);drawBg(X,cam,time,gr,a,b);X.restore()};
+  const m=X.getTransform(),x1=Math.round(m.e+(x-18)*m.a),zona=(a,b,gr)=>{X.save();X.setTransform(1,0,0,1,0,0);X.beginPath();X.rect(a,-60,b-a,cv.height+120);X.clip();X.setTransform(m);drawBg(X,cam,time,gr,a,b);X.restore()};
   if(x1>0)zona(-60,x1,0);zona(Math.max(-60,x1),cv.width+60,1);
   if(x>-20){X.save();X.globalAlpha=.9;X.lineWidth=6.5;ARCO.forEach((c0,i)=>{X.strokeStyle=c0;X.beginPath();for(const[a,y]of e)X.lineTo(a-i*6,y);X.stroke()});X.restore()}}
 /* ---------- clima ---------- */
