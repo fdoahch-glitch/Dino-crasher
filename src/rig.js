@@ -18,10 +18,12 @@ const P={
  shirt:sm([[-41,-26,1],[-34,-66],[-6,-76],[22,-72],[44,-46],[50,-14],[36,6],[2,12],[-38,4,1]]),
  hood:sm([[-40,14,1],[-66,-30],[-58,-88],[-20,-122],[20,-112],[58,-82,1],[34,-86],[12,-72],[4,-40],[6,10,1]]),
 };
-let c=null,ps=1,OW=13;
+let c=null,ps=1,OW=13,DE_PIEDRA=0;
+const GRIS=['#a9b3ae','#74807f'];
 // cada pieza: primera pasada contorno grueso, segunda pasada color + sombra plana
 function part(p,base,shade,det,dx=-5,dy=-6,lw=4){
   if(!ps){if(OW)line(c,p,OW,INK);return}
+  if(DE_PIEDRA){base=GRIS[0];shade=GRIS[1]}
   c.fillStyle=shade;c.fill(p);c.save();c.clip(p);c.save();c.translate(dx,dy);c.fillStyle=base;c.fill(p);c.restore();if(det)det();c.restore();if(lw)line(c,p,lw,INK);
 }
 const REST={hx:0,hy:0,tr:0,hr:0,jaw:4,sx:-40,sy:-62,sa:-122,fx:52,fy:-70,fs:.66,fa:4,lx:-18,ly:0,la:0,rx:22,ry:0,ra:0,an:1,hel:0,sq:0,rot:0,blink:0};
@@ -31,7 +33,7 @@ const pose=o=>({...REST,...o});
 function ik(ax,ay,bx,by,l,s){let d=Math.hypot(bx-ax,by-ay)||1;if(d>l*2-1){const k=(l*2-1)/d;bx=ax+(bx-ax)*k;by=ay+(by-ay)*k;d=l*2-1}
   const h=Math.sqrt(l*l-d*d/4),mx=(ax+bx)/2,my=(ay+by)/2;return[mx-(by-ay)/d*h*s,my+(bx-ax)/d*h*s,bx,by]}
 function tooth(x,y,w,h){part(sm([[x-w,y,1],[x+w*.2,y+h,1],[x+w,y,1]]),C.bo,C.bs,null,-1.5,0,2.8)}
-function dot(x,y,r,col){if(!ps)return;c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,7);c.fill()}
+function dot(x,y,r,col){if(!ps)return;if(DE_PIEDRA)col=GRIS[1];c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,7);c.fill()}
 function strokeP(pts,w,col,closed){if(!ps)return;c.lineWidth=w;c.strokeStyle=col;c.stroke(sm(pts,!!closed))}
 
 /* ---------- cabezas (todas con el ojo en 34,-60 para compartir cascos) ---------- */
@@ -106,7 +108,7 @@ function head(S,p,t){
   if(S.brow)strokeP([[14,-84],[34,-86],[54,-74]],8,INK);
   if(S.mustache)part(sm([[60,-22,1],[40,-10],[20,0,1],[44,4],[66,-8],[90,2],[108,-4,1],[90,-14]]),S.mustache,INK,null,-1,-2,3);
   if(H.front)H.front(S);
-  if(S.hat&&HATS[S.hat]){c.save();c.translate(p.hel*8,p.hel*26);c.rotate(p.hel*.16);HATS[S.hat](S,p,t);c.restore()}
+  if(S.hat&&HATS[S.hat]){c.save();c.translate(p.hel*8,p.hel*26);c.rotate(p.hel*.16);gorro(S,p,t);c.restore()}
 }
 function humanHead(S,p,t){
   if(S.hairBack)part(sm(S.hairBack),S.hair[0],S.hair[1]);
@@ -116,8 +118,10 @@ function humanHead(S,p,t){
   eyeball(28,-58,10,12,p,{...S,eye:S.eye||'wide',iris:'#7a4a2a'});eyeball(48,-60,7,10,p,{...S,eye:S.eye||'wide',iris:'#7a4a2a'});
   strokeP([[14,-76],[28,-80],[40,-74]],6,S.hair[1]);
   if(S.hairTop)part(sm(S.hairTop),S.hair[0],S.hair[1]);
-  if(S.hat)HATS[S.hat](S,p,t);
+  if(S.hat)gorro(S,p,t);
 }
+/* en los personajes de piedra, hasta el gorro es de piedra */
+function gorro(S,p,t){DE_PIEDRA=S.piedra;HATS[S.hat](S,p,t);DE_PIEDRA=0}
 /* ---------- gorros ---------- */
 const HATS={
  helm(S,p,t){const v=clamp(p.pl||0,-14,14);
@@ -199,9 +203,12 @@ function rigPass(S,p,t){
     c.beginPath();tp.forEach((q,i)=>c.lineTo(q[0]+3,q[1]+tw[i]*.95));c.lineWidth=9;c.strokeStyle=S.cd;c.stroke()});}
   if(S.cape)part(sm([[...T(-24,-70),1],[...T(20,-72),1],[...T(-30,-10),1],[HX-54-tl*.8+Math.sin(t*3)*4,-14+p.hy,1],[HX-84-tl+Math.sin(t*3)*6,-26+p.hy,1]]),S.cape[0],S.cape[1]);
   leg(...T(16,2),p.rx,p.ry,p.ra,1,S);
+  // la cara siempre se ve: la mano sin arma pasa por detrás de la cabeza y el escudo no sube más allá del pecho
+  const alza=S.shield?0:clamp((-80-p.fy)/24,0,1),fy=S.shield?Math.max(p.fy,-86):lerp(p.fy,Math.max(p.fy,-104),alza),fx=lerp(p.fx,Math.max(p.fx,104),alza);let sx=p.sx,sy=p.sy;
+  if(!S.weap&&!S.shield){const k=clamp((-76-sy)/24,0,1);if(sx<26)sx=lerp(sx,Math.min(sx,-62),k);else sy=lerp(sy,-70,k)}
   // brazo lejano
   const arm=(q,h,far)=>{const l=(far?30:33)*A,e=ik(q[0],q[1],h[0],h[1],l,1),b=S.sleeve?S.sleeve[far?1:0]:far?KD:K,s=S.sleeve?S.sleeve[1]:far?S.st:KD,k=A<.7?.72:1;part(limb([[q[0],q[1]],[e[0],e[1]],[e[2],e[3]]],far?[13*k,12*k,11*k]:[15*k,14*k,11*k]),b,s,()=>{if(!far&&!S.sleeve){c.fillStyle=S.st;leaf(c,e[0]-12,e[1]-8,20,4,.6);c.fill()}});return e};
-  {const e=arm(T(26,-56),[HX+p.fx-8,p.fy+p.hy],1);if(!S.shield){part(ell(e[2],e[3],A<.7?8:12,A<.7?8:12),KD,S.st,null,-2,-3);if(S.off){c.save();c.translate(e[2],e[3]);S.off(S,p,t);c.restore()}}}
+  {const e=arm(T(26,-56),[HX+fx-8,fy+p.hy],1);if(!S.shield){part(ell(e[2],e[3],A<.7?8:12,A<.7?8:12),KD,S.st,null,-2,-3);if(S.off){c.save();c.translate(e[2],e[3]);S.off(S,p,t);c.restore()}}}
   // torso
   c.save();c.translate(HX,HY);c.rotate(p.tr*D);if(S.fat)c.scale(S.fat,1);
   part(P.body,K,KD,()=>{
@@ -233,13 +240,13 @@ function rigPass(S,p,t){
    if(S.scarf){const[ux,uy]=T(4,-72);c.save();c.translate(ux,uy);c.rotate(p.tr*D);const f=-26-Math.abs(p.pl||0)*1.2,wv=Math.sin(t*5)*4;
    part(sm([[-28,4,1],[f-26,8+wv,1],[f-20,18+wv*.6,1],[f-30,28+wv,1],[-26,18,1]]),S.scarf[0],S.scarf[1],null,-3,-4,3.5);part(limb([[-31,8],[-8,16],[20,14],[38,2]],[8,10,10,7]),S.scarf[0],S.scarf[1],null,-2,-5);c.restore()}}
   // escudo
-  if(S.shield){c.save();c.translate(HX+p.fx,p.fy+p.hy);c.rotate(p.fa*D);c.scale(p.fs,1);const E=S.shield;
+  if(S.shield){c.save();c.translate(HX+p.fx,fy+p.hy);c.rotate(p.fa*D);c.scale(p.fs,1);const E=S.shield;
    part(ell(6,1,47,47),C.md,'#5c6980',null,-2,-2);part(ell(0,0,46,46),M[0],M[1]);
    if(ps){part(ell(0,0,35,35),E[0],E[1],null,-4,-5,3.5);emblem(S.emblem,E);for(let i=0;i<8;i++){const a=i*PI/4+.4;dot(Math.cos(a)*40.5,Math.sin(a)*40.5,4.5,INK);dot(Math.cos(a)*40.5,Math.sin(a)*40.5,3,C.go)}}c.restore()}
   // brazo cercano + arma
-  const q=T(-16,-58),l=33*A,e=ik(q[0],q[1],HX+p.sx,p.sy+p.hy,l,1);
+  const q=T(-16,-58),l=33*A,e=ik(q[0],q[1],HX+sx,sy+p.hy,l,1);
   if(S.weap){c.save();c.translate(e[2],e[3]);c.rotate(p.sa*D);if(S.ws)c.scale(S.ws,S.ws);weapon(S.weap);c.restore()}
-  arm(q,[HX+p.sx,p.sy+p.hy]);
+  arm(q,[HX+sx,sy+p.hy]);
   c.save();c.translate(e[2],e[3]);c.rotate(p.sa*D);if(A<.7)c.scale(.65,.65);if(S.wear=='plate')part(sm([[-12,-13],[10,-13],[13,0],[10,13],[-12,13],[-14,0]]),M[0],M[1],null,-3,-4);else part(ell(0,0,13,13),K,KD,null,-3,-4);c.restore();
   if(S.wear=='plate'||S.paul){c.save();c.translate(q[0],q[1]-3);c.rotate(p.tr*D);for(const[a,l]of[[-2.5,17],[-1.85,21],[-1.15,17]]){c.save();c.rotate(a);part(poly([18,-8],[25+l,0],[18,8]),C.bo,C.bs,null,-1,-3,3.5);c.restore()}part(P.paul,M[0],M[1],()=>{c.fillStyle='#ffffffcc';c.fill(sm([[-19,-6],[-8,-20],[6,-20],[-8,-10],[-14,2]]))});part(limb([[-26,11],[0,17],[25,12]],[4,5,4]),C.go,C.gd,null,-1,-2,3);c.restore()}
   if(S.wings)wing(S,p,t,0,T);

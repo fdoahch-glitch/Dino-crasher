@@ -54,7 +54,7 @@ function destroza(q,x){if(!q||q.roto)return;q.roto=1;q.fuera=1;gx('madera');gx('
 /* ---------- escena ---------- */
 function*pausa(t){while(t>0)t-=yield}
 function finEntrada(e){const D0=e.finE;e.x=D0.x;e.z=D0.z;e.y=BOSS[e.id].fly?-200:0;e.vx=e.vy=e.vz=0;e.hid=0;e.sub=0;e.inv=0;e.ent=0;e.f=-1;e.rot0=0;e.walk=0;g.ent=null;g.cut=0;g.dark=0;for(const q of g.props)if(q.k=='extra'&&!q.fuera){q.preso=0;if(q.frz)q.frz=0;if(q.st!='air'){q.st='walk';q.vx=q.x<g.cam+W/2?-460:460;q.f=sgn(q.vx)}}for(const q of g.props)if(q.k=='traste')q.fuera=1;setPo(e,'idle')}
-function*entrada(e,id){const D0=ENTRA[id],cx=g.cam+W/2,fin={x:{canonero:g.cam+W-190,mosasaurio:g.cam+W-150,volcan:g.cam+W-190,espino:g.cam+W-160,golemambar:cx,plesio:g.cam+W-130}[id]||g.cam+W*.72,z:{mosasaurio:100,volcan:90,golemambar:74,plesio:74}[id]||126},M=g.S.mix.length?g.S.mix.filter(t=>FOES[t].ai!='fly'):['ladron','compi'],mk=M.length?M:['ladron'];
+function*entrada(e,id){const D0=ENTRA[id],cx=g.cam+W/2,fin={x:{canonero:g.cam+W-240,mosasaurio:g.cam+W-150,volcan:g.cam+W-190,espino:g.cam+W-210,golemambar:cx,plesio:g.cam+W-200}[id]||g.cam+W*.72,z:{mosasaurio:100,volcan:90,golemambar:74,plesio:74}[id]||126},M=g.S.mix.length?g.S.mix.filter(t=>FOES[t].ai!='fly'):['ladron','compi'],mk=M.length?M:['ladron'];
   e.finE=fin;e.ent=1;e.inv=1;e.hid=1;e.x=fin.x;e.z=fin.z;g.ent={t:0,e,m:D0.m,zx:.5,z:1,visto:(save.ent||{})[id]};if(id=='mosasaurio')g.maxX=W-300;
   // los héroes se hacen a un lado y miran
   g.ps.forEach((p,i)=>{p.atk=p.roll=null;p.f=1;p.irA=g.cam+W*.2-i*50});
@@ -72,7 +72,7 @@ function*entrada(e,id){const D0=ENTRA[id],cx=g.cam+W/2,fin={x:{canonero:g.cam+W-
   yield*LLEGA[D0.m](e,{S,ob,fin,golpe,susto,id});
   e.hid=0;e.sub=0;e.x=fin.x;e.z=fin.z;e.vx=e.vz=0;
   // 3. primer plano, rugido y polvo
-  g.ent.fx=e.x;g.ent.fy=e.z+e.y-e.h*.95;g.ent.zx=1.26;setPo(e,'wind');yield*pausa(.3);setPo(e,'roar');sayB(e,D0.b,1.8);gx('roar');Game.vs={n:e.n,id,t:0};
+  g.ent.fx=e.x;g.ent.fy=e.z+e.y-e.h*.95;g.ent.zx={plesio:1.1,mamut:1.12,trifosil:1.18,espino:1.16,brujo:1.18}[id]||1.26;setPo(e,'wind');yield*pausa(.3);setPo(e,'roar');sayB(e,D0.b,1.8);gx('roar');Game.vs={n:e.n,id,t:0};
   t=0;let r=0;while(t<1.5){const d=yield;t+=d;g.shake=Math.max(g.shake,6*(1-t/1.5));if(t>r*.2&&t<1){r++;fxRing(e.x,e.z,200+r*60,'#fff');for(let i=0;i<5;i++)g.fx.push({k:'puff',x:e.x-60,z:e.z+rnd(-60,60),y:-rnd(40,160),vx:-rnd(300,900),vy:-rnd(0,60),l:.5,m:.5,r:rnd(6,16),c:'#fff'})}for(const p of g.ps)p.sop=.1}
   const v=S.find(q=>!q.fuera&&q.x>g.cam+30&&q.x<g.cam+W-30);if(v){dice(v,D0.r,1.6)}g.ent.zx=1;yield*pausa(.55);
   for(const b of[gato,ov]){b.act=0;b.es=0;asusta(b,e.x)}save.ent=save.ent||{};save.ent[id]=1;store();finEntrada(e)}

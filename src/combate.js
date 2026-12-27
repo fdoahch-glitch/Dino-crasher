@@ -104,8 +104,8 @@ function stepPlayer(p,dt){
 function airAtk(p,k){if(k=='L'){const n=['air','air2','air3'][p.airN%3];p.airN++;atkStart(p,n)}else{const e=objetivo(p,180);atkStart(p,e&&e.y<-30?'remate':'airH')}}
 /* ---------- poses ---------- */
 const FEST={
- brazo:(t,b)=>({sx:-10,sy:-168,sa:-90,fx:46,fy:-150,jaw:34,hy:-Math.abs(Math.sin(t*8))*26,hr:-10,an:0,lx:-22,ly:-Math.abs(Math.sin(t*8))*22,ry:-Math.abs(Math.sin(t*8))*26}),
- baile:t=>{const s=Math.sin(t*9),k=Math.sin(t*4.5)>0;return{hx:s*12,hy:-Math.abs(s)*9,tr:s*13,hr:-s*14,sx:k?10:-52,sy:k?-150:-84,sa:k?-90:-150,fx:k?40:70,fy:k?-70:-140,lx:-20+s*8,ly:s>0?-14:0,rx:22+s*8,ry:s<0?-14:0,jaw:24,an:0}},
+ brazo:(t,b)=>({sx:-46,sy:-168,sa:-100,fx:66,fy:-84,jaw:34,hy:-Math.abs(Math.sin(t*8))*26,hr:-10,an:0,lx:-22,ly:-Math.abs(Math.sin(t*8))*22,ry:-Math.abs(Math.sin(t*8))*26}),
+ baile:t=>{const s=Math.sin(t*9),k=Math.sin(t*4.5)>0;return{hx:s*12,hy:-Math.abs(s)*9,tr:s*13,hr:-s*14,sx:k?-44:-56,sy:k?-150:-84,sa:k?-100:-150,fx:k?48:74,fy:k?-66:-84,lx:-20+s*8,ly:s>0?-14:0,rx:22+s*8,ry:s<0?-14:0,jaw:24,an:0}},
  risa:t=>{const s=Math.sin(t*26);return{tr:-13+s*3,hr:-20+s*5,hy:s*3,jaw:30+s*8,sx:18,sy:-34,sa:70,fx:26,fy:-44,fs:.5,an:0}},
  apunta:t=>({sx:84,sy:-96,sa:0,tr:-8,hr:-10+Math.sin(t*22)*5,fx:20,fy:-44,jaw:28+Math.sin(t*22)*8,an:0}),
 };
@@ -114,7 +114,7 @@ function posePlayer(p,dt){
   p.eye=p.st=='dead'?'x':g.ent?'susto':p.st=='fly'||p.st=='hurt'||p.st=='stn'||p.st=='down'?'susto':p.fest||P0win(p)?'happy':g.lvlFx>0?'estrella':'kid';
   if(!p.atk){let q;const b=Math.sin(time*2.8+p.i);
     if(p.roll){const k=p.roll.t/p.roll.len,d=p.roll.dx?1:1;q=pose({rot:360*k*d,hy:26,sq:.5,tr:44,hr:30,sx:10,sy:-44,sa:40,fx:36,fy:-46,fs:.8,lx:-6,ly:-34,la:50,rx:22,ry:-36,ra:40,jaw:14});p.p=q;p.idle=0;return tailP(p,dt)}
-    if(p.st=='dead'||p.st=='down')q=pose({rot:p.y<0?-60:-88,jaw:30,an:0,sx:-60,sy:-90,sa:-170,fx:50,fy:-110,lx:-12,rx:30,ry:-14,hy:0,hel:p.st=='dead'?1:0});
+    if(p.st=='dead'||p.st=='down')q=pose({rot:p.y<0?-60:-88,jaw:30,an:0,sx:-60,sy:-90,sa:-170,fx:50,fy:-110,lx:-12,rx:30,ry:-14,hy:0,hel:p.st=='dead'?-.7:0});
     else if(p.st=='fly')q=pose({rot:-50+p.vy*.02,jaw:34,an:0,sx:-60,sy:-120,sa:-150,fx:60,fy:-120,lx:-26,ly:-16,rx:34,ry:-24});
     else if(p.st=='hurt'||p.st=='stn')q=pose({tr:-20,hr:-16+(p.st=='stn'?Math.sin(time*14)*10:0),jaw:30,an:0,sx:-54,sy:-90,sa:-150,fx:56,fy:-96,hx:-8,lx:-24,rx:30});
     else if(p.st=='frz'||p.st=='pet')q=p.p;
@@ -123,8 +123,8 @@ function posePlayer(p,dt){
     else if(p.fest)q=pose(FEST[p.fest.k](time,b));
     else if(sp>40){const R=clamp((sp-360)/170,0,1),A=Math.min(1,sp/240);p.ph+=sp*dt*lerp(.05,.036,R);const w=p.ph,S=lerp(33,54,R)*A,U=lerp(22,38,R)*A;
       q=pose({tr:lerp(5,24,R)*A,hr:-lerp(2,14,R)*A+Math.sin(w*2)*3,hy:-Math.abs(Math.sin(w))*lerp(8,18,R)*A+2,lx:-4+Math.cos(w)*S,ly:-Math.max(0,-Math.sin(w))*U,la:Math.max(0,-Math.sin(w))*lerp(22,46,R),rx:6-Math.cos(w)*S,ry:-Math.max(0,Math.sin(w))*U,ra:Math.max(0,Math.sin(w))*lerp(22,46,R),sx:lerp(-44,-62,R)-Math.cos(w)*lerp(18,14,R),sy:lerp(-60,-84,R)-Math.sin(w*2)*4,sa:lerp(-146,-172,R)+Math.cos(w)*8,fx:lerp(46,34,R)+Math.cos(w)*lerp(10,22,R),fy:-72,jaw:lerp(7,20,R)});p.idle=0}
-    else{p.idle+=dt;const u=p.idle%9;let hel=0,hr=b*2;if(p.idle>4&&u>5&&u<7&&p.look.hat=='helm'){const v=u-5;hel=v<.12?v/.12:v<1.7?1:Math.max(0,1-(v-1.7)/.12);if(v>.6&&v<1.7)hr=Math.sin(v*24)*9}
-      if(p.idle>12&&u>7.4)q=pose(FEST.baile(time,b));else q=pose({hy:b*2.4,sy:-62+b*3.5,sa:-122+b*3,fy:-70+b*3,hr,jaw:hel?18:7+b*2,hel,an:0})}
+    else{p.idle+=dt;const u=p.idle%9;let hel=0,hr=b*2;if(p.idle>4&&u>5&&u<7&&p.look.hat=='helm'){const v=u-5;hel=-Math.min(1,v/.12,(2-v)/.2)*(.3+.3*Math.abs(Math.sin(v*13)));hr=-10+Math.sin(v*26)*5}
+      if(p.idle>12&&u>7.4)q=pose(FEST.baile(time,b));else q=pose({hy:b*2.4,sy:-62+b*3.5,sa:-122+b*3,fy:-70+b*3,hr,jaw:hel?26+Math.sin(u*26)*8:7+b*2,hel,an:0})}
     if(p.land>0){q.sq=.8;q.hy+=8}if(P0win(p))q=pose(FEST[['brazo','baile','risa','brazo'][(p.i+(time/2.2|0))%4]](time,b));
     p.p=mix(p.p,q,1-Math.exp(-dt*(sp>40&&p.y==0?30:24)))}
   tailP(p,dt)}
