@@ -2,11 +2,11 @@
 /* Enemigos: papeles dentro del grupo (líder, flancos y ronda), esquivas, saltos, ataques en patota y reacciones.
    La probabilidad de atacar según distancia, grupo y lo que haces tú sigue la idea de OpenBOR; el código es propio. */
 const rz=()=>g?rnd(g.zr[0]+8,g.zr[1]-8):rnd(40,200),zc=z=>clamp(z,g.zr[0],g.zr[1]);
-function mkFoe(type,x,z,o={}){const T=FOES[type],i=g.S.i,m=(24+i*10)*(g.ins?10:1)*(g.S.hpk||1),look=LOOKS[T.look||type],s=T.s*.83;
+function mkFoe(type,x,z,o={}){const T=FOES[type],i=g.S.i,m=(24+i*10)*(g.hpm)*(g.S.hpk||1),look=LOOKS[T.look||type],s=T.s*.83;
   const e={type,T,n:T.n,look,x,z,y:0,vx:0,vy:0,vz:0,f:x>g.cam+W/2?-1:1,hp:Math.max(2,m*T.hp),dmg:(4.6+i*1.05)*T.dm,sp:T.sp*1.42*(1+i*.004),w:T.w,ai:T.ai,sc:s,w0:26*s,h:150*s,h0:0,st:'walk',t:0,cd:rnd(.3,1.2),ph:rnd(6),sd:rnd()<.5?-1:1,ox:rnd(-20,20),oz:rnd(-16,16),an:rnd(6.28),poi:0,ice:0,psn:0,brn:0,frz:0,stn:0,lol:0,rol:'ronda',...o};
   e.max=e.hp;if(e.ai=='fly'){e.y=-90;e.fly=1}g.foes.push(e);return e}
 /* minijefe: un enemigo común, enorme y con más mañas */
-function mkMini(type,n,x,z,k=1){const T=FOES[type],s=(type=='compi'?.95:1.24)*(type=='bruto'?1.12:1);const e=mkFoe(type,x,z,{n,sc:s,w0:36*s,h:150*s,mini:1,w:2,cd:.8});e.hp=e.max=(24+g.S.i*10)*(g.ins?10:1)*(T.hp>2?11:9)*(1+g.ps.length*.35)*k/Math.max(.8,T.hp)*Math.max(1,T.hp*.7);e.dmg*=1.25;e.sp*=1.12;return e}
+function mkMini(type,n,x,z,k=1){const T=FOES[type],s=(type=='compi'?.95:1.24)*(type=='bruto'?1.12:1);const e=mkFoe(type,x,z,{n,sc:s,w0:36*s,h:150*s,mini:1,w:2,cd:.8});e.hp=e.max=(24+g.S.i*10)*(g.hpm)*(T.hp>2?11:9)*(1+g.ps.length*.35)*k/Math.max(.8,T.hp)*Math.max(1,T.hp*.7);e.dmg*=1.25;e.sp*=1.12;return e}
 function hurtF(e,d,o={}){
   if(e.hp<=0||e.hid||e.esq>0)return false;
   if(e.inv||(e.only=='mag'&&!o.mag)||(e.only=='fis'&&o.mag)||(e.only=='big'&&!o.big)){if(time-(e.ct||0)>.25){e.ct=time;gx('block');fxText(e.x,e.z,e.y-e.h-20,e.only=='mag'?'¡Solo magia!':e.only=='fis'?'¡Solo golpes!':e.only=='big'?'¡Come un completo!':'¡CLANC!','#fff',.7);if((e.only=='mag'||e.only=='fis')&&o.src&&o.src.pl&&!o.pet)hurtP(o.src,e.dmg*.5,{x:e.x,vy:-260,unb:1})}return false}
@@ -19,7 +19,7 @@ function hurtF(e,d,o={}){
   gx(o.hv||o.vy<-500?'hit2':'hit');fxNum(e.x+rnd(-14,14),e.z,e.y-e.h-10,Math.round(d),o.crit?'#ffe95a':'#fff',o.crit?1.4:1);fxSpark(e.x-sgn(e.x-sx)*18,e.z,e.y-e.h*.55,o.mag&&p?p.el.c[0]:'#fff3b0',o.hv?10:6);
   if(o.hv&&Math.random()<.24)fxText(e.x,e.z,e.y-e.h-40,pick(['¡PAF!','¡PUM!','¡TOMA!','¡CATAPLÚN!','¡ZAS!','¡CHARCHAZO!','¡PLOP!','¡COSCACHO!']),'#ffe95a');
   g.pinta=Math.min(1,(g.pinta||0)+.012);if(rnd()<.35)colorGota(e.x,e.z,e.y-e.h*.5);
-  if(p){gainXP(p,real/(g.ins?3:1.15));g.last=e;g.lastT=2.5}if(o.auto)g.selfHit=1;
+  if(p){gainXP(p,real/(g.ins?3:1.15*g.hpm/DIFS[g.dif].xp));g.last=e;g.lastT=2.5}if(o.auto)g.selfHit=1;
   const st=o.st;if(st&&!e.boss){if(st=='frz'&&(e.mini?rnd()<.15:Math.random()<.6)&&!e.fly)e.frz=e.mini?1:2.2;if(st=='stn')e.stn=e.mini?.4:1.1;if(st=='psn'){e.psn=4;e.psd=d*.14}if(st=='brn'){e.brn=2.4;e.psd=d*.2}}else if(st&&(st=='psn'||st=='brn')){e.psn=3;e.psd=Math.min(d*.1,e.max*.003)}
   e.psrc=p;
   if(e.hp<=0){die(e,o,sx);return true}
@@ -78,7 +78,7 @@ function stepFoe(e,dt){
       hurtP(p,e.dmg,{x:e.x,kb:e.ai=='beefy'?380:150,vy:e.ai=='beefy'?-420:0,st:e.T.st&&Math.random()<.3?e.T.st:null})}
      if(e.t<=0){if(e.cb>0&&e.st=='str'){e.cb--;e.st='wind';e.t=.16;e.f=sgn(dx||1);break}e.st='rec';e.t=.24}break}
    case'grab':{const q=p.grab===e?p:g.ps.find(k=>k.grab===e);e.vx=0;if(!q){e.st='rec';e.t=.6;break}q.x=e.x+e.f*58;q.z=e.z;q.vx=0;q.wig=(q.wig||0)+Math.abs(q.pad.x-(q.lpx||0));q.lpx=q.pad.x;if(q.pad.q.length){q.wig+=1;q.pad.q.length=0}if(q.wig>5){q.grab=null;q.wig=0;e.st='hurt';e.t=.8;break}if(e.t<=0){q.grab=null;q.wig=0;hurtP(q,e.dmg*1.5,{x:e.x,vy:-520,kb:420,unb:1});e.st='rec';e.t=.7}break}
-   case'rec':e.vx*=.88;if(e.y<0&&e.ai!='fly')e.y=Math.min(0,e.y+400*dt);if(e.t<=0){e.st='walk';e.cd=rnd(.6,1.7)*(1.15-lis*.5)*(e.mini?.55:1);e.mx=rnd()<.5}break;
+   case'rec':e.vx*=.88;if(e.y<0&&e.ai!='fly')e.y=Math.min(0,e.y+400*dt);if(e.t<=0){e.st='walk';e.cd=g.cdm*rnd(.6,1.7)*(1.15-lis*.5)*(e.mini?.55:1);e.mx=rnd()<.5}break;
    case'blk':e.vx*=.9;if(e.t<=0){e.st='walk';e.cd=.05}break;
    case'hurt':e.vx*=Math.exp(-dt*6);if(e.y<0&&!e.fly)e.y=Math.min(0,e.y+500*dt);if(e.t<=0){e.st='walk';e.cd=rnd(.15,.7);if(e.ai=='fly')e.fly=1}break;
    case'air':case'dying':e.hang=Math.max(0,(e.hang||0)-dt);e.vy+=1850*(e.hang>0&&e.vy>-160?.34:1)*(1+(e.jug||0)*.03*e.w)*dt;e.y+=e.vy*dt;if(e.y>=0){e.y=0;if(e.spk&&e.st!='dying'){const s=e.spk;e.spk=null;g.shake=12;gx('boom');fxRing(e.x,e.z,130,'#ffe0a0');fxDust(e.x,e.z,10,360);for(const q of g.foes)if(q!==e&&!q.boss&&q.hp>0&&Math.abs(q.x-e.x)<130&&Math.abs(q.z-e.z)<60&&q.y>-60)hurtF(q,s.s.dmg*.9,{src:s,x:e.x,vy:-400,kb:140,hv:1})}

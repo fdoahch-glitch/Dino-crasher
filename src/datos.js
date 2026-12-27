@@ -124,10 +124,17 @@ const ARENAS=[
  {n:'Arena de Campesinos',at:20,th:'pampa',w:[['arquero',7],['milodon',5],['compi',14],['milodon',4,'bruto',3]],r:'arquero',lv:20},
  {n:'Arena de Hielo',at:32,th:'nieve',w:[['esquimal',6],['estufa',5],['esquimal',6,'bruto',2],['estufa',5,'bruto',4]],r:'esquimal',lv:30},
 ];
+/* dificultad. hp: vida enemiga, dm: daño que recibes, cd: pausa entre ataques, at: atacantes a la vez, oro y xp: premio */
+const DIFS=[
+ {n:'Fácil',c:'v',hp:.7,dm:.5,cd:1.45,at:-1,oro:1,xp:1,f:'Para jugar con una empanada en la mano',l:['Enemigos con menos vida','Los golpes duelen la mitad','Atacan de a poquitos']},
+ {n:'Normal',c:'a',hp:1,dm:1,cd:1,at:0,oro:1,xp:1,f:'Como lo cuenta el Libro',l:['La aventura original','Ni muy muy, ni tan tan']},
+ {n:'Difícil',c:'m',hp:1.5,dm:1.8,cd:.7,at:1,oro:1.5,xp:1.3,f:'Con harto ají y sin agua',l:['50 % más de vida enemiga','Golpes mucho más fuertes','50 % más oro y más experiencia']},
+ {n:'Terrible',c:'r',hp:10,dm:4,cd:1,at:0,oro:1.5,xp:1,f:'El Brujo se enojó en serio',l:['10 veces más vida enemiga','Golpes 4 veces más fuertes','Tiene su propio avance']},
+];
 const ACH={
  mascotas:['Amigo de los Animales','Junta todas las mascotas'],pacifico:['Objetor de Conciencia','Llega hasta el Capitán Bostezo sin atacar en su etapa'],molino:['Esquiva Nivel Dios','Pasa El Molino Abandonado sin chocar'],traidor:['Autogol','Vence a un jefe con daño de sus propios secuaces o proyectiles'],
  historia:['Colorín Colorado','Termina la historia'],tesoros:['Huaquero Oficial','Desentierra 10 objetos'],combo:['Pinball Jurásico','Haz un combo de 50 golpes'],medico:['¡Una Ambulancia!','Revive a un compañero'],arenas:['Rey del Coliseo','Gana las 5 arenas'],capitulos:['Lector Empedernido','Recupera los 4 capítulos del Libro'],
- sinmagia:['A Puro Ñeque','Vence a un jefe sin usar magia'],atras:['Aguante Máximo','Aguanta 2:30 en ¡Atrás, Raptor!'],nivel99:['Dino Supremo','Llega a nivel 99'],terrible:['Terrible de Bueno','Termina el Modo Terrible'],
+ sinmagia:['A Puro Ñeque','Vence a un jefe sin usar magia'],atras:['Aguante Máximo','Aguanta 2:30 en ¡Atrás, Raptor!'],nivel99:['Dino Supremo','Llega a nivel 99'],dificil:['Cuero de Dinosaurio','Supera las 36 etapas en Difícil o Terrible'],terrible:['Terrible de Bueno','Termina el Modo Terrible'],
 };
 /* tips: chistes durante la carga y en los letreros */
 const TIPS=['Rueda justo cuando te pegan: el tiempo se pone lento y llenas el humor.','Golpe y Fuerte te sube con el enemigo. ¡Síguele pegando en el aire!','Si cubres justo a tiempo, aturdes a todos.','Cada golpe le devuelve un poco de color al mundo.','Una jaula abierta es un vecino que te hace barra.','El T-Rex no aplaude. No es que no le guste: no alcanza.','¿Por qué el Brujo Fome nunca paga la cuenta? No le llega la mano al bolsillo.','Si el Brujo Fome te da la mano, siéntete especial. Le costó.','Cuidado: micro atrasada desde el Cretácico.','El Brujo Fome no usa polera sin mangas. Usa mangas sin brazos.','Se arrienda cueva. Vista al meteorito.','El Brujo Fome quiso hacer flexiones. Sigue ahí.','Mantén el escudo arriba: los golpes duelen y los chistes también.','El hielo congela solo si estás en el suelo. ¡Salta!','El veneno sigue haciendo daño mientras tú te luces.','Los Grandulones agarran aunque tengas escudo. Mejor lejitos.','Un completo gigante soluciona casi todo. Un volcán, por ejemplo.','Dicen que el Brujo Fome se rasca la espalda con fe.','¿Un selfie con el Brujo Fome? Solo sale su nariz.'];
