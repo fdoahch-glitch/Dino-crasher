@@ -17,7 +17,7 @@ let bad=0,tot=0;for(let i=a;i<=z;i++){let r;try{r=await p.evaluate(([i,ins,seg,d
     for(const e of g.foes)if(e.boss)seen.add(e.id+(e.fz?':'+Math.floor(e.fz):''));
     if(p.hp<p.s.hp*.3&&p.cd.it.pocion>0){p.item='pocion';pr('I')}
     cd-=1/60;const F=g.foes.filter(e=>e.hp>0&&!e.hid&&!(e.inv&&!e.nodo)).sort((a,b)=>Math.abs(a.x-p.x)+Math.abs(a.z-p.z)-Math.abs(b.x-p.x)-Math.abs(b.z-p.z));let e=F.find(e=>e.nodo)||F.find(e=>e.cris&&e.y>-60)||F[0];
-    const T=g.props.filter(q=>!q.broken&&!q.open&&!q.listo&&(['jaula','totem','pinata','grua'].includes(q.k)||(q.k=='cofrex'&&g.ac&&g.ac.ll))&&Math.abs(q.x-g.cam-W/2)<W/2)[0],K=g.pick.find(k=>['llavecita','ingre'].includes(k.k));
+    const T=g.props.filter(q=>!q.broken&&!q.open&&!q.listo&&(['jaula','totem','pinata','grua','preso'].includes(q.k)||(q.k=='cofrex'&&g.ac&&g.ac.ll))&&Math.abs(q.x-g.cam-W/2)<W/2)[0],K=g.pick.find(k=>['llavecita','ingre'].includes(k.k));
     const ob=g.shots.find(s=>s.ob&&!s.bnc&&s.x-p.x>0&&s.x-p.x<150&&Math.abs(s.z-p.z)<34);if(ob&&p.y==0)pr('J');
     if(p.pw>=100&&F.length>2&&p.st=='free'&&p.y==0&&!p.atk&&Math.random()<.02){pr('E');sup++}
     const w=e&&e.st=='wind'&&Math.abs(e.x-p.x)<150&&Math.random()<.03;if(w)pr('R');
