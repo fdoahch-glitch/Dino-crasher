@@ -1,12 +1,26 @@
 'use strict';
 /* Escenarios por capas con paralaje. Cada tema se dibuja una vez al entrar a la etapa. */
 const H=600,GY=350;let W=1100,PX=1.4;
-function mk(w,y0,y1,par,seed,draw,k=1){
-  const cn=document.createElement('canvas'),s=PX*k;cn.width=Math.round(w*s);cn.height=Math.ceil((y1-y0)*s);const g=cn.getContext('2d');g.lineJoin='round';g.lineCap='round';
-  for(const o of[-w,w,0]){g.setTransform(cn.width/w,0,0,s,o*cn.width/w,-y0*s);draw(g,rng(seed))}
-  return{c:cn,w,y0,h:y1-y0,par};
+/* imagen fija: para la GPU es más liviana que un lienzo, porque sabe que no va a cambiar */
+const lienzo=(w,h)=>{if(typeof OffscreenCanvas!='undefined'&&OffscreenCanvas.prototype.transferToImageBitmap){const c=new OffscreenCanvas(w,h);if(c.getContext('2d'))return c}const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+const foto=c=>c.transferToImageBitmap?c.transferToImageBitmap():c;
+const LOSA=512;
+/* cada capa se parte en losas de 512 píxeles y solo se pintan las que se ven */
+function mk(w,y0,y1,par,seed,draw){
+  const pw=Math.round(w*PX),ph=Math.ceil((y1-y0)*PX),cn=lienzo(pw,ph),g=cn.getContext('2d');g.lineJoin='round';g.lineCap='round';
+  for(const o of[-w,w,0]){g.setTransform(pw/w,0,0,PX,o*pw/w,-y0*PX);draw(g,rng(seed))}
+  const im=foto(cn),T=[];for(let x=0;x<pw;x+=LOSA){const a=Math.min(LOSA,pw-x),c=lienzo(a,ph);c.getContext('2d').drawImage(im,-x,0);T.push({x,a,c:foto(c)})}if(im.close)im.close();
+  return{T,pw,ph,w,y0,h:y1-y0,par};
 }
-function put(X,L,cam,oy){let x=-((cam*L.par)%L.w);if(x>0)x-=L.w;for(;x<W;x+=L.w)X.drawImage(L.c,x,oy+L.y0,L.w+.7,L.h)}
+/* versión sin color de una losa: igual que mezclar la pantalla, pero se hace una sola vez, cuando hace falta */
+function losaGris(q,h){const s=lienzo(q.a,h),x=s.getContext('2d');x.drawImage(q.c,0,0);x.globalCompositeOperation='saturation';x.globalAlpha=.7;x.fillStyle='#888';x.fillRect(0,0,q.a,h);x.globalCompositeOperation='source-over';x.globalAlpha=.08;x.fillStyle='#4a4860';x.fillRect(0,0,q.a,h);x.globalAlpha=1;x.globalCompositeOperation='destination-in';x.drawImage(q.c,0,0);return q.g=foto(s)}
+/* a y b: franja visible en píxeles de pantalla */
+function put(X,L,cam,oy,gr,a=0,b=1e9){
+  const m=X.getTransform();
+  if(X===CX&&m.a==PX&&m.d==PX&&!m.b&&!m.c){ // copia directa píxel a píxel
+    let x=Math.round(m.e-((cam*L.par)%L.w)*PX);if(x>0)x-=L.pw;const y=Math.round(m.f+(oy+L.y0)*PX);b=Math.min(b,cv.width);X.setTransform(1,0,0,1,0,0);
+    for(;x<b;x+=L.pw)for(const q of L.T)if(x+q.x<b&&x+q.x+q.a>a)X.drawImage(gr?q.g||losaGris(q,L.ph):q.c,x+q.x,y);X.setTransform(m);return}
+  const k=L.w/L.pw;let x=-((cam*L.par)%L.w);if(x>0)x-=L.w;for(;x<W;x+=L.w)for(const q of L.T)X.drawImage(gr?q.g||losaGris(q,L.ph):q.c,x+q.x*k,oy+L.y0,q.a*k+.7,L.h)}
 const INK2='#12302f';
 const each=(n,w,f)=>{for(let i=0;i<n;i++)f(i*w/n,i)};
 const paint=(c,p,f,s,lw=5,ink=INK2,dx=-7,dy=-8)=>{c.fillStyle=s;c.fill(p);c.save();c.clip(p);c.translate(dx,dy);c.fillStyle=f;c.fill(p);c.restore();if(lw)line(c,p,lw,ink)};
@@ -100,18 +114,23 @@ const THEMES={
  fomenoche:{sky:['#1c1a2c','#4a3a6a','#a07ab0'],far:(c,R)=>{B.stars(c,R,2000,100);B.clouds(c,R,2000,8,-150,'#3a3058',.8);B.peaks(c,R,2000,5,230,'#4a4460','#3a3450');each(2,2000,x=>{for(const[dx,h,w]of[[0,240,70],[80,310,60],[150,220,70]]){paint(c,poly([x+500+dx,20],[x+506+dx,-h],[x+494+dx+w,-h],[x+500+dx+w,20]),'#5a5270','#463f5a',0);c.fillStyle='#6a3f97';c.fill(poly([x+490+dx,-h],[x+500+dx+w/2,-h-80],[x+510+dx+w,-h]));c.fillStyle='#ffe07a';c.fillRect(x+494+dx+w/2,-h+40,12,20)}})},near:(c,R)=>{each(9,1700,x=>paint(c,poly([x,-64],[x,-108],[x+100,-108],[x+100,-64]),'#8a8794','#5f5c69',5));B.wall(c,R,1700,-66,30,'#7e7b88','#5f5c69','#8a8794',94,44);each(3,1700,x=>{B.banner(c,x+140,-60,84,'#6a3f97','#4d2468');B.torch(c,x+400,-60)})},g:{t:'floor',p:['#8a8794','#7e7b88','#5f5c69']},part:'motas'},
 };
 let bgL=null,bgT=null,rayC=null;
+const grisCol=h=>{const n=parseInt(h.slice(1),16),a=[n>>16,n>>8&255,n&255],l=a[0]*.3+a[1]*.59+a[2]*.11,t=[74,72,96];return'rgb('+a.map((v,i)=>Math.round((v*.3+l*.7)*.92+t[i]*.08)).join()+')'};
 function buildBg(name){
-  const T=THEMES[name];bgT=T;const L=[],s=name.length*7+name.charCodeAt(0);
-  if(T.far)L.push(mk(2000,-GY-10,40,.06,s,T.far,.7));if(T.mid)L.push(mk(1700,-GY-10,50,.26,s+3,T.mid,.85));if(T.near)L.push(mk(1700,-GY-10,48,.6,s+5,T.near));
+  const T=THEMES[name];if(bgT&&bgT!==T)bgT.cc=bgT.cg=null;bgT=T;const L=[],s=name.length*7+name.charCodeAt(0);
+  if(T.far)L.push(mk(2000,-GY-10,40,.06,s,T.far));if(T.mid)L.push(mk(1700,-GY-10,50,.26,s+3,T.mid));if(T.near)L.push(mk(1700,-GY-10,48,.6,s+5,T.near));
   const g=mk(1600,-26,H-GY+4,1,s+9,(c,R)=>ground(c,R,1600,H-GY,T.g));
   bgL={L,g,top:T.top?mk(1500,-20,230,.8,s+11,T.top):null,fg:T.fg?mk(1500,-150,60,1.45,91,(c,R)=>{[[90,1],[560,.8],[1010,1.1]].forEach(([x,k])=>{for(const[a,b,l]of[[-2.7,-.8,150],[-2.2,-.8,170],[-1.65,.3,165],[-1.05,.8,175],[-.5,.8,150]])fern(c,x,50,l*k,a,b,'#0f3a37','#17504a')})}):null};
-  if(T.ray){rayC=document.createElement('canvas');rayC.width=W/2|0;rayC.height=H/2;const r=rayC.getContext('2d');r.scale(.5,.5);for(const[x,w,a]of[[.1,60,.34],[.28,110,.28],[.52,50,.32],[.7,130,.25],[.95,70,.3]]){const g=r.createLinearGradient(0,0,0,GY+90);g.addColorStop(0,`rgba(255,247,180,${a})`);g.addColorStop(1,'rgba(255,247,180,0)');r.fillStyle=g;const u=x*W+90;r.fill(poly([u,-10],[u+w*.6,-10],[u+w-230,GY+90],[u-w*.6-270,GY+90]))}}else rayC=null;
+  if(T.ray){rayC=lienzo(W/2|0,(GY+90)/2);const r=rayC.getContext('2d');r.scale(.5,.5);for(const[x,w,a]of[[.1,60,.34],[.28,110,.28],[.52,50,.32],[.7,130,.25],[.95,70,.3]]){const g=r.createLinearGradient(0,0,0,GY+90);g.addColorStop(0,`rgba(255,247,180,${a})`);g.addColorStop(1,'rgba(255,247,180,0)');r.fillStyle=g;const u=x*W+90;r.fill(poly([u,-10],[u+w*.6,-10],[u+w-230,GY+90],[u-w*.6-270,GY+90]))}rayC=foto(rayC)}else rayC=null;
 }
 const motes=Array.from({length:26},(_,i)=>({x:Math.random(),y:Math.random(),s:1.5+Math.random()*2.5,p:i}));
-function drawBg(X,cam,t){
-  const g=X.createLinearGradient(0,0,0,GY+20);bgT.sky.forEach((q,i)=>g.addColorStop(i*.5,q));X.fillStyle=g;X.fillRect(-20,-20,W+40,H+40);
-  for(const l of bgL.L)put(X,l,cam,GY);if(rayC){X.globalAlpha=.8+Math.sin(t*.7)*.2;X.drawImage(rayC,0,0,W,H);X.globalAlpha=1}
-  if(bgL.top)put(X,bgL.top,cam,0);put(X,bgL.g,cam,GY);
+/* gr: sin color; a y b: franja que se va a ver, en píxeles de pantalla */
+function drawBg(X,cam,t,gr,a,b){
+  const k=gr?'cg':'cc',Y1=GY+14;let Q=bgT[k];
+  if(!Q||Q.px!=PX){const c=lienzo(4,Math.round((Y1+40)*PX)),x=c.getContext('2d'),g=x.createLinearGradient(0,40*PX,0,(GY+60)*PX);bgT.sky.forEach((q,i)=>g.addColorStop(i*.5,gr?grisCol(q):q));x.fillStyle=g;x.fillRect(0,0,4,c.height);Q=bgT[k]={c:foto(c),px:PX}}
+  // el suelo tapa todo lo que queda más abajo, así que ahí no se pinta cielo
+  X.drawImage(Q.c,1,0,2,Q.c.height,-20,-40,W+40,Y1+40);X.fillStyle=gr?grisCol(bgT.sky[2]):bgT.sky[2];X.fillRect(-20,H-2,W+40,24);
+  for(const l of bgL.L)put(X,l,cam,GY,gr,a,b);if(rayC){X.globalAlpha=(.8+Math.sin(t*.7)*.2)*(gr?.6:1);X.drawImage(rayC,0,0,W,GY+90);X.globalAlpha=1}
+  if(bgL.top)put(X,bgL.top,cam,0,gr,a,b);put(X,bgL.g,cam,GY,gr,a,b);
 }
 function drawFront(X,cam,t){
   const k=bgT.part,A={hojas:['#8fc94f',34,-22],hojasR:['#f0903a',40,-26],petalos:['#ff9ec0',26,-18],nieve:['#fff',46,-14],ceniza:['#ffd0a0',18,-20],brasas:['#ff9a3a',-40,8],viento:['#fff3cf',4,-170],agua:['#e8fbff',10,-6],motas:['#fff6c0',-7,6],gaviota:['#fff',4,-40]}[k]||['#fff',-7,6];

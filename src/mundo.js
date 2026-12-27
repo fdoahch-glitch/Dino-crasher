@@ -64,9 +64,24 @@ function takePick(k,p){if(k.got)return;k.got=1;const it=p.cd.it,H=p.s.fx.heal||1
   else if(k.k=='arma'){const w=WEAPONS[k.v],nw=!save.weaps[k.v];save.weaps[k.v]=1;gx('lvl');toast(nw?'¡Arma nueva!':'Arma repetida',w.n+(w.lv>p.cd.lv?' (nivel '+w.lv+')':''));}
   else if(k.k=='mascota'){save.pets[k.v]=1;gx('lvl');toast('¡Mascota nueva!',PETS[k.v].n+': '+PETS[k.v].d);if(!p.cd.pet){p.cd.pet=k.v;p.pet={id:k.v,x:p.x,z:p.z,y:0,t:0,cd:2};p.s=stats(p.cd,p.hid)}if(Object.keys(PETS).every(n=>save.pets[n]))award('mascotas')}}
 const near=(e)=>{if(g.aliado&&!e.boss&&(e.al===undefined?e.al=rnd()<.5:e.al))return g.aliado;let b=null,bd=1e9;for(const p of g.ps)if(p.st!='dead'){const d=Math.abs(p.x-e.x)+Math.abs(p.z-e.z)*1.5;if(d<bd){bd=d;b=p}}return b||g.ps[0]};
-/* sprites en caché: cada pose de cada enemigo se dibuja una sola vez por etapa */
-const SPR=new Map();const SX=250,SY=300,SW=520,SH=350;
-function sprite(id,look,key,po,t,sc){const k=id+key;let s=SPR.get(k);if(!s){const q=PX*Math.min(1.3,sc)*.86;s=document.createElement('canvas');s.width=SW*q;s.height=SH*q;const x=s.getContext('2d');x.scale(q,q);x.translate(SX,SY);rig(x,look,po,t||0);if(SPR.size>170){const f=SPR.keys().next().value;SPR.delete(f)}}else SPR.delete(k);SPR.set(k,s);return s}
+/* Dibujos en caché. Cada pose se dibuja una vez, a la resolución exacta de la pantalla, y se recorta a su tamaño real:
+   ocupa menos memoria y al celular le cuesta mucho menos pintarla que volver a trazar todas sus piezas. */
+const SPR={m:new Map(),px:0,get(k){const s=this.m.get(k);if(s){this.m.delete(k);this.m.set(k,s)}return s},clear(){this.m.clear();this.px=0},get size(){return this.m.size},
+ set(k,s){this.m.set(k,s);this.px+=s.n;for(const[q,v]of this.m){if(this.px<24e6||q==k)break;this.m.delete(q);this.px-=v.n}}};
+const MED={s:null,k:.14};
+/* recorta: caja [x,y,ancho,alto] donde podría caer el dibujo; f lo pinta con el origen en 0,0; q es la escala final */
+function estampa(k,x,y,w,h,q,f){let s=SPR.get(k);if(s)return s;const m=MED.k;if(!MED.s){MED.s=document.createElement('canvas');MED.s.width=112;MED.s.height=112;MED.x=MED.s.getContext('2d',{willReadFrequently:true})}
+ const X=MED.x,mw=Math.min(112,Math.ceil(w*m)),mh=Math.min(112,Math.ceil(h*m));X.setTransform(1,0,0,1,0,0);X.globalAlpha=1;X.clearRect(0,0,112,112);X.save();X.scale(m,m);X.translate(-x,-y);f(X);X.restore();
+ const d=new Uint32Array(X.getImageData(0,0,mw,mh).data.buffer);let a=mw,b=mh,c1=-1,d1=-1;for(let v=0,i=0;v<mh;v++)for(let u=0;u<mw;u++,i++)if(d[i]>>>24){if(u<a)a=u;if(u>c1)c1=u;if(v<b)b=v;d1=v}
+ if(c1<0){a=b=0;c1=d1=0}const x0=x+(a-1)/m,y0=y+(b-1)/m,cw=Math.ceil((c1-a+3)/m*q),ch=Math.ceil((d1-b+3)/m*q),o=lienzo(cw,ch),Y=o.getContext('2d');Y.scale(q,q);Y.translate(-x0,-y0);f(Y);
+ s={c:foto(o),x:x0,y:y0,w:cw/q,h:ch/q,n:cw*ch};SPR.set(k,s);return s}
+const pinta=(X,s)=>X.drawImage(s.c,s.x,s.y,s.w,s.h);
+const IDL=new WeakMap();let idl=0;const idLook=l=>{let k=IDL.get(l);if(!k)IDL.set(l,k='L'+(++idl));return k};
+/* personaje con esqueleto; e es el tamaño con que se verá */
+const sprite=(id,look,key,po,t,e)=>estampa(id+key+'@'+Math.round(e*20),-330,-330,660,440,PX*Math.min(1.5,e),X=>rig(X,look,po,t||0));
+/* si faltan varias poses en el mismo cuadro, se reparten en los siguientes: el enemigo mantiene la anterior un instante */
+let cupo=0;
+function posea(e,id,look,key,po,t,sc){const K=id+key+'@'+Math.round(sc*20);let s=SPR.get(K);if(!s){if(e.spr&&cupo<=0&&SPR.m.get(e.sprK)===e.spr)return e.spr;cupo--;s=sprite(id,look,key,po,t,sc)}e.spr=s;e.sprK=K;return s}
 /* ---------- efectos ---------- */
 const fxDust=(x,z,n,sp)=>{for(let i=0;i<n;i++)g.fx.push({k:'puff',x:x+rnd(-12,12),z,y:-3,vx:rnd(-sp,sp)*.5,vy:-rnd(20,80),l:rnd(.3,.6),m:.6,r:rnd(9,20),c:g.S.wat||g.raft?'#d8f6ff':bgT&&bgT.part=='nieve'?'#fff':'#f3d9a6'})};
 const fxSpark=(x,z,y,c,n)=>{for(let i=0;i<n;i++){const a=rnd(7),s=rnd(140,430);g.fx.push({k:'spk',x,z,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:rnd(.14,.3),m:.3,r:rnd(4,9),c})}if(n>3)g.fx.push({k:'star',x,z,y,vx:0,vy:0,l:.12,m:.12,r:n>7?64:42,c})};
