@@ -7,7 +7,7 @@ const {chromium,devices}=require('playwright'),path=require('path'),assert=requi
   const at=async(x,y)=>p.evaluate(([x,y])=>{const a=(x-W/2)*scl,d=(y-H/2)*scl;return rot?[innerWidth/2-d,innerHeight/2+a]:[innerWidth/2+a,innerHeight/2+d]},[x,y]);
   const tap=async id=>{const q=await p.evaluate(id=>{const e=UI.list.find(e=>e.id==id);return e&&[e.x+e.w/2,e.y+e.h/2]},id);assert(q,'falta el botón '+id);const[x,y]=await at(...q);await p.touchscreen.tap(x,y);await p.waitForTimeout(250)};
   const scr=()=>p.evaluate(()=>UI.scr);
-  await tap('play');assert.equal(await scr(),'story');await tap('skip');assert.equal(await scr(),'sel');await tap('h_arackar');await tap('ok');assert.equal(await scr(),'map');await tap('go');assert.equal(await p.evaluate(()=>Game.mode),'play');
+  await tap('play');assert.equal(await scr(),'peli');await tap('skip');if(await scr()=='story')await tap('skip');assert.equal(await scr(),'sel');await tap('h_arackar');await tap('ok');assert.equal(await scr(),'map');await tap('go');assert.equal(await p.evaluate(()=>Game.mode),'play');
   if(process.env.FOTO)await p.waitForTimeout(400);
   const cdp=await c.newCDPSession(p),x0=await p.evaluate(()=>g.ps[0].x),[sx,sy]=await at(118,488),[ex,ey]=await at(180,488);
   await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:sx,y:sy,id:1}]});await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:ex,y:ey,id:1}]});
