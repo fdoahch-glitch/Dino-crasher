@@ -24,6 +24,9 @@ Juego de pelea lateral 2D con dinos chilenos. Se juega en horizontal, en el celu
 
 Hasta 4 jugadores en el mismo aparato, conectando mandos.
 
+## App de Android
+`android/` tiene la app: muestra el juego completo sin internet, en horizontal y a pantalla completa. Se arma con `sh android/compila.sh salida.apk` (los datos que necesita están al inicio del archivo). La última versión compilada está en `descargas/MochaDinos.apk`. Pide Android 8 o más nuevo, con Android System WebView 99 o superior.
+
 ## Contenido
 36 etapas divididas en 245 partes y repartidas por las 16 regiones de Chile, 201 jaulas con aldeanos, 21 jefes con entrada propia, 9 escenarios gigantes que se mueven, 8 animales para montar, 7 poderes chistosos, 31 personajes, 70 armas, 27 mascotas, 7 tiendas, 5 arenas, 3 minijuegos, 15 logros, 4 niveles de dificultad, 6 clases de animales que reaccionan, inicio animado e historia completa.
 

@@ -1,0 +1,141 @@
+package cl.mochadinos.juego;
+
+import android.app.Activity;
+import android.app.AlertDialog;
+import android.content.pm.PackageInfo;
+import android.graphics.Color;
+import android.os.Build;
+import android.os.Bundle;
+import android.os.SystemClock;
+import android.view.View;
+import android.view.WindowInsets;
+import android.view.WindowInsetsController;
+import android.view.WindowManager;
+import android.webkit.RenderProcessGoneDetail;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.widget.Toast;
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
+
+/** Muestra el juego, que viene completo dentro de la app. No usa internet. */
+public class Juego extends Activity {
+  /* Dirección reservada por Google para archivos internos. No cambiarla: la partida guardada depende de ella. */
+  private static final String CASA = "https://appassets.androidplatform.net/";
+  private WebView web;
+  private long atras = -10000;
+  private int caidas;
+
+  @Override protected void onCreate(Bundle b) {
+    super.onCreate(b);
+    getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+    if (Build.VERSION.SDK_INT >= 28) {
+      WindowManager.LayoutParams p = getWindow().getAttributes();
+      p.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+      getWindow().setAttributes(p);
+    }
+    abre();
+    if (motor() < 99) avisa("Tu celular tiene un componente antiguo y el juego puede verse mal. Actualiza «Android System WebView» y «Chrome» en Play Store.");
+  }
+
+  /* versión del navegador interno de Android, que es el que dibuja el juego */
+  private int motor() {
+    PackageInfo p = WebView.getCurrentWebViewPackage();
+    try { return p == null ? 0 : Integer.parseInt(p.versionName.split("\\.")[0]); } catch (RuntimeException e) { return 99; }
+  }
+
+  private void avisa(String s) {
+    new AlertDialog.Builder(this).setTitle("Mocha Dinos").setMessage(s).setPositiveButton("Entendido", null).show();
+  }
+
+  private void abre() {
+    web = new WebView(this);
+    web.setBackgroundColor(Color.rgb(27, 16, 48));
+    web.setOverScrollMode(View.OVER_SCROLL_NEVER);
+    WebSettings s = web.getSettings();
+    s.setJavaScriptEnabled(true);
+    s.setDomStorageEnabled(true);
+    s.setMediaPlaybackRequiresUserGesture(false);
+    s.setAllowFileAccess(false);
+    s.setAllowContentAccess(false);
+    s.setSupportZoom(false);
+    s.setTextZoom(100);
+    s.setUserAgentString(s.getUserAgentString() + " MochaApp");
+    web.setWebViewClient(new Cliente());
+    setContentView(web);
+    web.requestFocus();
+    web.loadUrl(CASA + "index.html");
+    completa();
+  }
+
+  private class Cliente extends WebViewClient {
+    @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
+      String u = r.getUrl().toString();
+      if (u.startsWith(CASA)) {
+        String ruta = r.getUrl().getPath().substring(1);
+        try {
+          return new WebResourceResponse(tipo(ruta), "utf-8", getAssets().open("juego/" + ruta));
+        } catch (IOException e) { /* no existe: responde vacío */ }
+      }
+      return new WebResourceResponse("text/plain", "utf-8", 404, "No existe", null, new ByteArrayInputStream(new byte[0]));
+    }
+
+    @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
+      return !r.getUrl().toString().startsWith(CASA);
+    }
+
+    /* si Android cierra el motor por falta de memoria, el juego se abre de nuevo desde lo último guardado, hasta tres veces */
+    @Override public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) {
+      setContentView(new View(Juego.this));
+      v.destroy();
+      web = null;
+      if (++caidas > 3) avisa("El juego se cerró varias veces. Actualiza «Android System WebView» en Play Store y vuelve a abrirlo.");
+      else abre();
+      return true;
+    }
+  }
+
+  private static String tipo(String r) {
+    if (r.endsWith(".html")) return "text/html";
+    if (r.endsWith(".js")) return "text/javascript";
+    if (r.endsWith(".css")) return "text/css";
+    if (r.endsWith(".json")) return "application/json";
+    return "application/octet-stream";
+  }
+
+  private void completa() {
+    if (Build.VERSION.SDK_INT >= 30) {
+      getWindow().setDecorFitsSystemWindows(false);
+      WindowInsetsController c = getWindow().getDecorView().getWindowInsetsController();
+      if (c != null) {
+        c.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+        c.hide(WindowInsets.Type.systemBars());
+      }
+    } else {
+      getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_FULLSCREEN
+        | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+        | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
+    }
+  }
+
+  @Override public void onWindowFocusChanged(boolean f) {
+    super.onWindowFocusChanged(f);
+    if (f) completa();
+  }
+
+  /* Atrás pausa el juego; dos veces seguidas, sale */
+  @Override public void onBackPressed() {
+    long t = SystemClock.elapsedRealtime();
+    if (t - atras < 2000) { moveTaskToBack(true); return; }
+    atras = t;
+    if (web != null) web.evaluateJavascript("if(Game.mode=='play')Game.paused=true", null);
+    Toast.makeText(this, "Atrás otra vez para salir", Toast.LENGTH_SHORT).show();
+  }
+
+  @Override protected void onPause() { if (web != null) web.onPause(); super.onPause(); }
+  @Override protected void onResume() { super.onResume(); if (web != null) web.onResume(); completa(); }
+  @Override protected void onDestroy() { if (web != null) web.destroy(); super.onDestroy(); }
+}
