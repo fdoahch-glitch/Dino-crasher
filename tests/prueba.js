@@ -15,5 +15,9 @@ const {chromium,devices}=require('playwright'),path=require('path'),assert=requi
   if(process.env.FOTO)await p.screenshot({path:process.env.FOTO+n+'.jpg',type:'jpeg'});
   await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
   const r=await p.evaluate(()=>({x:g.ps[0].x,rot}));assert(r.x>x0+60,'el dino no avanzó: '+x0+' '+r.x);assert.equal(r.rot,n=='vertical');
+  // con el sonido encendido: recibir golpes y tocar cada efecto no debe fallar ni cambiar la velocidad
+  const v=await p.evaluate(async()=>{Snd.init();const q=g.ps[0];for(let i=0;i<12;i++){q.inv=0;q.st='free';q.hp=q.s.hp;hurtP(q,1,q.x+50,{});await new Promise(r=>setTimeout(r,60))}for(const k of'swing swing2 hit hit2 ooh block jump land coin item lvl hurt die boom zap ice fire magic bow roar yawn ui ok no talk win drop dig'.split(' ')){const real=Snd.buf;Snd.last={};Snd.play(k);Snd.buf={};Snd.last={};Snd.play(k);Snd.buf=real}
+   const t0=tick;let n=0;tick=()=>{if(n++<5)throw new Error('a propósito')};await new Promise(r=>setTimeout(r,400));tick=t0;return{ctx:!!Snd.ctx,speed:Game.speed,n}});
+  assert(v.ctx&&v.n>5&&v.speed==1,'la velocidad cambió: '+JSON.stringify(v));while(err.includes('a propósito'))err.splice(err.indexOf('a propósito'),1);assert.deepEqual(err,[]);
   await p.reload();await p.waitForTimeout(600);assert.equal(await p.evaluate(()=>save.hid),'arackar','no se guardó');assert.deepEqual(err,[]);console.log('OK',n);await c.close()}
  await b.close()})().catch(e=>{console.error(e);process.exit(1)});

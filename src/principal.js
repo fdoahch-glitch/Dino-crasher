@@ -15,7 +15,8 @@ function tick(dt){DT=dt;time+=dt;UI.t+=dt;UI.pads=readInput();nvPlay=nav;const X
  else{uiBegin();SCR[UI.scr](X);drawBanner(X);for(const p of pads)p.q.length=0}
  uiEnd();ptr.dy=0;UI.wh=0}
 let last=0,acc=0,slow=0,frames=0;
-function loop(t){requestAnimationFrame(loop);if(Game.hold)return;const d=Math.min(.1,(t-last)/1000||0);last=t;acc+=d;if(acc<1/60-.002)return;let k=0;const n=Math.min(3,Math.max(1,Math.floor((acc+.002)*60)));acc=Math.max(0,Math.min(acc-n/60,.02));const sp=Game.speed;if(Game.mode=='play'&&!Game.paused)Game.speed=sp*n;tick(1/60*(Game.mode=='play'?1:n));Game.speed=sp;
+function loop(t){requestAnimationFrame(loop);if(Game.hold)return;const d=Math.min(.1,(t-last)/1000||0);last=t;acc+=d;if(acc<1/60-.002)return;let k=0;const n=Math.min(3,Math.max(1,Math.floor((acc+.002)*60)));acc=Math.max(0,Math.min(acc-n/60,.02));// la velocidad vuelve siempre a su valor, aunque un cuadro falle: si no, el juego quedaba acelerado
+ const sp=Game.speed;if(Game.mode=='play'&&!Game.paused)Game.speed=sp*n;try{tick(1/60*(Game.mode=='play'?1:n))}finally{Game.speed=sp}
  // si el teléfono no alcanza, baja la nitidez una o dos veces
  if(Game.mode=='play'&&!document.hidden){slow+=d>.027?1:0;if(++frames>=150){if(slow>95&&qual>.6){qual*=.8;resize()}slow=frames=0}}}
 loadSave();resize();
