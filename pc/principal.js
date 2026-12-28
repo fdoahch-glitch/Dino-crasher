@@ -27,7 +27,9 @@ function ventana(){
   w.on('did-start-loading',()=>red.fin());w.on('render-process-gone',(_,d)=>{if(d.reason!='clean-exit')w.reload()});
   v.loadURL(CASA+'index.html')}
 function pantalla(){aj.llena=!v.isFullScreen();v.setFullScreen(aj.llena);guarda()}
-ipcMain.on('pantalla',pantalla);ipcMain.on('salir',()=>app.quit());
+/* guarda y cierra; si algo se queda pegado, igual se cierra a los pocos segundos */
+function sale(){red.fin();session.defaultSession.flushStorageData();setTimeout(()=>app.exit(0),4000);app.quit()}
+ipcMain.on('pantalla',pantalla);ipcMain.on('salir',sale);
 ipcMain.on('limite',(e,b)=>{const cambia=aj.libre!=!!b;aj.libre=!!b;if(cambia)guarda();e.returnValue=!!b&&!app.commandLine.hasSwitch('disable-gpu-vsync')});
 ipcMain.on('abre',(_,u)=>{if(typeof u=='string'&&u.startsWith(WEB))shell.openExternal(u)});
 /* ---------- jugar en la misma Wi-Fi ---------- */
