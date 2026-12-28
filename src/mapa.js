@@ -1,9 +1,13 @@
 'use strict';
 /* Mapa con dos vistas: de cerca (solo las etapas vecinas, el dino camina entre ellas) y Chile completo desde arriba, por regiones. */
-const NORTE_SUR=['Arica y Parinacota','Tarapacá','Antofagasta','Atacama','Coquimbo','Valparaíso','Metropolitana',"O'Higgins",'Maule','Ñuble','Biobío','La Araucanía','Los Ríos','Los Lagos','Aysén','Magallanes'];
-const ALTO_R=[32,34,50,46,40,31,29,27,32,25,30,30,27,42,50,58];
-const COL_R=['#e8b45a','#e0a040','#d88a3a','#e09a6a','#c8a85a','#6ab8a0','#f0c84a','#d8705a','#a8c85a','#8ab84a','#5aa85a','#4a9a6a','#3a9a8a','#5ab0b8','#7ac0d8','#a8d8f0'];
+const NORTE_SUR=['Arica y Parinacota','Tarapacá','Antofagasta','Atacama','Coquimbo','Valparaíso','Metropolitana',"O'Higgins",'Maule','Ñuble','Biobío','La Araucanía','Los Ríos','Los Lagos','Aysén','Magallanes','Antártica'];
+const ALTO_R=[30,31,44,41,36,29,28,26,29,25,28,28,26,38,46,53,46],FIN=538;
+/* paisaje del mapa de cerca, según la región: 1 pradera, 2 bosque, 3 campo, 4 flores, 5 volcán, 6 desierto, 7 humedal, 8 nieve */
+const PAIS={'Arica y Parinacota':6,'Tarapacá':6,Antofagasta:6,Atacama:6,Coquimbo:4,'Valparaíso':4,Metropolitana:3,"O'Higgins":3,Maule:1,'Ñuble':5,'Biobío':1,'La Araucanía':2,'Los Ríos':2,'Los Lagos':7,'Aysén':8,Magallanes:8,'Antártica':8};
+const COL_R=['#e8b45a','#e0a040','#d88a3a','#e09a6a','#c8a85a','#6ab8a0','#f0c84a','#d8705a','#a8c85a','#8ab84a','#5aa85a','#4a9a6a','#3a9a8a','#5ab0b8','#7ac0d8','#a8d8f0','#eef8ff'];
 const estrellaCop=(X,x,y,s,on)=>{X.save();X.translate(x,y);X.scale(s,s);duo(X,8,()=>{for(const a of[-.5,.5,0])  {c.save();c.rotate(a);part(sm([[-7,-12],[-9,4],[0,20,1],[9,4],[7,-12]]),on?'#e8406a':'#8f8a94',on?'#a82048':'#66616c',null,-1,-1,3);c.restore()}part(ell(0,-13,9,5),on?'#66b344':'#a9a4ae',on?'#3f7f35':'#7a7580',null,0,0,3)});X.restore()};
+/* la Antártica, aparte y más abajo */
+const ANTAR=sm([[30,566,1],[60,552],[104,556],[134,546],[190,550],[236,556],[262,574,1],[250,588],[40,588]]);
 const MINIA=new Map();let miniT=0;
 function miniatura(th){let q=MINIA.get(th);if(q||miniT)return q;miniT=1;const s=document.createElement('canvas');s.width=300;s.height=190;const X=s.getContext('2d');buildBg(th);scBg=null;X.save();X.scale(.44,.44);X.translate(-60,-60);drawBg(X,260,0);X.restore();MINIA.set(th,s);return s}
 const MAP={sel:0,cx:0,hx:0,vista:'c',ch:new Map(),
@@ -12,7 +16,7 @@ const MAP={sel:0,cx:0,hx:0,vista:'c',ch:new Map(),
  len(){return 330+35*this.P+420},
  init(){const d=charData(Game.hid),k=Game.ins?'pt':'pr';this.sel=clamp(d.sel===undefined?d[k]:Math.min(d.sel,d[k]),0,35);this.hx=this.sel;this.cx=this.pos(this.sel)[0]-W/2;this.vista='c'},
  /* terreno por tramos: cordillera arriba, tierra al medio y mar abajo, con Chile acostado */
- tramo(n){const id=n+':'+PX.toFixed(2);let q=this.ch.get(id);if(q)return q;if(this.ch.size>5)this.ch.delete(this.ch.keys().next().value);const TW=700,s=Math.min(1.25,PX);q=document.createElement('canvas');q.width=(TW+4)*s;q.height=H*s;const X=q.getContext('2d');X.scale(s,s);X.translate(-n*TW,0);const x0=n*TW,R=rng(n*41+9),wAt=x=>STAGES[clamp(Math.round((x-330)/this.P),0,35)].w;
+ tramo(n){const id=n+':'+PX.toFixed(2);let q=this.ch.get(id);if(q)return q;if(this.ch.size>5)this.ch.delete(this.ch.keys().next().value);const TW=700,s=Math.min(1.25,PX);q=document.createElement('canvas');q.width=(TW+4)*s;q.height=H*s;const X=q.getContext('2d');X.scale(s,s);X.translate(-n*TW,0);const x0=n*TW,R=rng(n*41+9),wAt=x=>PAIS[REGION[clamp(Math.round((x-330)/this.P),0,35)]];
   const Z=['','#a8cc6a','#5fa84a','#d8c06a','#e8a0b8','#8a5a4c','#f0c070','#7aa86a','#eef6fc','#77748a'],Z2=['','#8cb450','#4a8f3c','#bfa650','#d0809c','#6d443a','#d9a552','#5f8c54','#cfe2f0','#5f5c70'];
   const sky=X.createLinearGradient(0,0,0,200);sky.addColorStop(0,'#8fd0f0');sky.addColorStop(1,'#e8f6e0');X.fillStyle=sky;X.fillRect(x0,0,TW+4,H);
   const peak=(x,h,a,b,w,y=226)=>{const p=poly([x-w,y],[x-w*.2,y-h],[x+w*.16,y-h*.96],[x+w,y]);paint(X,p,a,b,5,INK);X.save();X.clip(p);X.fillStyle='#fff';X.fill(poly([x-w,y-h*.5],[x-w*.42,y-h*.62],[x-w*.1,y-h*.44],[x+w*.22,y-h*.66],[x+w,y-h*.45],[x+w,y-h*1.2],[x-w,y-h*1.2]));X.restore()};
@@ -67,18 +71,18 @@ const MAP={sel:0,cx:0,hx:0,vista:'c',ch:new Map(),
   X.strokeStyle='#ffffff55';X.lineWidth=3;for(let i=0;i<26;i++){const x=(i*137+time*9)%(W*.5+60)-30,y=90+(i*71)%500;X.beginPath();X.moveTo(x,y);X.quadraticCurveTo(x+11,y-7,x+22,y);X.quadraticCurveTo(x+33,y-7,x+44,y);X.stroke()}
   X.save();X.translate(x0,80);X.scale(k,k);
   // vecinos y cordillera
-  const lim=[];for(let y=0;y<=584;y+=8)lim.push([this.orilla(y)[1]+30,y]);const ve=poly([700,-10],...lim.map((p,i)=>i?p:[p[0],-10]),[700,600]);X.fillStyle='#d8c49a';X.fill(ve);X.lineWidth=5;X.strokeStyle='#b09a6a';X.stroke(ve);
+  const lim=[];for(let y=0;y<=FIN;y+=8)lim.push([this.orilla(y)[1]+30,y]);const ve=poly([700,-10],...lim.map((p,i)=>i?p:[p[0],-10]),[700,FIN+14]);X.fillStyle='#d8c49a';X.fill(ve);X.lineWidth=5;X.strokeStyle='#b09a6a';X.stroke(ve);
   const Y=[];let y=0;for(const a of ALTO_R){Y.push([y,y+a]);y+=a}
-  const full=new Path2D();{const A=[],Bb=[];for(let y=0;y<=584;y+=6){const o=this.orilla(y);A.push([o[0],y]);Bb.unshift([o[1],y])}[...A,...Bb].forEach((p,i)=>i?full.lineTo(...p):full.moveTo(...p));full.closePath()}
-  line(X,full,16,INK);X.save();X.clip(full);NORTE_SUR.forEach((n,i)=>{const E=STAGES.filter(s=>REGION[s.i]==n),h=E.filter(s=>s.i<pr).length/Math.max(1,E.length),[a,b]=Y[i];X.fillStyle='#aaa6b4';X.fillRect(0,a,500,b-a+1);if(h>0){X.globalAlpha=.35+.65*h;X.fillStyle=COL_R[i];X.fillRect(0,a,500,b-a+1);X.globalAlpha=1}X.lineWidth=2.5;X.strokeStyle=INK;X.beginPath();for(let x=0;x<500;x+=10)X.lineTo(x,b+Math.sin(x*.3+i)*2);X.stroke();if(this.reg==n){X.fillStyle='#fff6';X.fillRect(0,a,500,b-a)}});X.restore();
+  const full=new Path2D();{const A=[],Bb=[];for(let y=0;y<=FIN;y+=6){const o=this.orilla(y);A.push([o[0],y]);Bb.unshift([o[1],y])}[...A,...Bb].forEach((p,i)=>i?full.lineTo(...p):full.moveTo(...p));full.closePath()}
+  full.addPath(ANTAR);line(X,full,16,INK);X.save();X.clip(full);NORTE_SUR.forEach((n,i)=>{const E=STAGES.filter(s=>REGION[s.i]==n),h=E.filter(s=>s.i<pr).length/Math.max(1,E.length),[a,b]=Y[i];X.fillStyle='#aaa6b4';X.fillRect(0,a,500,b-a+1);if(h>0){X.globalAlpha=.35+.65*h;X.fillStyle=COL_R[i];X.fillRect(0,a,500,b-a+1);X.globalAlpha=1}X.lineWidth=2.5;X.strokeStyle=INK;X.beginPath();for(let x=0;x<500;x+=10)X.lineTo(x,b+Math.sin(x*.3+i)*2);X.stroke();if(this.reg==n){X.fillStyle='#fff6';X.fillRect(0,a,500,b-a)}});X.restore();
   // islas del sur, Chiloé, Rapa Nui y Juan Fernández
-  const isla=(x,y,a,b,on)=>{X.beginPath();X.ellipse(x,y,a,b,.2,0,7);X.lineWidth=5;X.strokeStyle=INK;X.stroke();X.fillStyle=on?COL_R[on-1]:'#aaa6b4';X.fill()};const hay=n=>STAGES.some(s=>REGION[s.i]==n&&s.i<pr);isla(84,452,10,20,hay('Los Lagos')?14:0);for(const[x,y]of[[92,486],[86,506],[104,520],[112,548],[132,566]])isla(x,y,9,7,y>530?hay('Magallanes')&&16:hay('Aysén')&&15);
-  for(let i=0;i<33;i++){const y=i*17.6+8,x=this.orilla(y)[1]+10;const p=poly([x-15,y+10],[x,y-14],[x+16,y+10]);X.fillStyle='#8a7a92';line(X,p,4,INK);X.fill(p);X.fillStyle='#fff';X.fill(poly([x-6,y-4],[x,y-14],[x+7,y-4]))}
+  const isla=(x,y,a,b,on)=>{X.beginPath();X.ellipse(x,y,a,b,.2,0,7);X.lineWidth=5;X.strokeStyle=INK;X.stroke();X.fillStyle=on?COL_R[on-1]:'#aaa6b4';X.fill()};const hay=n=>STAGES.some(s=>REGION[s.i]==n&&s.i<pr);isla(84,418,10,18,hay('Los Lagos')?14:0);for(const[x,y]of[[92,452],[86,470],[104,482],[112,508],[132,526]])isla(x,y,9,7,y>490?hay('Magallanes')&&16:hay('Aysén')&&15);
+  for(let i=0;i<30;i++){const y=i*17.6+8,x=this.orilla(y)[1]+10;const p=poly([x-15,y+10],[x,y-14],[x+16,y+10]);X.fillStyle='#8a7a92';line(X,p,4,INK);X.fill(p);X.fillStyle='#fff';X.fill(poly([x-6,y-4],[x,y-14],[x+7,y-4]))}
   X.save();X.translate(-60,196);isla(0,16,30,11,hay('Valparaíso')?6:0);X.scale(.3,.3);X.translate(0,30);B.moai(X,0,0,130,'#a9b3ae','#74807f',6);X.restore();
   // recorrido entre regiones y dino
-  const cen=n=>{const i=NORTE_SUR.indexOf(n),m=(Y[i][0]+Y[i][1])/2,o=this.orilla(m);return[(o[0]+o[1])/2,m]};X.setLineDash([7,8]);X.lineWidth=4;X.strokeStyle='#c0392b';X.beginPath();for(let i=0;i<=Math.min(35,pr);i++)X.lineTo(...cen(REGION[i]));X.stroke();X.setLineDash([]);
+  const cen=n=>{if(n=='Antártica')return[150,568];const i=NORTE_SUR.indexOf(n),m=(Y[i][0]+Y[i][1])/2,o=this.orilla(m);return[(o[0]+o[1])/2,m]};X.setLineDash([7,8]);X.lineWidth=4;X.strokeStyle='#c0392b';X.beginPath();for(let i=0;i<=Math.min(35,pr);i++)X.lineTo(...cen(REGION[i]));X.stroke();X.setLineDash([]);
   const c1=cen(REGION[this.sel]);
-  NORTE_SUR.forEach((n,i)=>{const[a,b]=Y[i],m=(a+b)/2,o=this.orilla(m),E=STAGES.filter(s=>REGION[s.i]==n),h=E.filter(s=>s.i<pr).length;txt(X,n,o[0]-14,m,17,h==E.length?'#ffe95a':h?'#fff':'#d8e8f0','right',{b:1,lw:4});});
+  NORTE_SUR.forEach((n,i)=>{const[a,b]=Y[i],m=(a+b)/2,o=this.orilla(m),E=STAGES.filter(s=>REGION[s.i]==n),h=E.filter(s=>s.i<pr).length;txt(X,n,i==16?18:o[0]-14,i==16?568:m,17,h==E.length?'#ffe95a':h?'#fff':'#d8e8f0','right',{b:1,lw:4});});
   X.restore();
   NORTE_SUR.forEach((n,i)=>{const[a,b]=Y[i],id='r'+i,yy=80+a*k,hh=(b-a)*k,xx=x0-90*k,ww=330*k;UI.list.push({id,x:xx,y:yy,w:ww,h:hh});if((click&&click.x>xx&&click.x<xx+ww&&click.y>yy&&click.y<yy+hh)||UI.ok==id){click=null;UI.ok=null;this.reg=n;gx('ui')}if(UI.foc==id)this.reg=n});
   dino(X,HERO[Game.hid].look,x0+c1[0]*k,80+c1[1]*k+8,.26,{p:{hy:-Math.abs(Math.sin(time*4))*10}});

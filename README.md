@@ -50,7 +50,7 @@ En `descargas/` están la app de Android, `MochaDinos-Actualizar.exe` (cambia so
 `android/` tiene la app: muestra el juego completo sin internet, en horizontal y a pantalla completa. Se arma con `sh android/compila.sh salida.apk` (los datos que necesita están al inicio del archivo). La última versión compilada está en `descargas/MochaDinos.apk`. Pide Android 8 o más nuevo, con Android System WebView 99 o superior.
 
 ## Contenido
-36 etapas divididas en 245 partes y repartidas por las 16 regiones de Chile, 201 jaulas con aldeanos, 21 jefes con entrada propia, 9 escenarios gigantes que se mueven, 8 animales para montar, 7 poderes chistosos, 31 personajes, 70 armas, 27 mascotas, 7 tiendas, 5 arenas, 3 minijuegos, 15 logros, 4 niveles de dificultad, 6 clases de animales que reaccionan, inicio animado e historia completa.
+36 etapas divididas en 245 partes y repartidas por las 16 regiones de Chile y la Antártica, en orden de Arica al sur, 201 jaulas con aldeanos, 21 jefes con entrada propia, 9 escenarios gigantes que se mueven, 8 animales para montar, 7 poderes chistosos, 31 personajes, 70 armas, 27 mascotas, 7 tiendas, 5 arenas, 3 minijuegos, 15 logros, 4 niveles de dificultad, 6 clases de animales que reaccionan, inicio animado e historia completa.
 
 ## Duración
 Medida con `tests/robot.js` de corrido, con un solo dino: cerca de 5 horas y 50 minutos de pelea, sin contar menús, tiendas, escenas ni repeticiones. No está medida con personas.
@@ -64,12 +64,13 @@ Medida con `tests/robot.js` de corrido, con un solo dino: cerca de 5 horas y 50 
 ## Archivos
 - `src/art.js`, `rig.js`, `personajes.js`, `fondos.js`, `dibujo.js`: arte.
 - `src/ambiente.js`: tono, rayos de luz y reflejos propios de cada escenario.
+- `src/regiones.js`: escenarios del norte y la Antártica (tamarugal, quebrada, salar, altiplano). `src/clima.js`: calor, arena, camanchaca, lluvia, truenos y nieve, que llegan de a poco. Las letras del clima se explican en `src/capitulos.js`; solo el viento (v), el hielo (h) y la gravedad (e) afectan la pelea.
 - `src/datos.js`: armas, mascotas, etapas, historia y chistes. `src/capitulos.js`: partes, regiones, jaulas y gemas. Aquí se ajusta casi todo.
 - `src/combate.js`, `enemigos.js`, `jefes.js`, `poderes.js`, `mundo.js`: combate, enemigos y poderes.
 - `src/vida.js`: aldeanos que responden, animales y sus regalos.
 - `src/entradas.js`: entradas de los jefes, carteles y huellas. `src/monturas.js`: animales para montar. `src/encierros.js`: qué animal tiene cada mundo, por qué está ahí y qué lo encierra. `src/plataformas.js`: tramos sobre algo gigante que se mueve. `src/sucesos.js`: rescates, rodeos y peleas con trampas.
 - `src/miedos.js`: el miedo de cada jefe, el objeto que aparece para lanzárselo y los rumores, que solo salen en Fácil.
-- `src/secciones.js`: sucesos de cada parte, color y clima. `src/mapa.js`: las dos vistas del mapa. `src/cine.js`: inicio animado y escenas.
+- `src/secciones.js`: sucesos de cada parte y color. `src/mapa.js`: las dos vistas del mapa. `src/cine.js`: inicio animado y escenas.
 - `src/calidad.js`: niveles de calidad, cuadros por segundo, luces y sombras. `src/programa.js`: actualizar, pantalla completa y lo propio de cada versión.
 - `src/ui.js`, `minijuegos.js`, `entrada.js`, `audio.js`, `sonidos.js`, `principal.js`: menús, controles, sonido y arranque.
 

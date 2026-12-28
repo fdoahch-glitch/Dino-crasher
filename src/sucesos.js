@@ -1,6 +1,6 @@
 'use strict';
 /* Momentos distintos dentro de cada parte: rescate contra el tiempo, rodeo con animales y peleas donde el escenario también pega. */
-const GEI={lava:['#ff8a2a','#ffe07a'],fabrica:['#ffb84a','#fff0c0'],nieve:['#d8f4ff','#fff'],hielo:['#bfe8fa','#fff'],luna:['#d8f4ff','#fff'],desierto:['#e8c07a','#fff0c8'],arena:['#e8c07a','#fff0c8'],huesos:['#b08ae0','#e8d8ff'],nave:['#9be26a','#e8ffd0'],fome:['#a8a4b4','#dcd8e8'],fomenoche:['#b08ae0','#e8d8ff'],noche:['#b08ae0','#e8d8ff']};
+const GEI={tamarugal:['#e8c07a','#fff0c8'],molino:['#e8c07a','#fff0c8'],salar:['#e8dcc8','#fff'],altiplano:['#e8c07a','#fff0c8'],bosquen:['#5ad0ff','#d8f6ff'],lava:['#ff8a2a','#ffe07a'],fabrica:['#ffb84a','#fff0c0'],nieve:['#d8f4ff','#fff'],hielo:['#bfe8fa','#fff'],luna:['#d8f4ff','#fff'],desierto:['#e8c07a','#fff0c8'],arena:['#e8c07a','#fff0c8'],huesos:['#b08ae0','#e8d8ff'],nave:['#9be26a','#e8ffd0'],fome:['#a8a4b4','#dcd8e8'],fomenoche:['#b08ae0','#e8d8ff'],noche:['#b08ae0','#e8d8ff']};
 const RESC=['sopa fome','sopa de piedra','caldo de calcetín','té de cartón','puré de tarea'];
 Object.assign(EV,{
  y:{t:'¡Rápido, sálvalo antes de que caiga!',ini(a){a.q=[mezcla(Math.max(3,tam()-3)),mezcla(2)];a.tot=tam();a.dur=a.tm=24;a.pl=RESC[(g.S.i+a.i)%5];const R=rng(g.S.i*91+g.parte*17+a.i),v=aldeano(R,0,0,1);v.sc=.62;a.gr={k:'grua',x:g.lock+W*.66,z:70,hp:9+(g.S.i/7|0),mx:9+(g.S.i/7|0),hit:1,al:v,a,golpe:golpeGrua};dice(v,'¡Auxilio! ¡Está hirviendo!',2.4);g.props.push(a.gr)},

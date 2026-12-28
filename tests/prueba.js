@@ -11,7 +11,7 @@ const {chromium,devices}=require('playwright'),path=require('path'),assert=requi
   if(process.env.FOTO)await p.waitForTimeout(400);
   const cdp=await c.newCDPSession(p),x0=await p.evaluate(()=>g.ps[0].x),[sx,sy]=await at(118,488),[ex,ey]=await at(180,488);
   await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:sx,y:sy,id:1}]});await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:ex,y:ey,id:1}]});
-  const L=await p.evaluate(()=>TB().L),[lx,ly]=await at(L[0],L[1]);for(let i=0;i<14;i++){await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:ex,y:ey,id:1},{x:lx,y:ly,id:2}]});await p.waitForTimeout(60);await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[{x:ex,y:ey,id:1}]});await p.waitForTimeout(140)}
+  const L=await p.evaluate(()=>TB().L),[lx,ly]=await at(L[0],L[1]);for(let i=0;i<14;i++){await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:ex,y:ey,id:1},{x:lx,y:ly,id:2}]});await p.waitForTimeout(60);await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[{x:lx,y:ly,id:2}]});await p.waitForTimeout(140)}
   if(process.env.FOTO)await p.screenshot({path:process.env.FOTO+n+'.jpg',type:'jpeg'});
   await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
   const r=await p.evaluate(()=>({x:g.ps[0].x,rot}));assert(r.x>x0+60,'el dino no avanzó: '+x0+' '+r.x);assert.equal(r.rot,n=='vertical');

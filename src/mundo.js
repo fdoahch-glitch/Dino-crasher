@@ -127,7 +127,7 @@ function stepWorld(dt){
   if(g.tips&&g.tips.length&&g.t>g.tips[0][0])fxBanner('',g.tips.shift()[1]);
   director(dt);
   // cámara
-  const al=g.ps.filter(p=>p.st!='dead'),mx=(al.length?al:g.ps).reduce((s,p)=>s+p.x+p.f*30+p.vx*.16,0)/(al.length||g.ps.length);if(!g.S.mode&&!g.S.arena){for(const p of g.ps)if(g.cl=='v'&&p.y==0&&!p.roll)p.empX=-46;let c0=mx-W*.45;c0=Math.max(c0,g.minCam||0);c0=Math.min(c0,g.lock!==null?g.lock:g.len-W);g.cam=lerp(g.cam,Math.max(0,c0),1-Math.exp(-dt*7))}
+  const al=g.ps.filter(p=>p.st!='dead'),mx=(al.length?al:g.ps).reduce((s,p)=>s+p.x+p.f*30+p.vx*.16,0)/(al.length||g.ps.length);if(!g.S.mode&&!g.S.arena){for(const p of g.ps)if(g.cl.includes('v')&&p.y==0&&!p.roll)p.empX=-46;let c0=mx-W*.45;c0=Math.max(c0,g.minCam||0);c0=Math.min(c0,g.lock!==null?g.lock:g.len-W);g.cam=lerp(g.cam,Math.max(0,c0),1-Math.exp(-dt*7))}
   if(g.auto)g.scroll+=dt*(g.auto=='run'?430:220);
   if(!g.over&&!g.won&&g.ps.every(p=>p.st=='dead')){g.over=1;g.later(2,()=>{Game.lose()})}}
 function director(dt){const S=g.S;if(g.won||g.over)return;const alive=g.foes.filter(e=>e.hp>0&&!e.free).length;

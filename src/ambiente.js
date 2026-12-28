@@ -2,7 +2,7 @@
 /* Luz de ambiente: cada escenario tiene su propio tono, sus rayos y sus reflejos.
    El tono se pinta una sola vez, dentro de las capas del fondo, así que no cuesta nada al jugar.
    Los rayos y los reflejos solo aparecen con efectos (calidad Media o más). */
-/* a: tono de arriba, b: tono de abajo, k: cuánto tiñe; r: color del rayo, x: de dónde viene, f: su fuerza */
+/* a: tono de arriba, b: tono de abajo, k: cuánto tiñe, o: cuánto oscurece; r: color del rayo, x: de dónde viene, f: su fuerza */
 const AMB={
  fiesta:{a:'#ffd890',b:'#a04a5a',k:.4,r:'255,226,150',x:.8,f:.3},torre:{a:'#ffc070',b:'#7a3a6a',k:.45,r:'255,206,130',x:.88,f:.36},
  guerra:{a:'#ffa860',b:'#6a2a5a',k:.45,r:'255,180,110',x:.85,f:.36},bosque:{a:'#ffec90',b:'#0f5a5c',k:.45,r:'255,240,140',x:.8,f:.5},
@@ -22,15 +22,14 @@ for(const k in AMB)THEMES[k].am=AMB[k];
 /* tiñe un lienzo recién pintado, sin tocar lo transparente (nubes y resplandores quedan igual). d: cuánto, según la lejanía de la capa */
 function tine(cn,w,h,d,am){
   const s=lienzo(w,h),x=s.getContext('2d'),q=x.createLinearGradient(0,0,0,h);q.addColorStop(0,am.a);q.addColorStop(1,am.b);x.drawImage(cn,0,0);
-  x.globalCompositeOperation='soft-light';x.globalAlpha=am.k*d;x.fillStyle=q;x.fillRect(0,0,w,h);const g=cn.getContext('2d');g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-atop';g.drawImage(s,0,0);return cn}
+  x.globalCompositeOperation='soft-light';x.globalAlpha=am.k*d;x.fillStyle=q;x.fillRect(0,0,w,h);if(am.o){x.globalCompositeOperation='multiply';x.globalAlpha=am.o;x.fillStyle=am.a;x.fillRect(0,0,w,h)}const g=cn.getContext('2d');g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-atop';g.drawImage(s,0,0);return cn}
 /* ---------- rayos de luz ---------- */
 let RAYO=null,rayoK='';
 function armaRayos(am){const w=W/2|0,h=H/2;const A=[[.45,.045],[.78,.03],[.98,.07],[1.32,.04],[1.52,.03],[1.74,.08],[2.15,.05]],c=lienzo(w,h),x=c.getContext('2d'),sx=W*am.x,sy=am.ab?H+90:-120,s=am.ab?-1:1,L=1100;x.scale(.5,.5);
   x.filter='blur(7px)';for(const[a,d]of A){const u=s*(PI/2+(a-.75)*.62),q=x.createRadialGradient(sx,sy,60,sx,sy,L*.82);[[0,.75],[.5,.4],[1,0]].forEach(([p,v])=>q.addColorStop(p,`rgba(${am.r},${v})`));x.fillStyle=q;x.fill(poly([sx-20,sy],[sx+20,sy],[sx+Math.cos(u-d)*L,sy+Math.sin(u-d)*L],[sx+Math.cos(u+d)*L,sy+Math.sin(u+d)*L]))}
   x.filter='none';const y=am.ab?H:-20,q=x.createRadialGradient(sx,y,0,sx,y,420);[[0,.8],[.35,.28],[1,0]].forEach(([p,v])=>q.addColorStop(p,`rgba(${am.r},${v})`));x.fillStyle=q;x.fillRect(0,0,W,H);RAYO=foto(c)}
 function rayos(X,t,am){const id=am.r+am.x+W;if(rayoK!=id){rayoK=id;armaRayos(am)}
-  // con lluvia no hay sol, y con niebla o de noche apenas se nota
-  const c0=Game.mode=='play'&&g?({l:0,b:.45,n:.45}[g.cl]??1):1;if(!c0)return;
+  const c0=Game.mode=='play'&&g?solClima():1;if(!c0)return;
   const a=X.globalAlpha*c0,a0=X.globalAlpha;X.globalCompositeOperation='lighter';
   X.globalAlpha=a*am.f*1.25*(.8+Math.sin(t*.6)*.2);X.drawImage(RAYO,Math.sin(t*.21)*14-20,0,W+40,H);X.globalAlpha=a0;X.globalCompositeOperation='source-over'}
 /* ---------- reflejos ---------- */

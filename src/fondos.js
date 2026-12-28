@@ -17,7 +17,7 @@ function losaGris(q,h){const s=lienzo(q.a,h),x=s.getContext('2d');x.drawImage(q.
 /* a y b: franja visible en píxeles de pantalla */
 function put(X,L,cam,oy,gr,a=0,b=1e9){
   const m=X.getTransform();
-  if(X===CX&&m.a==PX&&m.d==PX&&!m.b&&!m.c){ // copia directa píxel a píxel
+  if(X===CX&&Math.abs(m.a-PX)<1e-4&&Math.abs(m.d-PX)<1e-4&&!m.b&&!m.c){ // copia directa píxel a píxel
     let x=Math.round(m.e-((cam*L.par)%L.w)*PX);if(x>0)x-=L.pw;const y=Math.round(m.f+(oy+L.y0)*PX);b=Math.min(b,cv.width);X.setTransform(1,0,0,1,0,0);
     for(;x<b;x+=L.pw)for(const q of L.T)if(x+q.x<b&&x+q.x+q.a>a)X.drawImage(gr?q.g||losaGris(q,L.ph):q.c,x+q.x,y);X.setTransform(m);return}
   const k=L.w/L.pw;let x=-((cam*L.par)%L.w);if(x>0)x-=L.w;for(;x<W;x+=L.w)for(const q of L.T)X.drawImage(gr?q.g||losaGris(q,L.ph):q.c,x+q.x*k,oy+L.y0,q.a*k+.7,L.h)}
