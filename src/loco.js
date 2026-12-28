@@ -60,16 +60,17 @@ function locoPremio(v){const L=LOCO,o=Math.round((L.n*12+(v?90:0))*(1+L.base*.06
 /* ---------- los poderes en la pelea ---------- */
 function locoStats(p){const G=nPod('gigante'),C=nPod('chico'),s=p.s;s.fx={...s.fx};if(nPod('resorte'))s.fx.jump=1;s.hp=Math.round(s.hp*(1+.3*nPod('mote')));s.dmg*=1+.25*G;s.sp*=1+.12*C;p.sc=(p.H.look.scale||1)*.72*(1+.2*G)*(1-.24*C)}
 const locoPw=()=>1+nPod('risa');
-function locoFoe(e){const t=g.lk.tw;if(t=='gigante'){e.sc*=1.4;e.w0*=1.35;e.h*=1.4;e.hp*=1.6;e.dmg*=1.2;e.sp*=.85}else if(t=='enano'){e.sc*=.56;e.w0*=.75;e.h*=.6;e.hp*=.5;e.dmg*=.6;e.sp*=1.15}else if(t=='apuro'){e.sp*=1.55;e.hp*=.75;e.cd*=.6}
+function locoFoe(e,t=(g.lk||g.tw).tw){if(t=='gigante'){e.sc*=1.4;e.w0*=1.35;e.h*=1.4;e.hp*=1.6;e.dmg*=1.2;e.sp*=.85}else if(t=='enano'){e.sc*=.56;e.w0*=.75;e.h*=.6;e.hp*=.5;e.dmg*=.6;e.sp*=1.15}else if(t=='apuro'){e.sp*=1.55;e.hp*=.75;e.cd*=.6}
   else if(t=='disfraz'){const k=pick(Object.keys(FOES).filter(k=>k!=e.type&&k!='cuadro'&&FOES[k].ai!='fly'&&LOOKS[k]));e.look={...LOOKS[k],weap:e.look.weap}}e.max=e.hp}
 /* un golpe del jugador conectó: aquí se suman los poderes. Lo que pega de nuevo va con lk para no repetirse sin fin */
-function locoPega(e,d,o,p){if(!p||o.lk)return;const K=g.lk;if(K.tw=='pelota'&&!e.boss&&e.w<2&&!o.auto){o.vy=o.vy?o.vy*1.15:-430;o.kb=Math.max(o.kb||0,240);if(rnd()<.3)fxText(e.x,e.z,e.y-e.h-20,'¡BOING!','#ff9ac8',.8)}
+function locoPega(e,d,o,p){if(!p||o.lk)return;const K=g.lk;rebota(e,o,K.tw);
   let n=nPod('aji');if(n){e.brn=e.boss?3:2.4;e.psd=e.boss?Math.min(d*.12*n,e.max*.002*n):d*.16*n;e.psrc=p}
   if((n=nPod('nieve'))&&!e.boss&&++K.cg%(8-n*2)==0)g.later(.06,()=>{if(e.hp>0&&!e.hid){e.frz=e.mini?.8:1.8;gx('ice')}});
   if((n=nPod('eco'))&&e.hp>0)g.later(.17,()=>{if(e.hp>0&&!e.hid){fxRing(e.x,e.z,70,'#d8b0ff');hurtF(e,d*.3*n,{src:p,lk:1,kb:40,x:p.x,mag:o.mag})}});
   if((n=nPod('rayo'))&&o.hv&&!(p.rayT>g.t)){p.rayT=g.t+.35;const T=g.foes.filter(q=>q!==e&&q.hp>0&&!q.hid&&Math.hypot(q.x-e.x,q.z-e.z)<340).sort((a,b)=>Math.abs(a.x-e.x)-Math.abs(b.x-e.x)).slice(0,n+1);T.forEach((q,i)=>g.later(.07+i*.07,()=>{if(q.hp<=0)return;fxBolt(q.x,q.z,'#ffe95a');gx('zap');hurtF(q,d*.6,{src:p,lk:1,mag:1,st:'stn',kb:60})}))}
   if(e.hp<=0&&!e.lkm){e.lkm=1;if((n=nPod('sopa')))for(const q of g.ps)if(q.st!='dead'){const h=Math.round(q.s.hp*.03*n);q.hp=Math.min(q.s.hp,q.hp+h);if(q==p)fxNum(q.x,q.z,q.y-190,'+'+h,'#8fe04a',1.1)}
     if((n=nPod('bomba'))&&!e.boss){const x=e.x,z=e.z,D=p.s.dmg*(.8+.6*n);g.later(.22,()=>boom(p,x,z,105+n*18,D,'p',{lk:n>2?0:1}))}}}
+const rebota=(e,o,t)=>{if(t=='pelota'&&!e.boss&&e.w<2&&!o.auto){o.vy=o.vy?o.vy*1.15:-430;o.kb=Math.max(o.kb||0,240);if(rnd()<.3)fxText(e.x,e.z,e.y-e.h-20,'¡BOING!','#ff9ac8',.8)}};
 /* un golpe viene hacia el jugador. true: no llega */
 function locoDuele(p,o){let n=nPod('chico');if(n&&!p.block&&!o.unb&&rnd()<n*.18){p.inv=Math.max(p.inv,.3);fxText(p.x,p.z,p.y-150,'¡Por arriba!','#9ad8ff');gx('swing');return true}
   if((n=nPod('espina'))&&!(p.espT>g.t)){p.espT=g.t+.4;g.later(.04,()=>{fxRing(p.x,p.z,120,'#9ad06a');cerca(p.x,p.z,135,60,e=>hurtF(e,p.s.dmg*(.7+.7*n),{src:p,lk:1,kb:220,vy:-160,x:p.x}))})}return false}
@@ -83,7 +84,9 @@ function locoPaso(p,dt){if(p.st=='dead'||g.won)return;let n=nPod('empanada');
 /* la locura de la página */
 function stepLoco(dt){const K=g.lk;K.t+=dt;if(g.won||g.over||g.cut>0)return;const P=LOCO.pag;
   if(P.mini&&!K.mi&&K.t>1.2){K.mi=1;const T=FOES[P.mini],e=mkMini(P.mini,T.n+' '+pick(['Protagonista','con Ínfulas','de Tapa Dura','en Mayúsculas']),g.cam+W+90,126);Game.vs=null;fxBanner(e.n,'Se cree el jefe del cuento');gx('roar')}
-  if((K.bt-=dt)>0)return;const v=g.foes.filter(e=>e.hp>0&&!e.hid&&!e.boss&&!(e.cau>0));
+  pasoLocura(K,dt)}
+/* lo que hace cada locura con el tiempo; también la usan los cuentos de Fernando */
+function pasoLocura(K,dt){if((K.bt-=dt)>0)return;const v=g.foes.filter(e=>e.hp>0&&!e.hid&&!e.boss&&!(e.cau>0));
   if(K.tw=='baile'){K.bt=6.5;if(!v.length)return;gx('yupi');fxText(g.cam+W/2,60,-190,'¡A bailar!','#ff9ac8',1.6);for(const e of v)if(e.y==0){e.dance=1.9}for(let i=0;i<8;i++)colorGota(g.cam+rnd(W),rz(),-rnd(80,220))}
   else if(K.tw=='cambio'){K.bt=7;const p=pick(g.ps.filter(p=>p.st=='free'&&p.y==0&&!p.roll)),e=v.length&&pick(v.filter(e=>e.y==0&&e.x>g.cam+80&&e.x<g.cam+W-80));if(!p||!e){K.bt=1;return}const a=p.x,b=p.z;for(const q of[p,e])nubes(q.x,q.z,-60,8,['#d8b0ff','#fff'],220,18);p.x=e.x;p.z=e.z;e.x=a;e.z=b;p.inv=Math.max(p.inv,.7);e.stn=1;if(p.pet){p.pet.x=p.x-50;p.pet.go=null}gx('magic');fxText(p.x,p.z,-210,'¿Y yo qué hago acá?','#d8b0ff',1.3)}
   else if(K.tw=='comida'){K.bt=rnd(1,1.9);const x=g.cam+rnd(90,W-90),z=rz();if(rnd()<.45)g.pick.push({k:pick(['sopaipilla','empanada','fruta','huevo']),x,z,y:-520,vy:0,vx:0,t:0});else mark(x,z,60,.9,(x,z)=>{gx('boom');g.shake=Math.max(g.shake,7);nubes(x,z,-10,7,['#ffe3a0','#e33d2e','#8cc84b'],230,15);area(null,x,z,58,32,estD(),{vy:-340,hy:90});cerca(x,z,62,36,e=>{if(!e.boss)hurtF(e,estD()*3,{src:g.ps[0],lk:1,vy:-380,hv:1,x})})},'#ffb84a'),g.eff.push({z:z+1,t:0,life:.9,dib:'completazo',dv:{x,z}})}

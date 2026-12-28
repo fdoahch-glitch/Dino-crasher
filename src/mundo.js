@@ -105,7 +105,7 @@ function hitProp(q,p,D0){if(q.golpe){q.golpe(q,p,D0);return}if(q.k=='npc'){golpe
 function ponDif(){const i=g.ins?3:save.opt.dif,d=DIFS[i];g.dif=i;g.dm=i==2?d.dm-g.S.i*.014:d.dm;g.hpm=d.hp*(RED.rol?1+.3*(RED.jug.length-1):1);g.cdm=d.cd;g.maxAtt=Math.max(2,3+(g.S.i>3)+(g.S.i>12)+(g.S.i>24)+d.at);g.dmin=Math.min(g.dmin===undefined?9:g.dmin,i)}
 function startStage(S,opt={}){SPR.clear();const R=rng(S.i*97+13);
   g={S,ins:!!opt.ins,ps:[],foes:[],shots:[],fx:[],eff:[],pick:[],props:[],lat:[],cam:0,scroll:0,shake:0,stop:0,att:0,maxAtt:3+(S.i>3)+(S.i>12)+(S.i>24),zr:[30,222],t:0,w:0,waves:[],lock:null,phase:'go',boss:null,cut:0,won:0,over:0,noAtk:true,usedMag:0,hits0:0,last:null,lastT:0,dir:1,opt,time:0,
-    later(t,f){this.lat.push({t,f})}};{const k=charData(opt.ids?opt.ids[0]:Game.hid).ck;if(opt.parte&&k&&k.i==S.i)g.dmin=k.d===undefined?1:k.d}ponDif();
+    later(t,f){this.lat.push({t,f})}};{const k=charData(opt.ids?opt.ids[0]:Game.hid).ck;if(opt.parte&&k&&k.i==S.i&&!S.cu)g.dmin=k.d===undefined?1:k.d}ponDif();
   buildBg(S.th);if(opt.jug)opt.jug.forEach((j,k)=>g.ps.push(mkPlayer(j.i,j.h,170-k*50,j.cd,j)));else (opt.ids||[Game.hid]).forEach((h,i)=>g.ps.push(mkPlayer(i,h,170-i*50)));
   if(S.arena){g.len=W;g.waves=S.arena.w.map(w=>({x:0,l:w}));g.end=0}
   else if(0){g.len=W;g.auto=S.mode=='run'?'run':S.mode=='raft'?'raft':null;g.dur=S.mode=='arena'?0:52;if(S.mode!='run'){g.raft=1;g.zr=[46,200]}g.ob=2;g.sp=5;g.hit=0}
@@ -115,7 +115,7 @@ const fxBanner=(a,b)=>{RED.anota('b',a,b);Game.banner={a,b,t:0}};
 function spawnWave(l){const list=[];for(let i=0;i<l.length;i++)if(typeof l[i+1]=='number'){for(let k=0;k<l[i+1];k++)list.push(l[i]);i++}else list.push(l[i]);const a=list.slice(0,Math.ceil(list.length*.6)),b=list.slice(a.length);const put=(L,o)=>L.forEach((t,i)=>{const s=(i+o)%3==2?-1:1;mkFoe(t,s>0?g.cam+W+60+i*46:g.cam-60-i*46,rz())});put(a,0);g.res=b}
 function pasaFx(dt){for(const b of g.fx){b.l-=dt;b.x+=b.vx*dt;b.y+=b.vy*dt;if(b.k=='num')b.vy+=420*dt;if(b.k=='bit')b.vy+=1200*dt;if(b.k=='hoja'){b.vy+=330*dt;b.vx*=1-2*dt}if(b.k=='puff')b.vx*=1-3*dt}g.fx=g.fx.filter(b=>b.l>0);}
 function stepWorld(dt){
-  if(g.stop>0){g.stop-=dt;return}if(g.lk)stepLoco(dt);
+  if(g.stop>0){g.stop-=dt;return}if(g.lk)stepLoco(dt);if(g.cu)stepCuento(dt);
   g.time+=dt;if(g.slow>0){g.slow-=dt;dt*=.35}g.t+=dt;g.lvlFx=Math.max(0,(g.lvlFx||0)-dt);g.ay=Math.max(0,(g.ay||0)-dt);g.shake*=Math.exp(-dt*11);g.lastT-=dt;if(g.cut>0)g.cut-=dt;
   for(const l of g.lat)l.t-=dt;const due=g.lat.filter(l=>l.t<=0);g.lat=g.lat.filter(l=>l.t>0);for(const l of due)l.f();
   saltaEntrada();g.att=0;for(const e of g.foes)if(ATACA.has(e.st))g.att++;patota(dt);
@@ -143,7 +143,7 @@ function director(dt){const S=g.S;if(g.won||g.over)return;const alive=g.foes.fil
   if(g.bosses.length){const lead=Math.max(...g.ps.map(p=>p.x));if(!S.mode&&!S.arena&&!g.b1&&lead<g.len-W*.75)return;g.b1=1;if(!S.mode&&!S.arena){g.lock=g.len-W;g.minCam=g.cam;if(g.cam<g.len-W-6)return}spawnBoss(g.bosses.shift());return}
   if(!S.mode&&!S.arena&&!S.boss){const lead=Math.max(...g.ps.map(p=>p.x));if(lead<g.len-150)return}
   win()}
-function win(){if(g.won)return;g.won=1;gx('aplauso');gx('yupi');g.cfT=g.len+W;Snd.music(null);gx('win');for(const p of g.ps){p.inv=9;if(p.st!='dead')p.st='free'}if([1,3,16,20,33].includes(g.S.i)&&!g.S.arena){const p=g.ps.find(p=>p.st!='dead')||g.ps[0];g.props.push({k:'bandera',x:clamp(p.x+p.f*70,g.cam+80,g.cam+W-80),z:p.z-6,t0:g.t+.35})}fxBanner('¡BACÁN!',g.lk?'Página ordenada':g.S.arena?'Ganaste la arena':'Etapa superada');g.later(2.8,()=>Game.stageDone())}
+function win(){if(g.won)return;g.won=1;gx('aplauso');gx('yupi');g.cfT=g.len+W;Snd.music(null);gx('win');for(const p of g.ps){p.inv=9;if(p.st!='dead')p.st='free'}if(([1,3,16,20,33].includes(g.S.i)||g.S.cu)&&!g.S.arena){const p=g.ps.find(p=>p.st!='dead')||g.ps[0];g.props.push({k:'bandera',x:clamp(p.x+p.f*70,g.cam+80,g.cam+W-80),z:p.z-6,t0:g.t+.35})}fxBanner('¡BACÁN!',g.lk?'Página ordenada':g.S.cu?'Fin del cuento':g.S.arena?'Ganaste la arena':'Etapa superada');g.later(2.8,()=>Game.stageDone())}
 function stepShots(dt){for(const s of g.shots){s.life-=dt;s.vy+=(s.gr||0)*dt;s.x+=s.vx*dt;s.y+=s.vy*dt;s.z+=(s.vz||0)*dt;s.t=(s.t||0)+dt;if(s.upd)s.upd(s,dt);
     if(s.home){const p=near(s);s.vx=lerp(s.vx,sgn(p.x-s.x)*(s.hv||230),dt*1.5);s.z=lerp(s.z,p.z,dt*1.4);s.y=lerp(s.y,p.y-80,dt*2)}
     if(s.y>=0&&(s.gr||s.fall)){if(s.bnc){s.y=0;s.vy=-Math.abs(s.vy)*(s.k=='pez'?1:.8)}else{s.y=0;s.life=0;if(s.land)s.land(s);else fxDust(s.x,s.z,2,90);continue}}

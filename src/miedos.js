@@ -47,7 +47,7 @@ function asustaJefe(e,p){const M=MIEDO_J[e.id];if(!M||e.susto>0||e.hp<=0)return;
   for(const q of g.foes)if(!q.boss&&q.hp>0&&!q.fly&&q.y==0){q.lol=2.4;q.st='walk'}for(const o of g.props)if(o.ald){o.hum='fiesta';if(!o.dice)dice(o,pick(['¡Jajaja!','¡Tan grandote que era!','¡Yo también le tengo miedo!']),1.8)}
   g.fiesta=Math.max(g.fiesta||0,1.6);if(p)addPw(p,20);save.miedos=save.miedos||{};if(!save.miedos[e.id]){save.miedos[e.id]=1;RED.marca('miedos',e.id);const n=Object.keys(save.miedos).length,T=Object.keys(MIEDO_J).length;toast('Miedo descubierto ('+n+' de '+T+')',e.n);if(n%7==0){for(const r of g.ps)r.cd.pts++;toast('¡Conoces sus secretos!','Ganaste un punto para repartir')}store()}}
 /* en Fácil los aldeanos cuentan chismes del jefe que viene */
-function rumorVecino(q){if(!enFacil()||q.chis||q.dice||g.boss||vivos()||q.eno>0)return;if(Math.abs(g.ps[0].x-q.x)<190){q.chis=1;dice(q,pick(MIEDO_J[jefeDe(g.S.i)].ru),4.6)}}
+function rumorVecino(q){if(!enFacil()||q.chis||q.dice||g.boss||vivos()||q.eno>0)return;if(Math.abs(g.ps[0].x-q.x)<190){q.chis=1;dice(q,pick(MIEDO_J[g.S.cu?g.S0.boss:jefeDe(g.S.i)].ru),4.6)}}
 /* ---------- dibujo de las cosas ---------- */
 const COSA={
  raton(u){part(limb([[-22,-12],[-44,-8+u*4],[-54,-22]],[4,3,2]),'#f0a8b0','#c2707a',null,0,0,3);part(sm([[-26,-4],[-22,-24],[2,-30],[30,-12],[22,-2]]),'#b8b0b8','#7d7580');for(const x of[2,14])part(ell(x,-31,10,10),'#f0a8b0','#c2707a',null,0,0,3);ojoB(16,-16,5,'s');dot(31,-11,4,INK)},

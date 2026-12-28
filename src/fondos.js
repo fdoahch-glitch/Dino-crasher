@@ -62,6 +62,11 @@ function ground(c,R,w,dn,g){
     c.fillStyle='#00000030';c.fillRect(-2,226,w+4,dn);return}
   if(g.t=='deck'){c.fillStyle=g.p[0];c.fillRect(-2,0,w+4,dn+10);let y=0,k=0;while(y<dn){const h=20+k*4;c.fillStyle=k%2?g.p[1]:g.p[0];c.fillRect(-2,y,w+4,h);c.fillStyle=g.p[2];c.fillRect(-2,y+h-4,w+4,4);for(let i=0;i<w/200;i++){const x=(i*200+(k%3)*66)%w;c.fillRect(x,y,4,h);c.beginPath();c.arc(x-9,y+h*.4,2.5,0,7);c.arc(x+13,y+h*.4,2.5,0,7);c.fill()}y+=h;k++}return}
   if(g.t=='water'){c.fillStyle=g.p[0];c.fillRect(-2,-4,w+4,dn+10);for(let i=0;i<70;i++){c.fillStyle=i%3?g.p[1]:g.p[2];c.beginPath();c.ellipse(R()*w,6+R()*dn,30+R()*70,2+R()*5,0,0,7);c.fill()}return}
+  // calle: vereda, solera y pavimento con su raya
+  if(g.t=='calle'){c.fillStyle=g.p[0];c.fillRect(-2,0,w+4,dn+10);c.fillStyle=g.v[0];c.fillRect(-2,0,w+4,46);c.strokeStyle=g.v[1];c.lineWidth=3;for(let i=0;i<w/80;i++){c.beginPath();c.moveTo(i*80,0);c.lineTo(i*80-14,40);c.stroke()}c.fillStyle=g.v[1];c.fillRect(-2,38,w+4,10);c.fillStyle=g.p[2];c.fillRect(-2,48,w+4,6);
+    c.fillStyle=g.p[1];for(let i=0;i<46;i++){c.beginPath();c.ellipse(R()*w,64+R()*(dn-70),24+R()*60,2+R()*5,0,0,7);c.fill()}c.fillStyle=g.r;for(let i=0;i<w/200;i++)c.fill(poly([i*200+16,132],[i*200+116,132],[i*200+106,144],[i*200+4,144]));
+    c.strokeStyle=g.p[2];c.lineWidth=3;for(let i=0;i<5;i++){const x=R()*w,y=70+R()*120;c.beginPath();c.moveTo(x,y);c.lineTo(x+16,y+9);c.lineTo(x+30,y+4);c.lineTo(x+52,y+15);c.stroke()}
+    if(g.luz){c.fillStyle=g.luz;for(let i=0;i<60;i++){c.globalAlpha=.4+R()*.6;c.beginPath();c.arc(R()*w,58+R()*(dn-60),1+R()*2,0,7);c.fill()}c.globalAlpha=1}return}
   c.fillStyle=g.b[0];c.fill(area(wav(2,5,3)));c.fillStyle=g.b[1];c.fill(area(wav(9,4,3)));
   c.fillStyle=g.p[2];c.fill(area(wav(24,5,2)));c.fillStyle=g.p[0];c.fill(area(wav(32,5,2)));
   c.fillStyle=g.p[1];for(let i=0;i<38;i++){c.beginPath();c.ellipse(R()*w,46+R()*150,40+R()*70,5+R()*9,0,0,7);c.fill()}

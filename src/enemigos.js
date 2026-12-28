@@ -4,7 +4,7 @@
 const rz=()=>g?rnd(g.zr[0]+8,g.zr[1]-8):rnd(40,200),zc=z=>clamp(z,g.zr[0],g.zr[1]);
 function mkFoe(type,x,z,o={}){const T=FOES[type],i=g.S.i,m=(24+i*10)*(g.hpm)*(g.S.hpk||1),look=LOOKS[T.look||type],s=T.s*.83;
   const e={type,T,n:T.n,look,x,z,y:0,vx:0,vy:0,vz:0,f:x>g.cam+W/2?-1:1,hp:Math.max(2,m*T.hp),dmg:(4.6+i*1.05)*T.dm,sp:T.sp*1.42*(1+i*.004),w:T.w,ai:T.ai,sc:s,w0:26*s,h:150*s,h0:0,st:'walk',t:0,cd:rnd(.3,1.2),ph:rnd(6),sd:rnd()<.5?-1:1,ox:rnd(-20,20),oz:rnd(-16,16),an:rnd(6.28),poi:0,ice:0,psn:0,brn:0,frz:0,stn:0,lol:0,rol:'ronda',...o};
-  e.max=e.hp;if(e.ai=='fly'){e.y=-90;e.fly=1}if(g.lk)locoFoe(e);g.foes.push(e);return e}
+  e.max=e.hp;if(e.ai=='fly'){e.y=-90;e.fly=1}if(g.lk||g.tw)locoFoe(e);g.foes.push(e);return e}
 /* minijefe: un enemigo común, enorme y con más mañas */
 function mkMini(type,n,x,z,k=1){const T=FOES[type],s=(type=='compi'?.95:1.24)*(type=='bruto'?1.12:1);const e=mkFoe(type,x,z,{n,sc:s,w0:36*s,h:150*s,mini:1,w:2,cd:.8});e.hp=e.max=(24+g.S.i*10)*(g.hpm)*(T.hp>2?11:9)*(1+g.ps.length*.35)*k/Math.max(.8,T.hp)*Math.max(1,T.hp*.7);e.dmg*=1.25;e.sp*=1.12;return e}
 function hurtF(e,d,o={}){
@@ -21,7 +21,7 @@ function hurtF(e,d,o={}){
   g.pinta=Math.min(1,(g.pinta||0)+.012);if(rnd()<.35)colorGota(e.x,e.z,e.y-e.h*.5);
   if(p){gainXP(p,real/(g.ins?3:1.15*g.hpm/DIFS[g.dif].xp));g.last=e;g.lastT=2.5}if(o.auto)g.selfHit=1;
   const st=o.st;if(st&&!e.boss){if(st=='frz'&&(e.mini?rnd()<.15:Math.random()<.6)&&!e.fly)e.frz=e.mini?1:2.2;if(st=='stn')e.stn=e.mini?.4:1.1;if(st=='psn'){e.psn=4;e.psd=d*.14}if(st=='brn'){e.brn=2.4;e.psd=d*.2}}else if(st&&(st=='psn'||st=='brn')){e.psn=3;e.psd=Math.min(d*.1,e.max*.003)}
-  if(g.lk)locoPega(e,d,o,p);e.psrc=p;if(quimica(e,d,o,p,sx)&&e.cau>0)return true;
+  if(g.lk)locoPega(e,d,o,p);else if(g.tw&&p)rebota(e,o,g.tw.tw);e.psrc=p;if(quimica(e,d,o,p,sx)&&e.cau>0)return true;
   if(e.hp<=0){die(e,o,sx);return true}
   if(e.boss){e.poi+=d;e.hc=(g.t-(e.hcT||0)<.7?e.hc:0)+1;e.hcT=g.t;
     if(e.poi>e.max*.09&&e.stag&&!e.arm){e.poi=0;e.stagT=.5;e.hc=0;e.vx=sgn(e.x-sx)*180;fxText(e.x,e.z,e.y-e.h-30,'¡AY!','#fff')}
@@ -34,7 +34,9 @@ function hurtF(e,d,o={}){
   if(o.vy&&(e.w==0||o.hv||e.y<0)){e.st='air';e.jug=(e.jug||0)+1;const c0=Math.max(.45,1-e.jug*.035*(1+e.w));e.vy=o.vy*(o.vy<0?k*c0:1);if(e.y<-20&&o.vy<0&&o.vy>-420)e.vy=Math.max(-300,e.vy);e.hang=e.y<-20&&o.vy<0?.34*c0:0;e.vx=sgn(e.x-sx)*(e.hang?26:o.kb||80)*k;if(e.y==0)e.y=-1;e.fly=0;e.spk=o.spike?o.src:null}
   else{e.st='hurt';e.t=.36;e.vx=sgn(e.x-sx)*(o.kb||90)*k}
   return true}
-function foeShot(e,k,o={}){const c={flecha:{vx:560,r:16},abeja:{vx:240,r:20,home:1,life:3},llave:{vx:450,vy:-260,gr:760,r:20},estrella:{vx:680,r:14},rayoalien:{vx:460,r:18},nieve:{vx:480,vy:-150,gr:480,r:20,st:'frz'},zzz:{vx:260,r:26,st:'stn',life:3}}[k];gx(k=='flecha'?'bow':'swing');g.shots.push({k,own:'f',src:e,x:e.x+e.f*50*e.sc,z:e.z,y:e.y-88*e.sc,vz:0,vy:0,gr:0,d:e.dmg*.85,life:2.2,...c,vx:e.f*c.vx,...o})}
+/* tiros que agregan los cuentos */
+const TIRO={};
+function foeShot(e,k,o={}){const c={flecha:{vx:560,r:16},abeja:{vx:240,r:20,home:1,life:3},llave:{vx:450,vy:-260,gr:760,r:20},estrella:{vx:680,r:14},rayoalien:{vx:460,r:18},nieve:{vx:480,vy:-150,gr:480,r:20,st:'frz'},zzz:{vx:260,r:26,st:'stn',life:3}}[k]||TIRO[k];gx(k=='flecha'?'bow':'swing');g.shots.push({k,own:'f',src:e,x:e.x+e.f*50*e.sc,z:e.z,y:e.y-88*e.sc,vz:0,vy:0,gr:0,d:e.dmg*.85,life:2.2,...c,vx:e.f*c.vx,...o})}
 /* reparte papeles: uno persigue, dos rodean y el resto ronda; a ratos atacan todos juntos */
 function patota(dt){g.brT=(g.brT||0)-dt;if(g.brT>0)return;g.brT=.28;const L=g.foes.filter(e=>!e.boss&&e.hp>0&&!e.mini&&e.st!='dying');if(!L.length)return;const np=g.ps.length,lead=1+(L.length>5)+(np>1);
   L.sort((a,b)=>{const p=near(a),q=near(b);return Math.abs(a.x-p.x)+Math.abs(a.z-p.z)-Math.abs(b.x-q.x)-Math.abs(b.z-q.z)});let fl=1;L.forEach((e,i)=>{if(e.rol=='todos'&&e.cd>-1.6)return;if(i<lead)e.rol='lider';else if(i<lead+2){e.rol='flanco';e.sd=fl;fl=-fl}else e.rol='ronda'});

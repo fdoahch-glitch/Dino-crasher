@@ -74,6 +74,7 @@ Medida con `tests/robot.js` de corrido, con un solo dino: cerca de 5 horas y 50 
 - `src/secciones.js`: sucesos de cada parte y color. `src/mapa.js`: las dos vistas del mapa. `src/cine.js`: inicio animado y escenas.
 - `src/fuerzas.js`: la Fuerza de la Zona de cada mundo, agarrar y lanzar, las seis mezclas y los enemigos que salen de sorpresa. `src/estragos.js`: lo que cada jefe le hace al lugar a media vida.
 - `src/loco.js`: Cuento Loco, ocho peleas al azar con 18 poderes para combinar y 15 locuras.
+- `src/cuentos.js`: los cuentos de Fernando, que se abren al terminar el juego: el narrador, lo que cada frase cambia y las pantallas de los libros. `src/cuentos-texto.js`: las tres historias, sus capítulos y giros. `src/cuentos-arte.js`: sus lugares, enemigos, jefes y premios.
 - `src/portada.js`: Mi Perfil, Historia y los dibujos de la portada. `src/mitos.js`: 18 leyendas de Chile que se abren al avanzar.
 - `src/calidad.js`: niveles de calidad, cuadros por segundo, luces y sombras. `src/programa.js`: actualizar, pantalla completa y lo propio de cada versión.
 - `src/ui.js`, `minijuegos.js`, `entrada.js`, `audio.js`, `sonidos.js`, `principal.js`: menús, controles, sonido y arranque.
@@ -84,7 +85,8 @@ Medida con `tests/robot.js` de corrido, con un solo dino: cerca de 5 horas y 50 
 - `node tests/vida.js`: aldeanos y animales. `node tests/dificultad.js`: niveles de dificultad.
 - `node tests/epico.js`: entradas de jefes, monturas, tramos móviles, rescates y partidas viejas.
 - `node tests/mecanicas.js [fuerzas|jefes|loco|poderes]`: fuerzas, sorpresas, lugares que cambian y Cuento Loco.
-- `node tests/miedos.js`: miedos de los 21 jefes y pistas.
+- `node tests/cuentos.js`: textos, efectos, candado y premios de los cuentos. `CUENTO=queso node tests/robot.js` (o `micro`, `sueno`) juega uno entero y mide cuánto dura.
+- `node tests/miedos.js`: miedos de los 24 jefes y pistas.
 - `SEGUIDO=1 node tests/robot.js 0 35`: un robot juega todas las etapas y mide la duración.
 - `node tests/cuadros.js`: más cuadros por segundo sin cambiar la velocidad del juego. `node tests/inicio.js`: el inicio solo se omite con su botón.
 - `sh tests/nombres.sh`: busca nombres repetidos entre archivos.

@@ -22,7 +22,7 @@ function saleEst(){const E=g.est;if(E.h0!==undefined){g.hielo=E.h0;E.h0=undefine
 function stepEstrago(dt){const E=g.est;if(!E){for(const e of g.foes)if(e.boss)miraEstrago(e);return}E.t+=dt;
   for(const q of g.props){if(q.k=='farol'&&q.on>0)q.on-=dt;if(q.k=='cascote')stepCascote(q,dt)}
   if(E.fin){E.fin+=dt;if(E.fin>2){g.props=g.props.filter(q=>q.k!='farol'&&q.k!='cascote');g.est=null}return}
-  if(!E.loco&&!g.foes.some(e=>e.boss&&e.hp>0&&!e.dying)||g.won){E.fin=.01;saleEst();E.L=[];return}
+  if(E.has&&E.t>E.has||!E.loco&&!g.foes.some(e=>e.boss&&e.hp>0&&!e.dying)||g.won){E.fin=.01;saleEst();E.L=[];return}
   if(E.k=='todo'&&E.t>E.w+9){E.w=E.t;saleEst();const L=['grietas','oscuro','agua','viento','escombros','hielo'];E.a=L[(L.indexOf(E.a)+1)%L.length];E.L=[];gx('pagina');g.shake=16;fxBanner('',EST_T[E.a]);entraEst(E.a)}
   E.cal=Math.max(0,E.cal-dt);if(g.cut>0||E.cal>0){if(E.a=='grietas')stepGrietas(E,dt,1);return}E.sp-=dt;const ancho=g.maxX||W;
   if(E.a=='agua'){for(const p of g.ps)if(p.y==0&&!p.roll)p.empX=(p.empX||0)-p.vx*.16;if(E.sp<=0){E.sp=5.6;E.n++;const s=E.n%2?-1:1;gx('splash');if(E.n<3)fxText(g.cam+W/2,126,-200,EST_T.agua,'#9af0ff',1.2);ola(s)}}

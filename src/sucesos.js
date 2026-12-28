@@ -28,6 +28,6 @@ Object.assign(PROPX,{
 /* cerca de un tercio de las peleas simples pasa a ser uno de estos momentos; los números de las jaulas no cambian */
 {let k=0;PARTES.forEach((P,i)=>P.forEach((l,n)=>{const q=l.split('|');if(!i&&!n||q[3].length<2)return;let o=0;q[3]=[...q[3]].map((c0,j)=>{if(c0!='o')return c0;k++;if(!j&&n<1||k%2||o>1)return c0;o++;return'yqw'[(k/2+i)%3|0]}).join('');P[n]=q.join('|')}))}
 /* el animal encerrado del mundo, una vez por etapa, y pistas del jefe en cada parte normal */
-function ponerMomentos(R){const n=g.parte,id=jefeDe(g.S.i);if(n==parteAnimal(g.S.i))g.props.push(preso(760+R()*(g.len-1900),80+R()*50));g.props.push(afiche(id,420+R()*(g.len-1000)));
+function ponerMomentos(R){const n=g.parte,id=g.S.cu?g.S0.boss:jefeDe(g.S.i);if(g.S.cu?g.Q.an:n==parteAnimal(g.S.i))g.props.push(preso(760+R()*(g.len-1900),80+R()*50));if(!g.S.cu)g.props.push(afiche(id,420+R()*(g.len-1000)));
   g.props.push({k:'huella',id,x:700+R()*(g.len-1500),z:120+R()*40,s:n})}
 PROPX.huella=(X,q)=>{X.save();X.translate(q.x,q.z);X.scale(1,.42);X.globalAlpha=.34;X.fillStyle=INK;for(let i=0;i<3;i++){X.beginPath();X.ellipse(i*170,(i%2)*60,42,50,0,0,7);X.fill();for(const a of[-.6,0,.6]){X.beginPath();X.ellipse(i*170+Math.cos(a)*62,(i%2)*60+Math.sin(a)*62,22,13,a,0,7);X.fill()}}X.restore();if(!q.v&&Math.abs(g.ps[0].x-q.x)<150&&!vivos()){q.v=1;fxText(g.ps[0].x,g.ps[0].z,-215,pick(['¡Qué manera de calzar!','Pasó por aquí…','¿Talla ochenta?','Eso no es un charco']),'#fff',1.6)}};

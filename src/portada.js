@@ -46,10 +46,10 @@ SCR.perfil=X=>{UI.casa='perfil';scene('fiesta');drawBg(X,700,time);dim(X,.45);ti
 
 /* ---------- Historia: las escenas ya vividas, para verlas cuando quieras ---------- */
 const CAPS=[[0,'Cómo empezó todo'],[4,'Vuelve la risa'],[9,'Sopaipillas y la Gema del Río'],[11,'La rabieta del Brujo'],[17,'El Tuerto se rinde'],[19,'Ámbar por el suelo'],[20,'El mate del volcán'],[26,'Una carta de Fernando'],[30,'El Capítulo del Cariño'],[33,'Hielo derretido'],[35,'Frente al Brujo'],[36,'Colorín colorado']];
-SCR.hist=X=>{scene('fome');drawBg(X,300,time);dim(X,.35);title(X,'Historia');if(backBtn(X,'title'))return;const pr=top0('pr'),va=CAPS.filter(q=>q[0]<=pr).length;txt(X,va+' de '+CAPS.length,W-30,46,30,'#fff','right');
- const cols=W>1150?4:3,filas=Math.ceil(CAPS.length/cols),w=(W-48-(cols-1)*12)/cols,h=(H-100-(filas-1)*12)/filas-4;UI.def='c'+CAPS[va-1][0];
+SCR.hist=X=>{scene('fome');drawBg(X,300,time);dim(X,.35);title(X,'Historia');if(backBtn(X,'title'))return;if(pestanas(X,0))return;const pr=top0('pr'),va=CAPS.filter(q=>q[0]<=pr).length;txt(X,va+' de '+CAPS.length,W-30,46,30,'#fff','right');
+ const cols=W>1150?4:3,filas=Math.ceil(CAPS.length/cols),w=(W-48-(cols-1)*12)/cols,h=(H-162-(filas-1)*12)/filas-4;UI.def='c'+CAPS[va-1][0];
  for(const[i,[n,t]]of CAPS.entries()){const ab=n<=pr,L=STORY[n==36?'fin':n]||[],cara=n?[...new Set(L.map(q=>q[1]))].slice(0,3):['fernando','brujo'];
-  if(btn(X,'c'+n,24+i%cols*(w+12),88+(i/cols|0)*(h+12),w,h,'',{c:ab?'m':'g',draw(X,w,h){if(!ab){txt(X,'?',0,-12,h*.4,'#fff','center');txt(X,'Supera la etapa '+n,0,h/2-24,19,'#fffbe0','center',{b:1,lw:4});return}
+  if(btn(X,'c'+n,24+i%cols*(w+12),146+(i/cols|0)*(h+12),w,h,'',{c:ab?'m':'g',draw(X,w,h){if(!ab){txt(X,'?',0,-12,h*.4,'#fff','center');txt(X,'Supera la etapa '+n,0,h/2-24,19,'#fffbe0','center',{b:1,lw:4});return}
     const q=h*.54;cara.forEach((k,j)=>{const x=(j-(cara.length-1)/2)*q*.86;X.drawImage(portrait('h_'+k,WHO[k][1]),x-q/2,-h/2+6,q,q)});txt(X,t,0,h/2-44,23,'#fff','center',{max:w-22});txt(X,n?'Etapa '+n:'El principio',0,h/2-19,17,'#ffe95a','center',{b:1,lw:4})}})){
    if(!ab){toast('Todavía no llegas ahí','Supera la etapa '+n+' para verla');return}
    if(!n)pelicula(()=>go2('hist'));else story(L.map(q=>q.slice()),()=>go2('hist'));return}}};

@@ -4,9 +4,9 @@ const {chromium}=require('playwright'),path=require('path'),assert=require('asse
  await p.goto('file://'+path.resolve(__dirname,'../index.html'));await p.waitForFunction(()=>typeof Game!='undefined'&&save);
  const r=await p.evaluate(()=>{Game.hold=1;const T=tick;tick=()=>{};Snd.init();const out={jefes:{},plat:{},mont:{}};
   const pinta1=()=>{CX.setTransform(PX,0,0,PX,0,0);drawWorld(CX);drawHud(CX)};
-  const parte=(i,n)=>{Game.hid='ataca';const d=charData('ataca');d.ck=null;d.lv=40;Game.go(STAGES[i],false,0);cargaParte(n<0?nPartes(i)+n:n);g.tips=null;return g.ps[0]};
+  const parte=(i,n)=>{const S=typeof i=='object'?i:STAGES[i];Game.hid='ataca';const d=charData('ataca');d.ck=null;d.lv=40;Game.go(S,false,0);cargaParte(n<0?partesDe(S)+n:n);g.tips=null;return g.ps[0]};
   const corre=(s,f)=>{for(let i=0;i<s*60;i++){stepWorld(1/60);if(i%30==0)pinta1();if(f&&f())return i/60}return -1};
-  for(const id in ENTRA){const S=STAGES.find(s=>s.boss==id||s.boss2==id),q=parte(S.i,-1),arma=()=>{g.dur=0;g.ev=[];g.bosses=[];g.b1=1;g.foes=[];g.props=[];g.lat=[];g.cam=g.minCam=g.lock=g.len-W;q.x=g.cam+300;spawnBoss(id)};
+  for(const id in ENTRA){const S=STAGES.find(s=>s.boss==id||s.boss2==id)||cuentoS(CUE_ID.find(k=>CUENTOS[k].boss==id)),q=parte(S,-1),arma=()=>{g.dur=0;g.ev=[];g.bosses=[];g.b1=1;g.foes=[];g.props=[];g.lat=[];g.cam=g.minCam=g.lock=g.len-W;q.x=g.cam+300;spawnBoss(id)};
    save.ent={};arma();let v=q.hp;const t=corre(13,()=>!g.ent),e=g.boss;const d1=[e.inv,e.hid,Math.round(e.x-g.cam),q.hp-v,e.hp/e.max].join();const bien=t>4&&e.x>g.cam&&e.x<g.cam+W+300&&q.hp==v&&e.hp==e.max;q.inv=99;corre(3);const sigue=g.props.filter(o=>o.k=='extra').length;
    arma();corre(.7);pads[0].q.push('L');const s=corre(.2,()=>!g.ent)>=0;corre(1);out.jefes[id]={t:+t.toFixed(1),bien,d:d1,sigue,salta:s}}
   TRAMOS.forEach(([k],i)=>{if(out.plat[k])return;const q=parte(i,-2);const vistos=new Set();const t=corre(75,()=>{q.hp=q.s.hp;q.inv=1;for(const e of g.foes)if(g.t%9<.02)e.hp=Math.min(e.hp,1);if(g.plat&&g.plat.gen)vistos.add(g.plat.n);if(g.dur<=0)for(const e of g.foes)e.gone=1;return g.sale});out.plat[k]={t:+t.toFixed(0),giros:vistos.size}});

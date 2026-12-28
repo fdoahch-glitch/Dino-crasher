@@ -8,7 +8,7 @@ const TINTE={a:['#ff9ac8',.13],t:['#ff7a2a',.17],n:['#1a1a6a',.22],b:['#e8eef4',
 const CLI={id:'',cl:'',ant:'',t:0,th:'',ra:0,rx:0,rs:null,so:0,sg:5};
 /* avance de la parte: por dónde va el grupo, o cuánto lleva si es de aguantar */
 const avanza=()=>g.auto&&g.dur>0?1-g.dur/(g.plat?g.dur0:62):g.auto?1:clamp(g.cam/Math.max(1,g.len-W),0,1);
-function miraClima(){const id=g.S.i+'.'+g.parte,C=CLI;if(C.id!=id){const sig=C.id.split('.')[0]==g.S.i&&!TECHADO.has(C.th);C.ant=sig?C.cl:'';C.id=id;C.cl=g.cl||'';C.th=g.S.th;C.t=0;C.ra=0;C.sg=rnd(3,7)}C.t+=DT}
+function miraClima(){const S0=''+(g.S.cu||g.S.i),id=S0+'.'+g.parte,C=CLI;if(C.id!=id){const sig=C.id.split('.')[0]==S0&&!TECHADO.has(C.th);C.ant=sig?C.cl:'';C.id=id;C.cl=g.cl||'';C.th=g.S.th;C.t=0;C.ra=0;C.sg=rnd(3,7)}C.t+=DT}
 /* fuerza de un clima ahora mismo, de 0 a 1 */
 function fuerza(k){const C=CLI,si=C.cl.includes(k),an=C.ant.includes(k);if(!si&&!an||g.S.arena)return 0;if(TECHADO.has(g.S.th)&&!'atnbve'.includes(k))return 0;
   const p=Math.max(avanza()*1.7,C.t/40);return si?an?1:clamp(.3+p,0,1):clamp(1-C.t/9,0,1)}

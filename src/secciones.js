@@ -1,16 +1,19 @@
 'use strict';
 /* Motor de partes: arma cada parte de una etapa, sus sucesos, las jaulas, el color que vuelve y los puntos de control. */
-const parteDe=(S,n)=>{const[th,n2,cl,ev,nar,pl]=PARTES[S.i][n].split('|');return{th,n:n2,cl,ev,nar,pl}};
+const parteDe=(S,n)=>{if(S.cu)return CUENTOS[S.cu].p[n];const[th,n2,cl,ev,nar,pl]=PARTES[S.i][n].split('|');return{th,n:n2,cl,ev,nar,pl}};
 const nPartes=i=>PARTES[i].length;
+/* partes de lo que se está jugando: una etapa o un cuento del Libro */
+const partesDe=S=>S.cu?CUENTOS[S.cu].p.length:nPartes(S.i);
 const jaulasDe=i=>PARTES[i].reduce((s,l)=>s+(l.split('|')[3].match(/j/g)||[]).length,0);
 const TOTAL_ALD=PARTES.reduce((s,_,i)=>s+jaulasDe(i),0);
 const libresDe=i=>Object.keys((save.lib||{})[i]||{}).length;
 const libresTot=()=>Object.keys(save.lib||{}).reduce((s,i)=>s+libresDe(i),0);
 /* ---------- armar una parte ---------- */
-function cargaParte(n){const S=g.S0,Q=parteDe(S,n),N=nPartes(S.i),ult=n==N-1,R=rng(S.i*131+n*37+7);
+function cargaParte(n){const S=g.S0,Q=parteDe(S,n),N=partesDe(S),ult=n==N-1,R=rng(S.i*131+n*37+7);
   g.parte=n;g.Q=Q;const sp=/^[RBJZ]$/.test(Q.ev)?Q.ev:null;
-  g.S={...S,th:Q.th,mode:sp=='R'?'run':sp=='B'||sp=='Z'?'raft':sp=='J'?'arena':null,ob:sp=='R'?S.ob||['tronco','barril'][n%2]:sp=='B'?'roca':null,boss:null,boss2:null,wat:S.wat&&Q.th=='templo'?1:0};
-  if(S.i==23&&sp=='R')g.S.ob='meteorito';
+  if(S.cu)cuentoParte(Q);
+  g.S={...S,th:Q.th,mix:Q.mix||S.mix,mode:sp=='R'?'run':sp=='B'||sp=='Z'?'raft':sp=='J'?'arena':null,ob:sp=='R'?S.ob||['tronco','barril'][n%2]:sp=='B'?'roca':null,boss:null,boss2:null,wat:S.wat&&Q.th=='templo'?1:0};
+  if(S.i==23&&sp=='R')g.S.ob='meteorito';if(Q.ob&&sp)g.S.ob=Q.ob;
   const jefes=ult?[S.boss,S.boss2].filter(Boolean):[];
   Object.assign(g,{foes:[],shots:[],eff:[],pick:[],props:[],lat:[],cam:0,scroll:0,minCam:0,lock:null,boss:null,b1:0,auto:null,raft:0,zr:[30,222],dur:0,res:null,ac:null,w:0,ev:[],bosses:jefes,won:0,maxX:0,haz:null,cl:Q.cl,hielo:Q.cl.includes('h')?1:0,grav:Q.cl.includes('e')?.55:1,slow:0,dark:0,cf:-60,cfT:-60,gang:7,sale:0,aliado:null,plat:null,fzT:g.fzT===undefined?undefined:Math.max(6,g.fzT),embN:0,est:null});
   buildBg(Q.th);preparar();
@@ -23,14 +26,14 @@ function cargaParte(n){const S=g.S0,Q=parteDe(S,n),N=nPartes(S.i),ult=n==N-1,R=r
     const sec=(S.sec||[]).filter((v,i)=>i%N==n%Math.max(1,Math.min(N,S.sec.length))&&!(v.startsWith('pet:')?save.pets[v.slice(4)]:0));const L=[...sec,null,null,null];
     L.forEach((v,i)=>{const px=430+(g.len-900)*(i+.5)/L.length+R()*140,k=v?[ver,'roca','x'][(i+n+S.i)%3]:[ver,'cofre'][i%2];g.props.push({k,x:px,z:k=='x'?70+R()*110:28,hp:k=='x'?3:2,v,hit:1})});
     const V=S.npc||[];if(V.length){const id=V[n%V.length],M=NPCS[id];if(n<V.length||n%2==0)g.props.push({k:M.look||M.prop!='cartel'?'npc':'cartel',id,N:M,x:330+R()*(g.len-900),z:22,y:0,vy:0,ouch:0,hit:M.look||M.prop=='moai'?1:0,s:pick(SIGNS)})}
-    if(R()<.5)g.props.push({k:'cartel',x:350+R()*60,z:20,s:SIGNS[(S.i+n)%SIGNS.length]});
+    if(R()<.5)g.props.push({k:'cartel',x:350+R()*60,z:20,s:(S.cu?CUENTOS[S.cu].sig:SIGNS)[(S.i+n)%(S.cu?CUENTOS[S.cu].sig:SIGNS).length]});
     for(let i=0;i<2;i++)g.props.push(aldeano(R,300+(g.len-600)*(i+R())/2,22,1));ponerVida(rng(S.i*131+n*17+5));ponerMomentos(rng(S.i*77+n*29+3))}
-  g.nEv=g.ev.length;Snd.music(ult&&S.i>=33?'final':[S.i>=33?'misterio':['cueca','cueca','batalla','cumbia','misterio','cueca','misterio','hielo','final'][S.w-1],'batalla',['cumbia','andino','sirilla','playa'][S.w%4],'cueca',['andino','playa','tormenta'][S.w%3],'tormenta'][n%6]);
-  if(RED.rol){ponDif();RED.punto(n)}else{g.ps[0].cd.ck={i:S.i,n,t:g.ins?1:0,d:g.dmin};store()}
+  g.nEv=g.ev.length;Snd.music(Q.mu||(ult&&S.i>=33?'final':[S.i>=33?'misterio':['cueca','cueca','batalla','cumbia','misterio','cueca','misterio','hielo','final'][S.w-1],'batalla',['cumbia','andino','sirilla','playa'][S.w%4],'cueca',['andino','playa','tormenta'][S.w%3],'tormenta'][n%6]));
+  if(S.cu)cuentoGuarda(n);else if(RED.rol){ponDif();RED.punto(n)}else{g.ps[0].cd.ck={i:S.i,n,t:g.ins?1:0,d:g.dmin};store()}
   if(S.tut&&!n&&!g.ins)g.tips=showTouch()?[[1.2,'Palanca suave: caminar. A fondo: correr'],[7,'Golpe, Golpe, Golpe. ¡Y Golpe, Fuerte levanta!'],[15,'Escudo en movimiento es una voltereta'],[24,'Botón ★ lleno: poder especial']]:[[1.2,'Muévete. Doble toque para correr'],[7,`Golpe (${nomBoton('L')}) ×3 es combo. Golpe y Fuerte (${nomBoton('H')}) levanta`],[15,`Voltereta (${nomBoton('R')}) para esquivar justo a tiempo`],[24,`Con el humor lleno, usa tu poder (${nomBoton('E')})`]]}
 /* siguiente parte: se da vuelta la página del Libro */
 function finParte(){if(g.sale)return;g.sale=1;for(const p of g.ps){fest(p,pick(['brazo','baile']),1.5);p.pad.q.length=0}gx('ok');g.cfT=g.len;g.later(1.1,()=>pagina(g.parte+1))}
-function pagina(n){gx('pagina');Game.pag={t:0,n,Q:parteDe(g.S0,n),N:nPartes(g.S0.i),S:g.S0,done:0}}
+function pagina(n){gx('pagina');Game.pag={t:0,n,Q:parteDe(g.S0,n),N:partesDe(g.S0),S:g.S0,done:0}}
 /* mientras se lee la página del Libro se preparan las poses de los enemigos que vienen */
 const PREP=['id0','id1','id2','id3','wk0','wk1','wk2','wk3','wk4','wk5','wk6','wk7','rn0','rn1','rn2','rn3','rn4','rn5','rn6','rn7','wi','st0','st1','rc','hu0','ai0','ai1','ai2','ai3','dn','pr','ho','lp0','lp1','fl0','fl1','fl2','fl3','fl4','fl5','fl6','fl7'];
 let porHacer=[];
@@ -45,7 +48,7 @@ function drawPagina(X){const P=Game.pag;if(!P)return;P.t+=DT;if(P.done)adelanta(
   if(P.t>=P.dur){Game.pag=null;pads.forEach(p=>p.q.length=0);return}
   const a=clamp(P.t/.5,0,1),b=clamp((P.t-(P.dur-.45))/.45,0,1),e=v=>v*v*(3-2*v),x0=W*(1-e(a))-20,x1=W*(1-e(b))+20;X.save();const R=poly([x0+Math.sin(a*PI)*90,-10],[x1+Math.sin(b*PI)*120+30,-10],[x1+30,H+10],[x0,H+10]);X.save();X.clip(R);
   X.fillStyle='#f6e6bd';X.fillRect(0,0,W,H);X.fillStyle='#e6cf98';X.fillRect(W/2-14,0,28,H);X.fillStyle='#fff6da';X.fillRect(26,22,W/2-46,H-44);X.fillRect(W/2+20,22,W/2-46,H-44);X.lineWidth=3;X.strokeStyle='#d8bd84';X.strokeRect(38,34,W/2-70,H-68);X.strokeRect(W/2+32,34,W/2-70,H-68);
-  const cx=W/4+2,dx=W*3/4-2;txt(X,'Etapa '+(P.S.i+1)+' · Región '+(/^[AO]'?[a-z']/.test('')?'':REG_DE(P.S.i)),cx,70,21,'#8a5a34','center',{b:1,flat:1,max:W/2-90});txt(X,'Parte '+(P.n+1)+' de '+P.N,cx,104,25,'#c0701f','center',{flat:1});
+  const cx=W/4+2,dx=W*3/4-2;txt(X,P.S.cu?P.S.n:'Etapa '+(P.S.i+1)+' · Región '+REG_DE(P.S.i),cx,70,21,'#8a5a34','center',{b:1,flat:1,max:W/2-90});txt(X,'Parte '+(P.n+1)+' de '+P.N,cx,104,25,'#c0701f','center',{flat:1});
   X.save();X.beginPath();X.roundRect(56,130,W/2-106,H-196,14);X.clip();X.fillStyle='#fff';X.fillRect(0,0,W,H);if(P.done){X.save();X.translate(40,96);X.scale(.72,.72);const w0=W;drawBg(X,240,time);X.translate(0,GY);dino(X,yo().look,300,150,.95,{p:{sx:-10,sy:-140,sa:-60,jaw:22,hy:-Math.abs(Math.sin(time*6))*8}});X.restore()}X.restore();X.lineWidth=6;X.strokeStyle=INK;X.beginPath();X.roundRect(56,130,W/2-106,H-196,14);X.stroke();
   para(X,P.Q.n,dx,120,42,W/2-120,'#c0392b','center',{flat:1});const k=clamp((P.t-.6)*34,0,999);para(X,P.Q.nar.slice(0,Math.ceil(k)),dx,240,27,W/2-130,INK,'center',{b:1,flat:1});
   X.save();X.beginPath();X.rect(dx-110,H-250,220,213);X.clip();X.save();X.translate(dx,H-20);X.scale(.78,.78);rig(X,{...LOOKS.fernando,weap:null},pose({jaw:k<P.Q.nar.length?6+Math.abs(Math.sin(time*12))*18:5,fx:54,fy:-96+Math.sin(time*5)*8,hy:Math.sin(time*3)*2}),time);X.restore();X.restore();
@@ -61,14 +64,14 @@ const EV={
  O:{t:'¡Vienen hartos!',ini(a){const n=Math.ceil(tam()*.75);a.q=[mezcla(n),mezcla(n),mezcla(n)];a.tot=n*3}},
  j:{t:'Libera a los aldeanos',ini(a){a.q=[mezcla(tam()-1),mezcla(2)];a.tot=tam()+1;const R=rng(g.S.i*77+g.parte*13+a.i);a.cage={k:'jaula',x:g.lock+W*.6+R()*120,z:66+R()*70,hp:5,hit:1,al:[aldeano(R,0,0),aldeano(R,0,0)].slice(0,1+(R()<.6)),golpe:golpeJaula,a};g.props.push(a.cage)},
   fin(a){return a.cage.abierta},pista:a=>vivos()?'Libera a los aldeanos':'¡Rompe la jaula!'},
- m:{ini(a){const M=MINIS[g.S0.w],[n,t]=M[(g.S.i+g.parte)%M.length];a.q=[];a.tot=1;a.jefe=mkMini(t,n,g.cam+W+90,126);entra(mezcla(2));a.tot=3;fxBanner(n,'¡Minijefe!');gx('roar')},pista:a=>'Vence a '+a.jefe.n},
+ m:{ini(a){const M=g.S0.cu?CUENTOS[g.S0.cu].minis:MINIS[g.S0.w],[n,t]=M[(g.S.i+g.parte)%M.length];a.q=[];a.tot=1;a.jefe=mkMini(t,n,g.cam+W+90,126);entra(mezcla(2));a.tot=3;fxBanner(n,'¡Minijefe!');gx('roar')},pista:a=>'Vence a '+a.jefe.n},
  t:{ini(a){a.q=[mezcla(3)];a.T=[];for(let i=0;i<3;i++){const q={k:'totem',x:g.lock+W*(.3+i*.24),z:[60,170,90][i],hp:7+(g.S.i/6|0),mx:7+(g.S.i/6|0),hit:1,t:i*1.4,golpe:golpeTotem};a.T.push(q);g.props.push(q)}a.tot=6;a.sp=3},step(a,dt){const v=a.T.filter(q=>!q.broken);for(const q of v){q.t+=dt;if(q.t>4.2){q.t=0;bostezo(q)}}a.sp-=dt;if(v.length&&a.sp<=0&&vivos()<3+(g.S.i>12)){a.sp=3.2;entra(mezcla(2))}a.pr=(3-v.length)/3},fin:a=>a.T.every(q=>q.broken),pista:a=>'Rompe los tótems del bostezo: '+a.T.filter(q=>q.broken).length+' de 3'},
  D:{t:'¡Cuida la olla de Marite!',ini(a){a.q=[];a.tm=32;a.dur=32;a.sp=0;const h=150+g.S.i*38;g.aliado={ally:1,pl:0,st:'free',x:g.lock+W/2,z:120,y:0,vx:0,vy:0,f:1,inv:0,hp:h,mx:h,pad:{x:0,y:0,q:[]}}},step(a,dt){const A=g.aliado;if(!A)return;a.tm-=dt;a.sp-=dt;A.inv=Math.max(0,A.inv-dt);if(a.sp<=0&&vivos()<tam()&&a.tm>4){a.sp=2.4;entra(mezcla(2))}a.pr=1-Math.max(0,a.tm)/a.dur;if(A.hp<=0){g.aliado=null;a.tm=0;a.mal=1;gx('madera');boomFx(A.x,A.z,-60);fxText(A.x,A.z,-160,'¡Mis sopaipillas!','#ff9a8a',1.6)}},fin(a){if(a.tm>0)return false;if(!a.mal&&!a.pago){a.pago=1;const A=g.aliado;for(let i=0;i<4;i++)drop(A.x+rnd(-60,60),A.z,'sopaipilla');for(let i=0;i<8;i++)drop(A.x,A.z,'oro',2+(g.S.i/6|0));fxText(A.x,A.z,-210,'¡Se pasaron! Tomen, calentitas','#ffe95a',2);A.ok=time;g.later(6,()=>{if(g.aliado===A)g.aliado=null});g.props.push({k:'npc',N:{look:LOOKS.marite,say:['¡Se pasaron, mis niños!','¿Quién quiere pebre?'],hit:'¡Oiga!'},x:A.x-86,z:24,y:0,vy:0,ouch:0,hit:0});g.aliado=null}return true},pista:a=>'¡Cuida la olla! '+Math.max(0,Math.ceil(a.tm))},
  H:{ini(a){a.tot=16+Math.min(12,g.S.i/2|0);a.k0=0;a.q=[];a.sp=0;fxBanner('¡Estampida!','Derrota a '+a.tot)},step(a,dt){a.sp-=dt;const v=vivos();if((a.sal||0)<a.tot&&v<7&&a.sp<=0){a.sp=.5;const n=Math.min(3,a.tot-(a.sal||0));const antes=g.foes.length;entra(Array.from({length:n},()=>rnd()<.35?'compi':mezcla(1)[0]));for(const e of g.foes.slice(antes)){e.hp=e.max=e.max*.5;e.dmg*=.75}}},fin:a=>(a.sal||0)>=a.tot,pista:a=>'Quedan '+Math.max(0,a.tot-(a.sal||0)+vivos())},
  P:{t:'¡Una piñata!',ini(a){a.q=[];a.tm=11;a.dur=11;a.p={k:'pinata',x:g.lock+W/2,z:120,hp:999,hit:1,n:0,sw:0,golpe(q,p,D0){q.n++;q.sw=1;q.sh=.2;gx('hit');gx('coin');for(let i=0;i<(D0.hv?4:2);i++)drop(q.x+rnd(-40,40),q.z,'oro',1+(g.S.i/7|0));if(q.n%6==0)drop(q.x,q.z,pick(['sopaipilla','fruta','empanada','bomba']))}};g.props.push(a.p)},step(a,dt){a.tm-=dt;a.p.sw*=Math.exp(-dt*2);a.pr=1-a.tm/a.dur;if(a.tm<=0&&!a.p.broken){a.p.broken=1;gx('boom');gx('yupi');for(let i=0;i<14;i++)drop(a.p.x+rnd(-50,50),a.p.z,'oro',2+(g.S.i/6|0));for(let i=0;i<20;i++)colorGota(a.p.x,a.p.z,-150);if(rnd()<.35)drop(a.p.x,a.p.z,pick(['pocion','bomba','completo']))}},fin:a=>a.tm<-1,pista:a=>'¡Dale a la piñata! '+Math.max(0,Math.ceil(a.tm))},
  k:{t:'¡Se llevó la llave!',ini(a){a.q=[mezcla(tam()-2),mezcla(2)];a.tot=tam()+1;const e=a.lad=mkFoe('ladron',g.cam+W*.7,126,{n:'Ladrón de la Llave',huye:1,llave:1});e.hp=e.max=e.max*3.2;e.sp*=1.35;e.al0=e.x;g.props.push(a.cof={k:'cofrex',x:g.lock+W*.5,z:34,hp:1,hit:1,golpe(q){if(q.open)return;if(!a.ll){gx('block');fxText(q.x,q.z,-120,'Falta la llave','#fff',.8);return}q.open=1;gx('lvl');gx('yupi');for(let i=0;i<14;i++)drop(q.x+rnd(-30,30),q.z+40,'oro',3+(g.S.i/4|0));drop(q.x,q.z+40,pick(['pocion','completo','bomba']))}})},fin:a=>a.cof.open,pista:a=>a.cof.open?'':a.ll?'¡Abre el cofre grande!':'Atrapa al ladrón de la llave'},
  i:{t:'Junta los ingredientes',ini(a){a.q=[];a.n=0;a.nec=8;a.sp=0;a.ing=1;a.pl=pick(['cazuela','pebre','curanto','pastel de choclo','charquicán'])},step(a,dt){a.sp-=dt;if(a.n<a.nec&&a.sp<=0&&vivos()<tam()-1){a.sp=1.7;entra(mezcla(2))}a.pr=a.n/a.nec},fin:a=>a.n>=a.nec,pista:a=>'Ingredientes para '+a.pl+': '+a.n+' de '+a.nec},
- x:{t:'¡Cuidado con las trampas!',libre:1,ini(a){a.q=[];a.x1=a.x+1500;a.sp=.2;a.fo=0;const T={rio:'pez',muelle:'barril',barco:'barril',fabrica:'barril',fiesta:'barril',torre:'barril',boda:'barril',flores:'barril',nave:'cae',lava:'cae',cueva:'cae',huesos:'cae',hielo:'cae',nieve:'nieve',fome:'cae',fomenoche:'cae',templo:'pez',humedal:'pez',noche:'cae',luna:'cae',desierto:'pelusa'};a.kt=T[g.S.th]||'tronco'},
+ x:{t:'¡Cuidado con las trampas!',libre:1,ini(a){a.q=[];a.x1=a.x+1500;a.sp=.2;a.fo=0;const T={rio:'pez',muelle:'barril',barco:'barril',fabrica:'barril',fiesta:'barril',torre:'barril',boda:'barril',flores:'barril',nave:'cae',lava:'cae',cueva:'cae',huesos:'cae',hielo:'cae',nieve:'nieve',fome:'cae',fomenoche:'cae',templo:'pez',humedal:'pez',noche:'cae',luna:'cae',desierto:'pelusa'};a.kt=g.Q.tr||T[g.S.th]||'tronco'},
   step(a,dt){const ld=Math.max(...g.ps.map(p=>p.x));a.sp-=dt;a.pr=clamp((ld-a.x)/1500,0,1);if(a.sp<=0&&!a.ya){a.sp=Math.max(.5,.95-g.S.i*.009);const z=rnd()<.55?g.ps[0].z+rnd(-24,24):rz(),d=(5+g.S.i)*1.1;if(a.kt=='cae'){const x=clamp(g.ps[0].x+g.ps[0].vx*.7+rnd(-80,160),g.cam+60,g.cam+W-60);mark(x,zc(z),58,.75,(x,z)=>{g.shake=6;gx('boom');fxDust(x,z,7,260);area(null,x,z,58,30,d,{vy:-360,hy:90});for(const e of g.foes)if(e.hp>0&&!e.boss&&Math.abs(e.x-x)<62&&Math.abs(e.z-z)<34)hurtF(e,d*2.5,{src:null,x,vy:-420,hv:1})});g.later(.42,()=>g.shots.push({k:g.S.th=='lava'?'fuego':g.S.th=='noche'||g.S.th=='bosquen'?'meteorito':'piedra',own:'x',x,z:zc(z),y:-460,vx:0,vz:0,vy:1300,gr:0,fall:1,r:24,life:.36,d:0}))}
     else{const k=a.kt;g.shots.push({k,own:'f',src:null,x:g.cam+W+60,z:zc(z),y:k=='pez'?-10:0,vx:k=='barril'?-520:k=='pez'?-420:-400,vz:0,vy:k=='pez'?-560:0,gr:k=='pez'?900:0,r:32,d,life:5,ob:1,vyk:-260,bnc:k=='pez'||k=='barril'?1:0})}}
    if(a.fo<3&&a.pr>.2+a.fo*.28){a.fo++;entra(mezcla(2))}if(a.pr>=1)a.ya=1},fin:a=>a.ya,pista:a=>'¡Corre y esquiva las trampas!'},
@@ -86,14 +89,14 @@ function dirParte(dt){const lead=Math.max(...g.ps.filter(p=>p.st!='dead').map(p=
   if(g.bosses.length){if(!g.b1&&!g.auto&&lead<g.len-W*.7)return;g.b1=1;g.lock=g.len-W;if(g.cam<g.len-W-6)return;g.minCam=g.lock;spawnBoss(g.bosses.shift());return}
   if(g.b1){g.cfT=g.len;if(g.foes.some(f=>f.dying&&!f.gone))return}
   else if(!g.auto&&lead<g.len-170)return;
-  if(g.parte<nPartes(g.S0.i)-1)finParte();else win()}
+  if(g.parte<partesDe(g.S0)-1)finParte();else win()}
 function finSuceso(a){g.lock=null;g.goT=2.2;g.cfT=Math.max(g.cfT,g.cam+W+30);gx('ok');for(let i=0;i<14;i++)colorGota(g.cam+rnd(W),rnd(30,210),-rnd(40,200));
   for(const p of g.ps){addPw(p,8);if(p.st=='free'&&!p.atk&&p.y==0&&rnd()<.7)fest(p,pick(['brazo','baile','risa']),.9)}g.fiesta=2.2;g.ps[0].cd.lv<99&&g.ps.forEach(p=>gainXP(p,6+g.S.i*3))}
 /* ---------- jaulas y aldeanos ---------- */
 const PIELES=['teal','morado','naranja','verde','cafe','azul','arena','rosa','oliva','rojo','lila'],CABEZAS=['duck','tri','pachy','anky','sauro','raptor','chile','archeo'],ROPAS=[['#c9402f','#8f2627'],['#3b74d8','#26489c'],['#f6bf3c','#b9781f'],['#58a83a','#33702a'],['#7a3b9a','#4d2468'],['#38c7b6','#1d7f78'],['#f08a24','#b3551a']],GORROS=['chupalla','chullo',null,null,'boina',null,'chupalla'];
 function aldeano(R,x,z,mira){const P=a=>a[R()*a.length|0],nom=P(ALD_N);return{k:'npc',ald:1,N:{n:nom,look:{...SK[P(PIELES)],head:P(CABEZAS),cloth:P(ROPAS),hat:P(GORROS),wear:P(['poncho','shirt','vest','apron','robe']),stripe:P(ROPAS)[0],tail:'smooth',eye:'kid',weap:null,nino:1},say:[],hit:P(['¡Oye, soy de los buenos!','¡Auch! ¡Al otro lado!','¡A mí no!'])},x,z,y:0,vy:0,ouch:0,hit:1,mira,hb:rnd(2,8),sc:.62+R()*.14}}
 function golpeJaula(q,p,D0){if(q.abierta)return;q.hp-=D0.hv?2:1;q.sh=.3;gx('jaula');fxSpark(q.x,q.z,-90,'#ffe0a0',7);if(q.hp>0)return;q.abierta=1;q.broken=1;gx('madera');gx('yupi');g.shake=9;for(let i=0;i<14;i++)g.fx.push({k:'bit',x:q.x+rnd(-60,60),z:q.z+2,y:-rnd(150),vx:rnd(-340,340),vy:-rnd(150,520),l:rnd(.5,1),m:1,r:rnd(7,14),c:pick(['#8a5231','#b98a5a','#5d6673'])});for(let i=0;i<22;i++)colorGota(q.x,q.z,-80);
-  save.lib=save.lib||{};const L=save.lib[g.S.i]=save.lib[g.S.i]||{},id=g.parte+'.'+q.a.i,nuevo=!L[id];L[id]=1;RED.marca('lib',g.S.i,id);g.lib=(g.lib||0)+q.al.length;
+  save.lib=save.lib||{};const L=g.S.cu?{}:save.lib[g.S.i]=save.lib[g.S.i]||{},id=g.parte+'.'+q.a.i,nuevo=!g.S.cu&&!L[id];L[id]=1;if(!g.S.cu)RED.marca('lib',g.S.i,id);g.lib=(g.lib||0)+q.al.length;
   q.al.forEach((v,i)=>{v.x=q.x+(i?50:-30);v.z=q.z+6;v.y=-1;v.vy=-420;v.mv=[q.x+(i?150:-150)+rnd(-40,40),24];v.salta=1;v.dice=[pick(ALD_G),3.6];v.fel=1;g.props.push(v)});
   const p0=p;for(let i=0;i<(nuevo?8:3);i++)drop(q.x,q.z,'oro',2+(g.S.i/5|0));if(gem(7))for(const r of g.ps)r.hp=Math.min(r.s.hp,r.hp+r.s.hp*.15);
   if(nuevo){const n=libresTot();if(n%5==0){for(const r of g.ps)r.cd.pts++;toast('¡'+n+' jaulas abiertas!','Ganaste un punto para repartir')}else if(n%3==0)drop(q.x,q.z,pick(['pocion','completo','bomba']));else drop(q.x,q.z,pick(['sopaipilla','empanada']));for(const r of g.ps)gainXP(r,14+g.S.i*7);store()}}
@@ -112,7 +115,8 @@ const ARCO=['#ff5a5a','#ffb03a','#ffe95a','#6fd04a','#4ab4ff','#a06be0','#ff7ab0
 function colorGota(x,z,y){if(g.fx.length>150)return;g.fx.push({k:'puff',x,z,y,vx:rnd(-170,170),vy:-rnd(60,300),l:rnd(.35,.8),m:.8,r:rnd(5,12),c:pick(ARCO)})}
 /* fondo a color a la izquierda de la frontera y sin color a la derecha. Las capas grises vienen preparadas desde buildBg:
    mezclar la pantalla entera en cada cuadro era de lo más pesado en el celular. */
-function drawGris(X,cam){g.cf=lerp(g.cf,g.cfT,1-Math.exp(-DT*3.2));const x=g.cf-g.cam;if(x>W+40){drawBg(X,cam,time);return}
+function drawGris(X,cam){if(g.cu){drawBg(X,cam,time);return} /* en los cuentos nadie se robó el color */
+  g.cf=lerp(g.cf,g.cfT,1-Math.exp(-DT*3.2));const x=g.cf-g.cam;if(x>W+40){drawBg(X,cam,time);return}
   if(x<-60){drawBg(X,cam,time,1);return}
   const e=[];for(let y=0;y<=H;y+=30)e.push([Math.max(-30,x)+Math.sin(y*.02+time*2.2)*9+Math.sin(y*.05-time*3)*5,y]);
   // corte recto y alineado al píxel (uno curvo es carísimo): la cinta de colores ondea encima y lo tapa por completo
