@@ -71,6 +71,7 @@ Medida con `tests/robot.js` de corrido, con un solo dino: cerca de 5 horas y 50 
 - `src/entradas.js`: entradas de los jefes, carteles y huellas. `src/monturas.js`: animales para montar. `src/encierros.js`: qué animal tiene cada mundo, por qué está ahí y qué lo encierra. `src/plataformas.js`: tramos sobre algo gigante que se mueve. `src/sucesos.js`: rescates, rodeos y peleas con trampas.
 - `src/miedos.js`: el miedo de cada jefe, el objeto que aparece para lanzárselo y los rumores, que solo salen en Fácil.
 - `src/secciones.js`: sucesos de cada parte y color. `src/mapa.js`: las dos vistas del mapa. `src/cine.js`: inicio animado y escenas.
+- `src/portada.js`: Mi Perfil, Historia y los dibujos de la portada. `src/mitos.js`: 18 leyendas de Chile que se abren al avanzar.
 - `src/calidad.js`: niveles de calidad, cuadros por segundo, luces y sombras. `src/programa.js`: actualizar, pantalla completa y lo propio de cada versión.
 - `src/ui.js`, `minijuegos.js`, `entrada.js`, `audio.js`, `sonidos.js`, `principal.js`: menús, controles, sonido y arranque.
 

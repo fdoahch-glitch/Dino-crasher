@@ -62,7 +62,7 @@ function takePick(k,p){if(k.got)return;k.got=1;const it=p.cd.it,H=p.s.fx.heal||1
   else if(ITEMS[k.k]){if((it[k.k]||0)<ITEMS[k.k].max)it[k.k]=(it[k.k]||0)+1;gx('item');fxText(p.x,p.z,p.y-215,ITEMS[k.k].n,'#fff')}
   else if(k.k=='ingre'){gx('plop');if(g.ac&&g.ac.ing){g.ac.n++;fxText(p.x,p.z,p.y-200,pick(['¡Cebolla!','¡Zapallo!','¡Choclo!','¡Papa!','¡Cilantro!','¡Longaniza!']),'#ffd27a',.8)}}
   else if(k.k=='llavecita'){gx('lvl');if(g.ac)g.ac.ll=1;fxText(p.x,p.z,p.y-215,'¡La llave!','#ffe95a',1.2)}
-  else if(k.k=='arma'){const w=WEAPONS[k.v],nw=!save.weaps[k.v];save.weaps[k.v]=1;RED.marca('weaps',k.v);gx('lvl');toast(nw?'¡Arma nueva!':'Arma repetida',w.n+(w.lv>p.cd.lv?' (nivel '+w.lv+')':''));}
+  else if(k.k=='arma'){const w=WEAPONS[k.v],nw=!save.weaps[k.v];save.weaps[k.v]=1;if(nw)(save.nw=save.nw||{})[k.v]=1;RED.marca('weaps',k.v);gx('lvl');toast(nw?'¡Arma nueva! '+w.n:'Ya la tenías',nw?w.lv>p.cd.lv?'Guardada en Mi Perfil. Pide nivel '+w.lv:'Guardada en Mi Perfil, Armas':w.n);}
   else if(k.k=='mascota'){save.pets[k.v]=1;RED.marca('pets',k.v);gx('lvl');toast('¡Mascota nueva!',PETS[k.v].n+': '+PETS[k.v].d);if(!p.cd.pet){p.cd.pet=k.v;p.pet={id:k.v,x:p.x,z:p.z,y:0,t:0,cd:2};p.s=stats(p.cd,p.hid)}if(Object.keys(PETS).every(n=>save.pets[n]))award('mascotas')}}
 const near=(e)=>{if(g.aliado&&!e.boss&&(e.al===undefined?e.al=rnd()<.5:e.al))return g.aliado;let b=null,bd=1e9;for(const p of g.ps)if(p.st!='dead'){const d=Math.abs(p.x-e.x)+Math.abs(p.z-e.z)*1.5;if(d<bd){bd=d;b=p}}return b||g.ps[0]};
 /* Dibujos en caché. Cada pose se dibuja una vez, a la resolución exacta de la pantalla, y se recorta a su tamaño real:

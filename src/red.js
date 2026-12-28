@@ -140,7 +140,7 @@ const RED={rol:null,fase:'sala',sala:null,jug:[],vistas:new Map(),pide:[],son:[]
   for(const k of['lv','xp','pts','at','it','oro'])d[k]=n[k];if(n.pet&&!d.pet&&save.pets[n.pet])d.pet=n.pet;store()},
  /* descubrimientos: valen para todos los de la sala */
  marca(k,a,b){this.anota('m',k,a,b)},
- apunta(k,a,b){if(!['weaps','pets','miedos','mont','bich','ent','lib'].includes(k)||typeof a=='object')return;const L=save[k]=save[k]||{};if(k=='lib'){if(!(a>=0&&a<36))return;(L[a|0]=L[a|0]||{})[String(b).slice(0,8)]=1}else if(k=='weaps'?Object.hasOwn(WEAPONS,a):k=='pets'?Object.hasOwn(PETS,a):/^\w{1,16}$/.test(a)&&a!='__proto__')L[a]=1;store()},
+ apunta(k,a,b){if(!['weaps','pets','miedos','mont','bich','ent','lib'].includes(k)||typeof a=='object')return;const L=save[k]=save[k]||{};if(k=='weaps'&&Object.hasOwn(WEAPONS,a)&&!L[a])(save.nw=save.nw||{})[a]=1;if(k=='lib'){if(!(a>=0&&a<36))return;(L[a|0]=L[a|0]||{})[String(b).slice(0,8)]=1}else if(k=='weaps'?Object.hasOwn(WEAPONS,a):k=='pets'?Object.hasOwn(PETS,a):/^\w{1,16}$/.test(a)&&a!='__proto__')L[a]=1;store()},
  /* pausa: quien la pone, la pone para todos; cualquiera puede seguir */
  pausa(){if(!this.rol||Game.mode!='play'){this.pa=false;return}if(Game.paused!=!!this.pa){this.pa=Game.paused;if(this.rol=='invitado'){this.di(-1,{t:'pausa',v:Game.paused?1:0});this.calla=performance.now()+500}else this.quien=Game.paused?this.mi().n:''}},
  /* un cuadro del invitado durante la pelea */
@@ -155,7 +155,7 @@ const RED={rol:null,fase:'sala',sala:null,jug:[],vistas:new Map(),pide:[],son:[]
   if(btn(X,'pi_si',x+w-300,y+22,150,64,'Aceptar',{c:'v',n:28}))this.vota(q.u,1);else if(btn(X,'pi_no',x+w-140,y+22,120,64,'Ahora no',{c:'r',n:23}))this.vota(q.u,0)}};
 /* mi jugador: en la sala no siempre es el primero */
 const yo=()=>RED.rol&&g.ps.find(p=>p.u==RED.mi().u)||g.ps[0];
-const aMapa=()=>RED.rol?'sala':UI.casa?'title':'map';
+const aMapa=()=>RED.rol?'sala':UI.casa||'map';
 /* ---------- escribir el nombre ---------- */
 function pideNombre(){const r=RED.mi(),d=document.createElement('div'),i=document.createElement('input'),b=document.createElement('button');d.className='nombre';i.maxLength=14;i.value=r.n;i.setAttribute('aria-label','Tu nombre');i.autocomplete='off';b.textContent='Listo';const fin=()=>{if(!d.isConnected)return;r.n=nombreOk(i.value,r.n);store();d.remove();cv.focus()};
   for(const e of['keydown','keyup'])i.addEventListener(e,q=>{q.stopPropagation();if(e=='keydown'&&(q.key=='Enter'||q.key=='Escape'))fin()});b.onclick=fin;d.append(i,b);document.body.append(d);if(rot)d.style.transform='rotate(90deg)';i.focus();i.select()}
