@@ -58,7 +58,7 @@ Medida con `tests/robot.js` de corrido, con un solo dino: cerca de 5 horas y 50 
 
 ## Diferencias con el informe
 - **No hay juego en línea**: requiere un servidor. Los varios jugadores son en el mismo aparato.
-- **Dificultad**: Fácil, Normal y Difícil se eligen en el mapa o en la pausa cuando se quiera; Terrible se abre al terminar la historia, como el modo Insane del original. En Difícil y Terrible los enemigos atacan en patota, esquivan más, a veces aguantan un golpe y se endurecen si llegas con mucho nivel de ventaja (`ponDif` en `src/mundo.js`).
+- **Dificultad**: Fácil, Normal y Difícil se eligen en el mapa o en la pausa cuando se quiera; Terrible se abre al terminar la historia, como el modo Insane del original. En Difícil y Terrible los enemigos atacan en patota, esquivan más, a veces aguantan un golpe y pegan más si llegas con mucho nivel de ventaja (`ponDif` en `src/mundo.js`). Desde Normal, la vida de enemigos y jefes tiene un mínimo según la fuerza del dino, para que nadie caiga de un golpe (`aguante` en `src/enemigos.js`).
 - **Modo Terrible**: los enemigos tienen 10 veces más vida (2 o 3 veces en los cinco jefes más largos) y pegan 4 veces más fuerte, no 10, para que se pueda terminar.
 - La vida de los jefes es la del informe, pero tu daño contra ellos baja según tu nivel, para que la pelea no dure segundos.
 

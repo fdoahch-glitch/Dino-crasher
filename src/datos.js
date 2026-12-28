@@ -124,12 +124,12 @@ const ARENAS=[
  {n:'Arena de Campesinos',at:20,th:'pampa',w:[['arquero',7],['milodon',5],['compi',14],['milodon',4,'bruto',3]],r:'arquero',lv:20},
  {n:'Arena de Hielo',at:32,th:'nieve',w:[['esquimal',6],['estufa',5],['esquimal',6,'bruto',2],['estufa',5,'bruto',4]],r:'esquimal',lv:30},
 ];
-/* dificultad. hp: vida enemiga, dm: daño que recibes, cd: pausa entre ataques, at: atacantes a la vez, mn: mañas de 0 a 1 (reacción, esquivas, patotas), oro y xp: premio */
+/* dificultad. hp: vida enemiga, dm: daño que recibes, cd: pausa entre ataques, at: atacantes a la vez, mn: mañas de 0 a 1 (reacción, esquivas, patotas), ag y agj: golpes que aguantan un malo común y un jefe, oro y xp: premio */
 const DIFS=[
- {n:'Fácil',c:'v',hp:.7,dm:.5,cd:1.45,at:-1,mn:0,oro:1,xp:1,f:'Para jugar con una empanada en la mano',l:['Enemigos con menos vida','Los golpes duelen la mitad','Atacan de a poquitos']},
- {n:'Normal',c:'a',hp:1,dm:1.2,cd:.85,at:0,mn:.3,oro:1,xp:1,f:'Como lo cuenta el Libro',l:['La aventura original','Ni muy muy, ni tan tan']},
- {n:'Difícil',c:'m',hp:1.7,dm:3.4,cd:.4,at:3,mn:1,oro:1.5,xp:1.3,f:'Con harto ají y sin agua',l:['Atacan en patota y sin descanso','Golpes durísimos y jefes rápidos','50 % más oro y más experiencia']},
- {n:'Terrible',c:'r',hp:10,dm:4,cd:.6,at:2,mn:1,oro:1.5,xp:1,f:'El Brujo se enojó en serio',l:['10 veces más vida enemiga','Golpes 4 veces más fuertes','Tiene su propio avance']},
+ {n:'Fácil',c:'v',hp:.7,dm:.5,cd:1.45,at:-1,mn:0,ag:0,agj:0,oro:1,xp:1,f:'Para jugar con una empanada en la mano',l:['Enemigos con menos vida','Los golpes duelen la mitad','Atacan de a poquitos']},
+ {n:'Normal',c:'a',hp:1,dm:1.2,cd:.85,at:0,mn:.3,ag:4.4,agj:45,oro:1,xp:1,f:'Como lo cuenta el Libro',l:['La aventura original','Ni muy muy, ni tan tan']},
+ {n:'Difícil',c:'m',hp:1.7,dm:4,cd:.4,at:3,mn:1,ag:10,agj:80,oro:1.5,xp:1.3,f:'Con harto ají y sin agua',l:['Aguantan muchos más golpes','Atacan en patota y sin descanso','50 % más oro y más experiencia']},
+ {n:'Terrible',c:'r',hp:10,dm:4,cd:.6,at:2,mn:1,ag:12,agj:120,oro:1.5,xp:1,f:'El Brujo se enojó en serio',l:['10 veces más vida enemiga','Golpes 4 veces más fuertes','Tiene su propio avance']},
 ];
 const ACH={
  mascotas:['Amigo de los Animales','Junta todas las mascotas'],pacifico:['Objetor de Conciencia','Llega hasta el Capitán Bostezo sin atacar en su etapa'],molino:['Esquiva Nivel Dios','Pasa El Molino Abandonado sin chocar'],traidor:['Autogol','Vence a un jefe con daño de sus propios secuaces o proyectiles'],

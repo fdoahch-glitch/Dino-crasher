@@ -58,6 +58,7 @@ function stepPlayer(p,dt){if(enBrazos(p,dt))return;
   if(P0.S&&free&&p.y==0&&!P0.M&&!p.roll&&!cut&&p.atk&&p.atk.t>p.atk.def.on[1]&&!p.atk.def.keep)p.atk=null;
   p.block=free&&!cut&&P0.S&&p.y==0&&!p.atk&&!P0.M&&!p.roll;p.blT=p.block?p.blT+dt:0;
   if(P0.M){p.mT=(p.mT||0)+dt}else if(p.mT){if(p.mT<.3&&!p.magUsed&&free&&!cut&&(!p.atk||p.atk.t>=p.atk.def.c)&&!p.roll)magic(p,'proj');p.mT=0;p.magUsed=0}
+  /* si a quien te agarró lo pararon (tu mascota, un barril, un amigo), te suelta: antes te quedabas pegado */if(p.grab&&(p.grab.st!='grab'||p.grab.hp<=0||p.grab.gone)){p.grab=null;p.wig=0}
   while(q.length){const k=q.shift();if(cut)continue;if(k=='Z'||p.car&&(k=='L'||k=='H')||k=='L'&&p.block){zona(p);continue}if(p.vol||p.cae||p.bala){if(p.vol&&'LHJ'.includes(k))picada(p);continue}
     if(k=='N'){const ks=['arco',...['pocion','bomba','completo'].filter(n=>p.cd.it[n]>0)];p.item=ks[(ks.indexOf(p.item)+1)%ks.length];gx('ui');continue}
     if(k=='I'&&free&&!p.roll){useItem(p);continue}

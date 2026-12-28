@@ -74,7 +74,9 @@ function fireAt(e,x,z,l){g.eff.push({z,t:0,life:l,tk:0,upd(o,dt){o.tk-=dt;if(o.t
 function iceSpike(x,z){g.eff.push({z:z+1,t:0,life:.6,dib:'hielo',dv:{x,z}})}
 function hands(x,z){gx('magic');g.eff.push({z:z+1,t:0,life:.6,dib:'manos',dv:{x,z}})}
 function spawnBoss(id){const D0=BOSS[id],L=LOOKS[id]||{},m=(D0.cnt?1:(g.ins?(['trifosil','plesio'].includes(id)?2:['pintor','amonite','mamut'].includes(id)?3:10):g.hpm));
-  const e={boss:1,id,cnt:D0.cnt,cz:D0.cz,n:D0.n,look:L,x:g.cam+W+120,z:126,y:D0.fly?-200:0,vx:0,vy:0,vz:0,f:-1,hp:D0.hp*m,max:D0.hp*m,dmg:(6+g.S.i*1.15)*1.25,sc:D0.sc*.86,w0:D0.w0||38*D0.sc,h:D0.h||142*D0.sc,h0:0,st:'boss',poi:0,stag:D0.stag,arm:D0.arm,only:D0.only,draw:D0.draw,po:pose({}),p:pose({}),ph:0,tl:0};
+  const e={boss:1,id,cnt:D0.cnt,cz:D0.cz,n:D0.n,look:L,x:g.cam+W+120,z:126,y:D0.fly?-200:0,vx:0,vy:0,vz:0,f:-1,hp:D0.hp*m,max:D0.hp*m,dmg:(6+g.S.i*1.15)*(g.dif==2?1:1.25),sc:D0.sc*.86,w0:D0.w0||38*D0.sc,h:D0.h||142*D0.sc,h0:0,st:'boss',poi:0,stag:D0.stag,arm:D0.arm,only:D0.only,draw:D0.draw,po:pose({}),p:pose({}),ph:0,tl:0};
+  // los jefes también aguantan un mínimo de golpes; el volcán se cuenta aparte y el Brujo ya trae sus seis fases; los de los cuentos tienen su propia medida
+  if(!D0.cnt&&id!='brujo'&&!g.S.cu){const c=(1+(g.ins?.01:.045)*Math.max(...g.ps.map(p=>p.cd.lv)))*(g.ins?1:D0.cz||1);e.hp=e.max=aguante(e.hp/c,DIFS[g.dif].agj*(1-g.S.i/55))*c;e.hk=e.max/D0.hp}
   if(D0.fly)e.hover=1;iniMiedo(e);g.foes.push(e);g.boss=e;g.magAt=g.usedMag;g.usedMag=0;if(ENTRA[id]&&!g.S.arena){e.gen=(function*(){yield*entrada(e,id);Snd.music('jefe');if(id=='carnotauro'){sayB(e,'¡Voy por la otra carreta!',1.4);yield*wt(e,.5);setPo(e,'charge');e.f=1;gx('swing2');e.sale=1;while(e.x<g.cam+W+220){const d=yield;e.x+=1100*d;fxDust(e.x-60,e.z,1,200)}e.sale=0;e.in=0}yield*D0.ai(e)})();e.gen.next();return e}e.gen=D0.ai(e);e.gen.next();Snd.music('jefe');Game.vs={n:D0.n,id,t:0};gx('roar');return e}
 /* cuánto se puede acercar a la orilla sin quedar cortado */
 const orilla=e=>e.id=='titanoboa'?125:e.id=='mamut'?165:clamp(90*e.sc,60,135);
