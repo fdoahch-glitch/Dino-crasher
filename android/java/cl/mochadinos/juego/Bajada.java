@@ -18,7 +18,7 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.security.MessageDigest;
 
-/** Baja la versión nueva, comprueba su huella y se la muestra solo al instalador de Android. */
+/** Baja lo nuevo y comprueba su huella. Si es la app completa, se la muestra solo al instalador de Android. */
 public class Bajada extends ContentProvider {
   private static volatile int avance = -1;
   private static volatile String estado = "quieta";
@@ -30,14 +30,16 @@ public class Bajada extends ContentProvider {
   /* quieta, baja 42, lista o error */
   static String estado() { return estado.equals("baja") ? "baja " + avance : estado; }
 
-  static synchronized void empieza(Context c, String url, long peso, String huella) {
+  interface Paso { void con(File f) throws Exception; }
+
+  static synchronized void empieza(File f, String url, long peso, String huella, Paso despues) {
     if (estado.equals("baja")) return;
     estado = "baja";
     avance = 0;
     new Thread(() -> {
-      File f = archivo(c);
       try {
         baja(url, f, peso, huella);
+        if (despues != null) despues.con(f);
         estado = "lista";
       } catch (Exception e) {
         f.delete();

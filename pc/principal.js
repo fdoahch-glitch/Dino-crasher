@@ -1,5 +1,5 @@
 'use strict';
-/* Programa de Windows: abre el juego, que viene completo adentro, en su propia ventana. Solo usa internet al tocar «Actualizar»; para jugar en la misma Wi-Fi usa la red de la casa. */
+/* Programa de Windows: abre el juego, que viene completo adentro, en su propia ventana. Solo usa internet para buscar una versión nueva; para jugar en la misma Wi-Fi usa la red de la casa. */
 const {app,BrowserWindow,session,protocol,net,ipcMain,powerSaveBlocker,Menu}=require('electron');
 const path=require('path'),fs=require('fs'),{pathToFileURL}=require('url'),{spawn}=require('child_process'),crypto=require('crypto');
 /* la misma dirección de src/programa.js y Juego.java */

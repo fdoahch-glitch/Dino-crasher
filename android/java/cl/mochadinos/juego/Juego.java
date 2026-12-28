@@ -28,11 +28,13 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Toast;
 import java.io.ByteArrayInputStream;
+import java.io.File;
 import java.io.IOException;
+import java.util.Collections;
 import org.json.JSONException;
 import org.json.JSONObject;
 
-/** Muestra el juego, que viene completo dentro de la app. Solo usa internet al tocar «Actualizar»; para jugar en la misma Wi-Fi usa la red de la casa. */
+/** Muestra el juego, que viene completo dentro de la app. Solo usa internet para buscar una versión nueva; para jugar en la misma Wi-Fi usa la red de la casa. */
 public class Juego extends Activity {
   /* Dirección reservada por Google para archivos internos. No cambiarla: la partida guardada depende de ella. */
   private static final String CASA = "https://appassets.androidplatform.net/";
@@ -42,6 +44,7 @@ public class Juego extends Activity {
   private long atras = -10000;
   private int caidas;
   private boolean permiso;
+  private volatile File bajado;
   private final Red red = new Red();
   private WifiManager.MulticastLock avisos;
   private WifiManager.WifiLock veloz;
@@ -73,13 +76,32 @@ public class Juego extends Activity {
   /* lo que el juego puede pedirle a la app */
   private class Puente {
     @JavascriptInterface public String version() {
-      try { return getPackageManager().getPackageInfo(getPackageName(), 0).versionName; } catch (PackageManager.NameNotFoundException e) { return ""; }
+      File d = bajado;
+      return d == null ? Paquete.dela(Juego.this) : d.getName();
     }
+
+    /* número de la app misma: dice si el juego nuevo puede abrirse sin instalar una app nueva */
+    @JavascriptInterface public int nucleo() {
+      try { return getPackageManager().getPackageInfo(getPackageName(), 0).versionCode; } catch (PackageManager.NameNotFoundException e) { return 0; }
+    }
+
+    /* actualizar sin instalar: baja solo los archivos del juego y lo vuelve a abrir */
+    @JavascriptInterface public void bajaJuego(String zip, String peso, String huella, String firma) {
+      if (!zip.matches("[\\w.-]+\\.zip") || !peso.matches("\\d{1,9}") || !huella.matches("[0-9a-f]{64}")) return;
+      Context c = getApplicationContext();
+      Bajada.empieza(new File(getCacheDir(), "juego.zip"), BAJADAS + zip, Long.parseLong(peso), huella, f -> { try { Paquete.pon(c, f, firma); } finally { f.delete(); } });
+    }
+
+    @JavascriptInterface public void recarga() { runOnUiThread(() -> { if (web != null) { bajado = Paquete.elige(Juego.this); web.clearCache(true); web.loadUrl(CASA + "index.html"); } }); }
+
+    @JavascriptInterface public void listo() { Paquete.listo(Juego.this); }
+
+    @JavascriptInterface public String mala() { return Paquete.mala(Juego.this); }
 
     /* actualizar: baja la app nueva, dice cómo va y abre el instalador de Android */
     @JavascriptInterface public void baja(String apk, String peso, String huella) {
       if (!apk.matches("[\\w.-]+\\.apk") || !peso.matches("\\d{1,9}") || !huella.matches("[0-9a-f]{64}")) return;
-      Bajada.empieza(getApplicationContext(), BAJADAS + apk, Long.parseLong(peso), huella);
+      Bajada.empieza(Bajada.archivo(Juego.this), BAJADAS + apk, Long.parseLong(peso), huella, null);
     }
 
     @JavascriptInterface public String bajada() { return Bajada.estado(); }
@@ -159,6 +181,7 @@ public class Juego extends Activity {
   }
 
   private void abre() {
+    bajado = Paquete.elige(this);
     web = new WebView(this);
     web.setBackgroundColor(Color.rgb(27, 16, 48));
     web.setOverScrollMode(View.OVER_SCROLL_NEVER);
@@ -187,7 +210,8 @@ public class Juego extends Activity {
       if (u.startsWith(CASA)) {
         String ruta = r.getUrl().getPath().substring(1);
         try {
-          return new WebResourceResponse(tipo(ruta), "utf-8", getAssets().open("juego/" + ruta));
+          File d = bajado;
+          return new WebResourceResponse(tipo(ruta), "utf-8", 200, "OK", Collections.singletonMap("Cache-Control", "no-store"), d == null ? getAssets().open("juego/" + ruta) : Paquete.archivo(d, ruta));
         } catch (IOException e) { /* no existe: responde vacío */ }
       }
       return new WebResourceResponse("text/plain", "utf-8", 404, "No existe", null, new ByteArrayInputStream(new byte[0]));

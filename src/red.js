@@ -155,7 +155,7 @@ const RED={rol:null,fase:'sala',sala:null,jug:[],vistas:new Map(),pide:[],son:[]
   if(btn(X,'pi_si',x+w-300,y+22,150,64,'Aceptar',{c:'v',n:28}))this.vota(q.u,1);else if(btn(X,'pi_no',x+w-140,y+22,120,64,'Ahora no',{c:'r',n:23}))this.vota(q.u,0)}};
 /* mi jugador: en la sala no siempre es el primero */
 const yo=()=>RED.rol&&g.ps.find(p=>p.u==RED.mi().u)||g.ps[0];
-const aMapa=()=>RED.rol?'sala':'map';
+const aMapa=()=>RED.rol?'sala':UI.casa?'title':'map';
 /* ---------- escribir el nombre ---------- */
 function pideNombre(){const r=RED.mi(),d=document.createElement('div'),i=document.createElement('input'),b=document.createElement('button');d.className='nombre';i.maxLength=14;i.value=r.n;i.setAttribute('aria-label','Tu nombre');i.autocomplete='off';b.textContent='Listo';const fin=()=>{if(!d.isConnected)return;r.n=nombreOk(i.value,r.n);store();d.remove();cv.focus()};
   for(const e of['keydown','keyup'])i.addEventListener(e,q=>{q.stopPropagation();if(e=='keydown'&&(q.key=='Enter'||q.key=='Escape'))fin()});b.onclick=fin;d.append(i,b);document.body.append(d);if(rot)d.style.transform='rotate(90deg)';i.focus();i.select()}
