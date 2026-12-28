@@ -2,7 +2,7 @@
 /* Los 21 jefes. Cada uno es una rutina que avanza cuadro a cuadro (generadores). */
 const PO={idle:{},wind:{sx:-50,sy:-140,sa:-180,tr:-16,hr:-8,jaw:20,hy:4},hit:{sx:62,sy:-56,sa:40,tr:22,hx:22,rx:52,lx:-34,jaw:34,hy:8},up:{sx:-46,sy:-164,sa:-100,fx:44,fy:-160,tr:-12,hr:-14,jaw:38,hy:-10},crouch:{hy:18,sq:.8,sx:-40,sy:-46,fx:46,fy:-46,jaw:4},charge:{tr:30,hr:-6,hx:16,sx:-60,sy:-70,sa:-170,fx:66,fy:-84,fs:1,lx:-40,rx:46,jaw:30},point:{sx:84,sy:-74,sa:-8,tr:10,hx:8,jaw:28},tired:{tr:26,hr:20,hy:14,sx:20,sy:-34,sa:60,fx:44,fy:-34,jaw:26,an:.2},yawn:{tr:-14,hr:-34,jaw:46,an:0,sx:-50,sy:-70,fx:56,fy:-70},roar:{tr:10,hr:-14,jaw:46,hx:8,sx:-60,sy:-100,sa:-160,fx:70,fy:-100},cast:{sx:-44,sy:-150,sa:-70,tr:-6,jaw:30,fx:70,fy:-120},fly:{tr:24,lx:-30,ly:-26,rx:-8,ry:-26,sx:-20,sy:-50,jaw:12},block:{sx:-52,sy:-60,sa:-160,fx:50,fy:-86,fs:1,hy:8,hr:8,jaw:2},clap:{sx:30,sy:-78,sa:-80,fx:50,fy:-78,tr:-6,jaw:22},reach:{tr:34,hr:20,hy:16,sx:60,sy:-20,sa:60,fx:70,fy:-20,jaw:10,an:0}};
 const setPo=(e,n,o)=>{e.po=pose({...PO[n],...o});e.poN=n};
-function*wt(e,t){while(t>0)t-=(yield)*1.22}
+function*wt(e,t){while(t>0)t-=(yield)*(1.22+.3*g.mn)}
 const face=e=>{const p=near(e);if(Math.abs(p.x-e.x)>8)e.f=sgn(p.x-e.x);return p};
 function*go(e,fx,fz,sp,max=2.4){let t=max;e.walk=1;while(t>0){const x=typeof fx=='function'?fx():fx,z=typeof fz=='function'?fz():fz,dx=x-e.x,dz=z-e.z,l=Math.hypot(dx,dz);if(l<14)break;e.vx=dx/l*sp*1.4;e.vz=dz/l*sp*1.2;if(!e.nof)e.f=sgn(near(e).x-e.x);t-=yield}e.walk=0;e.vx=e.vz=0}
 const reachP=(e,d=130)=>()=>{const p=near(e);return clamp(p.x-sgn(p.x-e.x)*d,g.cam+orilla(e),g.cam+W-orilla(e))};

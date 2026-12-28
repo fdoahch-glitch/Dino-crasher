@@ -29,7 +29,7 @@ function cargaParte(n){const S=g.S0,Q=parteDe(S,n),N=partesDe(S),ult=n==N-1,R=rn
     if(R()<.5)g.props.push({k:'cartel',x:350+R()*60,z:20,s:(S.cu?CUENTOS[S.cu].sig:SIGNS)[(S.i+n)%(S.cu?CUENTOS[S.cu].sig:SIGNS).length]});
     for(let i=0;i<2;i++)g.props.push(aldeano(R,300+(g.len-600)*(i+R())/2,22,1));ponerVida(rng(S.i*131+n*17+5));ponerMomentos(rng(S.i*77+n*29+3))}
   g.nEv=g.ev.length;Snd.music(Q.mu||(ult&&S.i>=33?'final':[S.i>=33?'misterio':['cueca','cueca','batalla','cumbia','misterio','cueca','misterio','hielo','final'][S.w-1],'batalla',['cumbia','andino','sirilla','playa'][S.w%4],'cueca',['andino','playa','tormenta'][S.w%3],'tormenta'][n%6]));
-  if(S.cu)cuentoGuarda(n);else if(RED.rol){ponDif();RED.punto(n)}else{g.ps[0].cd.ck={i:S.i,n,t:g.ins?1:0,d:g.dmin};store()}
+  ponDif();if(S.cu)cuentoGuarda(n);else if(RED.rol)RED.punto(n);else{g.ps[0].cd.ck={i:S.i,n,t:g.ins?1:0,d:g.dmin};store()}
   if(S.tut&&!n&&!g.ins)g.tips=showTouch()?[[1.2,'Palanca suave: caminar. A fondo: correr'],[7,'Golpe, Golpe, Golpe. ¡Y Golpe, Fuerte levanta!'],[15,'Escudo en movimiento es una voltereta'],[24,'Botón ★ lleno: poder especial']]:[[1.2,'Muévete. Doble toque para correr'],[7,`Golpe (${nomBoton('L')}) ×3 es combo. Golpe y Fuerte (${nomBoton('H')}) levanta`],[15,`Voltereta (${nomBoton('R')}) para esquivar justo a tiempo`],[24,`Con el humor lleno, usa tu poder (${nomBoton('E')})`]]}
 /* siguiente parte: se da vuelta la página del Libro */
 function finParte(){if(g.sale)return;g.sale=1;for(const p of g.ps){fest(p,pick(['brazo','baile']),1.5);p.pad.q.length=0}gx('ok');g.cfT=g.len;g.later(1.1,()=>pagina(g.parte+1))}
@@ -120,7 +120,7 @@ function colorGota(x,z,y){if(g.fx.length>150)return;g.fx.push({k:'puff',x,z,y,vx
 /* fondo a color a la izquierda de la frontera y sin color a la derecha. Las capas grises vienen preparadas desde buildBg:
    mezclar la pantalla entera en cada cuadro era de lo más pesado en el celular. */
 function drawGris(X,cam){if(g.cu){drawBg(X,cam,time);return} /* en los cuentos nadie se robó el color */
-  g.cf=lerp(g.cf,g.cfT,1-Math.exp(-DT*3.2));const x=g.cf-g.cam;if(x>W+40){drawBg(X,cam,time);return}
+  g.cf=lerp(g.cf,g.cfT,1-Math.exp(-DT*3.2));const x0=g.cf-camR(),x=x0-VXd*(1-clamp(x0/W,0,1));if(x>W+40){drawBg(X,cam,time);return}
   if(x<-60){drawBg(X,cam,time,1);return}
   const e=[];for(let y=0;y<=H;y+=30)e.push([Math.max(-30,x)+Math.sin(y*.02+time*2.2)*9+Math.sin(y*.05-time*3)*5,y]);
   // corte recto y alineado al píxel (uno curvo es carísimo): la cinta de colores ondea encima y lo tapa por completo

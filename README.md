@@ -58,7 +58,7 @@ Medida con `tests/robot.js` de corrido, con un solo dino: cerca de 5 horas y 50 
 
 ## Diferencias con el informe
 - **No hay juego en línea**: requiere un servidor. Los varios jugadores son en el mismo aparato.
-- **Dificultad**: Fácil, Normal y Difícil se eligen en el mapa o en la pausa cuando se quiera; Terrible se abre al terminar la historia, como el modo Insane del original.
+- **Dificultad**: Fácil, Normal y Difícil se eligen en el mapa o en la pausa cuando se quiera; Terrible se abre al terminar la historia, como el modo Insane del original. En Difícil y Terrible los enemigos atacan en patota, esquivan más, a veces aguantan un golpe y se endurecen si llegas con mucho nivel de ventaja (`ponDif` en `src/mundo.js`).
 - **Modo Terrible**: los enemigos tienen 10 veces más vida (2 o 3 veces en los cinco jefes más largos) y pegan 4 veces más fuerte, no 10, para que se pueda terminar.
 - La vida de los jefes es la del informe, pero tu daño contra ellos baja según tu nivel, para que la pelea no dure segundos.
 
@@ -76,13 +76,13 @@ Medida con `tests/robot.js` de corrido, con un solo dino: cerca de 5 horas y 50 
 - `src/loco.js`: Cuento Loco, ocho peleas al azar con 18 poderes para combinar y 15 locuras.
 - `src/cuentos.js`: los cuentos de Fernando, que se abren al terminar el juego: el narrador, lo que cada frase cambia y las pantallas de los libros. `src/cuentos-texto.js`: las tres historias, sus capítulos y giros. `src/cuentos-arte.js`: sus lugares, enemigos, jefes y premios.
 - `src/portada.js`: Mi Perfil, Historia y los dibujos de la portada. `src/mitos.js`: 18 leyendas de Chile que se abren al avanzar.
-- `src/calidad.js`: niveles de calidad, cuadros por segundo, luces y sombras. `src/programa.js`: actualizar, pantalla completa y lo propio de cada versión.
+- `src/calidad.js`: niveles de calidad, cuadros por segundo, luces y sombras. `src/camara.js`: corre la vista para que los botones táctiles no tapen la pelea. `src/programa.js`: actualizar, pantalla completa y lo propio de cada versión.
 - `src/ui.js`, `minijuegos.js`, `entrada.js`, `audio.js`, `sonidos.js`, `principal.js`: menús, controles, sonido y arranque.
 
 ## Pruebas (requieren Playwright)
 - `node tests/red.js`: cinco juegos en la misma red (crear, entrar, aceptar, cortes, avance, recuperar). `node tests/copia.js [de] [a]`: lo que ve un invitado es igual a lo que ve quien lleva la pelea.
 - `node tests/prueba.js`: menús, toques, pelea y pantalla girada.
-- `node tests/vida.js`: aldeanos y animales. `node tests/dificultad.js`: niveles de dificultad.
+- `node tests/vida.js`: aldeanos y animales. `node tests/dificultad.js`: niveles de dificultad. `node tests/camara.js`: botones táctiles que no tapan la pelea.
 - `node tests/epico.js`: entradas de jefes, monturas, tramos móviles, rescates y partidas viejas.
 - `node tests/mecanicas.js [fuerzas|jefes|loco|poderes]`: fuerzas, sorpresas, lugares que cambian y Cuento Loco.
 - `node tests/cuentos.js`: textos, efectos, candado y premios de los cuentos. `CUENTO=queso node tests/robot.js` (o `micro`, `sueno`) juega uno entero y mide cuánto dura.

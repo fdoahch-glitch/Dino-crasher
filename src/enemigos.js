@@ -27,8 +27,10 @@ function hurtF(e,d,o={}){
     if(e.poi>e.max*.09&&e.stag&&!e.arm){e.poi=0;e.stagT=.5;e.hc=0;e.vx=sgn(e.x-sx)*180;fxText(e.x,e.z,e.y-e.h-30,'¡AY!','#fff')}
     else if(e.hc>9&&e.stag&&!e.inv&&e.y>-20&&!e.hover){e.hc=0;e.evT=.42;e.evD=e.x<g.cam+190?1:e.x>g.cam+W-190?-1:sgn(e.x-sx);e.vy=-420;e.y=-1;gx('swing2');sayB(e,pick(['¡Permiso!','¡A mí no!','¡Ya, ya, ya!']),1)}
     return true}
+  // en los niveles altos, a veces aguanta el golpe y termina el suyo: ahí toca cubrirse, rodar o pegar fuerte
+  if((e.st=='wind'||e.st=='str')&&e.y==0&&!o.hv&&!o.mag&&!(o.vy<-300)&&rnd()<.55*g.mn){fxSpark(e.x,e.z,-90,'#ff9a5a',5);return true}
   // si lo tienes pegado al piso mucho rato, se enoja y contraataca
-  if(e.y==0&&!e.stn&&!e.frz){e.hc=(g.t-(e.hcT||0)<.6?(e.hc||0):0)+1;e.hcT=g.t;if(e.hc>(e.mini?6:10)&&e.w<3){e.hc=0;e.st='hop';e.t=.3;e.esq=.28;e.vx=sgn(e.x-sx)*460;e.vy=-300;e.y=-1;e.cd=.05;e.mad=1;fxText(e.x,e.z,e.y-e.h-30,'¡Ya basta!','#ff7a5a',.8);return true}}
+  if(e.y==0&&!e.stn&&!e.frz){e.hc=(g.t-(e.hcT||0)<.6?(e.hc||0):0)+1;e.hcT=g.t;if(e.hc>(e.mini?6:10)-Math.round(4*g.mn)&&e.w<3){e.hc=0;e.st='hop';e.t=.3;e.esq=.28;e.vx=sgn(e.x-sx)*460;e.vy=-300;e.y=-1;e.cd=.05;e.mad=1;fxText(e.x,e.z,e.y-e.h-30,'¡Ya basta!','#ff7a5a',.8);return true}}
   if(e.w==2){e.poi+=d;if(e.poi<e.max*(e.mini?.1:.2)&&!(o.vy<-500&&Math.random()<(e.mini?.1:.45)))return true;e.poi=0}
   const k=e.mini?.55:e.w==1?.86:e.w==2?.62:1;
   if(o.vy&&(e.w==0||o.hv||e.y<0)){e.st='air';e.jug=(e.jug||0)+1;const c0=Math.max(.45,1-e.jug*.035*(1+e.w));e.vy=o.vy*(o.vy<0?k*c0:1);if(e.y<-20&&o.vy<0&&o.vy>-420)e.vy=Math.max(-300,e.vy);e.hang=e.y<-20&&o.vy<0?.34*c0:0;e.vx=sgn(e.x-sx)*(e.hang?26:o.kb||80)*k;if(e.y==0)e.y=-1;e.fly=0;e.spk=o.spike?o.src:null}
@@ -38,9 +40,9 @@ function hurtF(e,d,o={}){
 const TIRO={};
 function foeShot(e,k,o={}){const c={flecha:{vx:560,r:16},abeja:{vx:240,r:20,home:1,life:3},llave:{vx:450,vy:-260,gr:760,r:20},estrella:{vx:680,r:14},rayoalien:{vx:460,r:18},nieve:{vx:480,vy:-150,gr:480,r:20,st:'frz'},zzz:{vx:260,r:26,st:'stn',life:3}}[k]||TIRO[k];gx(k=='flecha'?'bow':'swing');g.shots.push({k,own:'f',src:e,x:e.x+e.f*50*e.sc,z:e.z,y:e.y-88*e.sc,vz:0,vy:0,gr:0,d:e.dmg*.85,life:2.2,...c,vx:e.f*c.vx,...o})}
 /* reparte papeles: uno persigue, dos rodean y el resto ronda; a ratos atacan todos juntos */
-function patota(dt){g.brT=(g.brT||0)-dt;if(g.brT>0)return;g.brT=.28;const L=g.foes.filter(e=>!e.boss&&e.hp>0&&!e.mini&&e.st!='dying');if(!L.length)return;const np=g.ps.length,lead=1+(L.length>5)+(np>1);
-  L.sort((a,b)=>{const p=near(a),q=near(b);return Math.abs(a.x-p.x)+Math.abs(a.z-p.z)-Math.abs(b.x-q.x)-Math.abs(b.z-q.z)});let fl=1;L.forEach((e,i)=>{if(e.rol=='todos'&&e.cd>-1.6)return;if(i<lead)e.rol='lider';else if(i<lead+2){e.rol='flanco';e.sd=fl;fl=-fl}else e.rol='ronda'});
-  g.gang=(g.gang===undefined?7:g.gang)-.28;if(g.gang<=0&&L.length>=4){g.gang=rnd(7,11);const M=L.filter(e=>e.st=='walk'&&e.ai=='melee').slice(0,3+(g.S.i>12));if(M.length>2){M.forEach((e,i)=>{e.rol='todos';e.cd=.05+i*.12;e.sd=i%2?1:-1});fxText(M[0].x,M[0].z,-190,pick(['¡Ahora, todos!','¡A la patota!','¡En montón!']),'#ff9a5a',1.1);gx('grito')}}}
+function patota(dt){g.brT=(g.brT||0)-dt;if(g.brT>0)return;g.brT=.28;const L=g.foes.filter(e=>!e.boss&&e.hp>0&&!e.mini&&e.st!='dying');if(!L.length)return;const np=g.ps.length,du=g.mn>=1?1:0,lead=1+(L.length>5)+(np>1)+du;
+  L.sort((a,b)=>{const p=near(a),q=near(b);return Math.abs(a.x-p.x)+Math.abs(a.z-p.z)-Math.abs(b.x-q.x)-Math.abs(b.z-q.z)});let fl=1;L.forEach((e,i)=>{if(e.rol=='todos'&&e.cd>-1.6)return;if(i<lead)e.rol='lider';else if(i<lead+2+du){e.rol='flanco';e.sd=fl;fl=-fl}else e.rol='ronda'});
+  g.gang=(g.gang===undefined?7:g.gang)-.28;if(g.gang<=0&&L.length>=(g.mn<1?4:3)){g.gang=rnd(7,11)*(1-.45*g.mn);const M=L.filter(e=>e.st=='walk'&&e.ai=='melee').slice(0,3+(g.S.i>12));if(M.length>2){M.forEach((e,i)=>{e.rol='todos';e.cd=.05+i*.12;e.sd=i%2?1:-1});fxText(M[0].x,M[0].z,-190,pick(['¡Ahora, todos!','¡A la patota!','¡En montón!']),'#ff9a5a',1.1);gx('grito')}}}
 function stepFoe(e,dt){
   e.fl=Math.max(0,(e.fl||0)-dt);e.esq=Math.max(0,(e.esq||0)-dt);if(e.psn>0||e.brn>0){const q=Math.floor((e.psn+e.brn)*2.5);e.psn=Math.max(0,e.psn-dt);e.brn=Math.max(0,e.brn-dt);if(Math.floor((e.psn+e.brn)*2.5)!=q){e.hp-=e.psd;if(e.psrc)gainXP(e.psrc,Math.min(e.psd,Math.max(0,e.hp)));fxNum(e.x,e.z,e.y-e.h,Math.max(1,Math.round(e.psd)),e.brn>0?'#ff9a3a':'#8fe04a',.8);if(e.hp<=0){die(e,{src:e.psrc});if(e.boss)return}}}
   if(atrapado(e,dt))return;if(e.boss)return stepBoss(e,dt);
@@ -50,11 +52,11 @@ function stepFoe(e,dt){
   if(e.hp<=0){e.dance=0;if(e.st!='dying')die(e,{src:e.psrc})}
   if(e.dance>0){e.dance-=dt;e.st='hurt';e.t=.1;e.vx*=.9;e.ph+=dt*9;if(e.dance<=0)e.st='walk';return}
   if(e.stn>0&&e.st!='air'&&e.st!='down'&&e.st!='dying'){e.stn-=dt;e.st='hurt';e.t=.1;e.vx*=.9;e.x+=e.vx*dt;if(e.y<0)e.y=Math.min(0,e.y+300*dt);return}
-  const p=near(e),dx=p.x-e.x,dz=p.z-e.z,ad=Math.abs(dx),S0=e.sc,i=g.S.i,lis=Math.min(1,.35+i*.02+(g.ins?.2:0));e.t-=dt;let tx=0,tz=0;
+  const p=near(e),dx=p.x-e.x,dz=p.z-e.z,ad=Math.abs(dx),S0=e.sc,i=g.S.i,lis=Math.min(1,Math.max(.35+i*.02+(g.ins?.2:0),g.mn*.85));e.t-=dt;let tx=0,tz=0;
   switch(e.st){
    case'walk':{e.cd-=dt;e.vy=0;if(e.huye){const q=g.ps[0],d=e.x-q.x;e.cd=9;const lx=g.cam+70,rx=g.cam+W-70;if(!e.hx||Math.abs(e.x-e.hx)<40||(e.hT=(e.hT||0)-dt)<0){e.hx=Math.abs(d)<330?(e.x<g.cam+W/2?(q.x<e.x&&e.x<g.cam+W*.4?rx:q.x>e.x?lx:rx):(q.x>e.x?lx:q.x<e.x&&e.x>g.cam+W*.75?lx:rx)):rnd(lx,rx);e.hz=q.z>126?rnd(34,90):rnd(160,218);e.hT=1.1}const l=Math.hypot(e.hx-e.x,e.hz-e.z)||1,v=e.sp*(Math.abs(d)<300?1.15:.6);e.vx=lerp(e.vx,(e.hx-e.x)/l*v,.12);e.vz=lerp(e.vz,(e.hz-e.z)/l*v,.12);e.f=sgn(e.vx);e.ph+=v*dt*.05;if(rnd()<dt*.4)fxText(e.x,e.z,-150,pick(['¡No me pillan!','¡Mi llave!','¡Ja!']),'#fff',.7);break}if(p.st=='dead'){e.vx=lerp(e.vx,0,.1);e.vz=0;e.taunt=1;break}e.taunt=0;if(e.lol>0){e.lol-=dt;e.taunt=2;e.vx*=.85;e.vz=0;break}if(ad>12)e.f=sgn(dx);
     // apura el ataque si te cubres, y aprovecha cuando estás ocupado (idea de OpenBOR)
-    if(p.block)e.cd-=dt*1.2;else if(p.atk&&p.atk.tg!==e)e.cd-=dt*.6;
+    if(p.block)e.cd-=dt*1.2;else if(p.atk&&p.atk.tg!==e)e.cd-=dt*(.6+1.2*g.mn);
     const rng=e.ai=='ranged'||(e.T.mixed&&e.mx),R=rng?330:e.ai=='beefy'?112:80*S0+34,inz=Math.abs(dz)<22,sid=sgn(dx||1);
     // esquiva: salta hacia atrás o de lado cuando ve venir el golpe
     if(e.ai!='beefy'&&e.ai!='fly'&&p.atk&&p.atk.t<.1&&p.atk.tg===e&&!e.vio&&ad<240){e.vio=1;if(rnd()<(e.type=='ninja'?.42:.05+lis*.17)){e.st='hop';e.t=.32;e.esq=.2;const at=rnd()<.6;e.vx=at?-sid*430:0;e.vz=at?0:(rnd()<.5?-1:1)*420;e.vy=-260;e.y=-1;gx('jump');break}}if(!p.atk)e.vio=0;
@@ -66,9 +68,9 @@ function stepFoe(e,dt){
     else{e.an+=dt*(.5+.3*lis)*e.sd;X0=p.x+Math.cos(e.an)*(270+e.ox*3);Z0=p.z+Math.sin(e.an)*120;go=.8}
     X0=clamp(X0,g.cam+50,g.cam+W-50);Z0=zc(Z0);tx=X0-e.x;tz=Z0-e.z;const vis=e.x>g.cam+16&&e.x<g.cam+W-16;
     if(vis&&e.cd<=0&&!p.grab&&p.inv<.4&&(g.att<g.maxAtt||rol=='todos')){
-      if(rng&&ad<600&&ad>110&&Math.abs(dz)<24&&p.y>-170){e.st='wind';e.t=.36;e.sh=1;g.att++;break}
+      if(rng&&ad<600&&ad>110&&Math.abs(dz)<24&&p.y>-170){e.st='wind';e.t=.36*(1-.22*g.mn);e.sh=1;g.att++;break}
       if(e.ai=='fly'&&ad<260&&Math.abs(dz)<30){e.st='wind';e.t=.3;g.att++;break}
-      if(!rng&&ad<R+18&&inz&&p.y>-160){e.st='wind';e.t=(e.ai=='beefy'?.52:.34)*(g.ins?.8:1)*(e.mad?.6:1);e.mad=0;e.sh=0;e.gr=e.ai=='beefy'&&!e.mini&&Math.random()<.4;e.cb=rnd()<lis*.6?1:0;g.att++;break}
+      if(!rng&&ad<R+18&&inz&&p.y>-160){e.st='wind';e.t=(e.ai=='beefy'?.52:.34)*(1-.22*g.mn)*(e.mad?.6:1);e.mad=0;e.sh=0;e.gr=e.ai=='beefy'&&!e.mini&&Math.random()<.4;e.cb=rnd()<lis*.6?1:0;g.att++;break}
       if(rng&&ad<=110){e.st='wind';e.t=.34;e.sh=0;e.cb=0;g.att++;break}
       if(!rng&&e.ai!='fly'&&ad>150&&ad<330&&Math.abs(dz)<70&&rnd()<(rol=='todos'?.2:.035)*(e.mini?1.8:1)){e.st='pre';e.t=.3;e.mv=e.ai=='beefy'||rnd()<.35?'carga':'salto';g.att++;break}}
     if(rol=='todos'&&e.cd<-2)e.rol='ronda';
@@ -85,10 +87,10 @@ function stepFoe(e,dt){
    case'grab':{const q=p.grab===e?p:g.ps.find(k=>k.grab===e);e.vx=0;if(!q){e.st='rec';e.t=.6;break}q.x=e.x+e.f*58;q.z=e.z;q.vx=0;q.wig=(q.wig||0)+Math.abs(q.pad.x-(q.lpx||0));q.lpx=q.pad.x;if(q.pad.q.length){q.wig+=1;q.pad.q.length=0}if(q.wig>5){q.grab=null;q.wig=0;e.st='hurt';e.t=.8;break}if(e.t<=0){q.grab=null;q.wig=0;hurtP(q,e.dmg*1.5,{x:e.x,vy:-520,kb:420,unb:1});e.st='rec';e.t=.7}break}
    case'rec':e.vx*=.88;if(e.y<0&&e.ai!='fly')e.y=Math.min(0,e.y+400*dt);if(e.t<=0){e.st='walk';e.cd=g.cdm*rnd(.6,1.7)*(1.15-lis*.5)*(e.mini?.55:1);e.mx=rnd()<.5}break;
    case'blk':e.vx*=.9;if(e.t<=0){e.st='walk';e.cd=.05}break;
-   case'hurt':e.vx*=Math.exp(-dt*6);if(e.y<0&&!e.fly)e.y=Math.min(0,e.y+500*dt);if(e.t<=0){e.st='walk';e.cd=rnd(.15,.7);if(e.ai=='fly')e.fly=1}break;
+   case'hurt':e.vx*=Math.exp(-dt*6);if(e.y<0&&!e.fly)e.y=Math.min(0,e.y+500*dt);if(e.t<=0){e.st='walk';e.cd=rnd(.15,.7)*(1-.6*g.mn);if(e.ai=='fly')e.fly=1}break;
    case'air':case'dying':e.hang=Math.max(0,(e.hang||0)-dt);e.vy+=1850*(e.hang>0&&e.vy>-160?.34:1)*(1+(e.jug||0)*.03*e.w)*dt;e.y+=e.vy*dt;if(e.y>=0){e.y=0;if(e.spk&&e.st!='dying'){const s=e.spk;e.spk=null;g.shake=12;gx('boom');fxRing(e.x,e.z,130,'#ffe0a0');fxDust(e.x,e.z,10,360);for(const q of g.foes)if(q!==e&&!q.boss&&q.hp>0&&Math.abs(q.x-e.x)<130&&Math.abs(q.z-e.z)<60&&q.y>-60)hurtF(q,s.s.dmg*.9,{src:s,x:e.x,vy:-400,kb:140,hv:1})}
      if(e.st=='dying'){e.vy=0;e.vx*=.9;if(e.t<=0)e.gone=1}else if(e.vy>520){e.vy=-e.vy*.36;e.y=-1;fxDust(e.x,e.z,4,150)}else{e.vy=0;e.st='down';e.t=.4;e.jug=0;fxDust(e.x,e.z,4,150)}}break;
-   case'down':e.vx*=.86;if(e.t<=0){e.st='walk';e.esq=.15;e.cd=rnd(.2,.8);if(e.ai=='fly'){e.fly=1}}break}
+   case'down':e.vx*=.86;if(e.t<=0){e.st='walk';e.esq=.15;e.cd=rnd(.2,.8)*(1-.6*g.mn);if(e.ai=='fly'){e.fly=1}}break}
   e.x+=e.vx*dt;e.z=clamp(e.z+(e.vz||0)*dt,g.zr[0]-4,g.zr[1]+4);if(e.st!='walk'&&e.st!='air'&&e.st!='leap'&&e.st!='hop'&&e.st!='carga')e.vz=0;
   const L=g.cam-90,R=g.cam+W+90;if(['air','hurt','dying','hop','leap','carga'].includes(e.st)){const a=e.x;e.x=clamp(e.x,g.cam+20,g.cam+W-20);if(e.st=='air'&&a!=e.x&&Math.abs(e.vx)>200){e.vx*=-.55;g.shake=Math.max(g.shake,5);gx('hit2');fxSpark(e.x,e.z,e.y-60,'#fff',6)}}else e.x=clamp(e.x,L-260,R+260)}
 function foePose(e){const w=e.ph,z=poseZona(e);if(z)return z;

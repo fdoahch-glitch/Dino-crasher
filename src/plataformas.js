@@ -108,7 +108,7 @@ const CABP={
  tortuga(m,a,b){part(limb([[-80,50],[0,30],[50,-6]],[40,34,30]),'#b0a070','#786a48');part(sm([[20,-30],[60,-62],[120,-54],[160,-16],[150,18],[80,28],[30,16]]),'#b0a070','#786a48');ojoB(88,-28,16,m?'a':'m'=='m'?'s':'s');if(ps){c.lineWidth=6;c.strokeStyle=INK;c.beginPath();c.moveTo(152,2);c.quadraticCurveTo(120,18,90,8);c.stroke()}part(sm([[104,30],[112,70],[132,60],[140,24]]),'#fff','#cfd8dc',null,0,0,3)},
 };
 function platCola(X,x,s,P){X.save();X.translate(x,0);X.scale(s,1);const L=P.k=='libro';fijo2(X,'cola'+P.k,-150,-120,240,360,()=>{if(L)part(sm([[-110,20,1],[-60,-70],[30,-60],[60,20,1],[40,200,1],[-60,190],[-120,196,1]]),'#fff8e0','#d8c090',()=>{c.fillStyle='#c9b083';for(let i=0;i<6;i++)c.fillRect(-90,30+i*26,120,6)});else part(limb([[-120,230],[-30,170],[14,80],[30,0],[10,-70]],[44,38,30,22,8]),P.P.a,P.P.b)});X.restore()}
-function drawPlat(X){const P=g.plat,w=Math.max(300,Math.round((g.maxX+(CABP[P.k]?20:0))-10)),J=P.jefe;X.save();X.translate(g.cam,0);
+function drawPlat(X){const P=g.plat,w=Math.max(300,Math.round((g.maxX+(CABP[P.k]?20:0))-10)),J=P.jefe;X.save();X.translate(camR(),0);
   if(J.y<.97){X.save();X.translate(W*J.x,42+J.y*300+Math.sin(time*4)*8);pinta(X,estampa('pj'+J.id,-300,-420,600,460,PX,X=>{const n=g.fx.length;miniJefe(X,J.id,225);g.fx.length=n}));X.restore()}
   if(P.tz&&P.tz.t<1.6){X.save();X.translate(P.tz.x+P.tz.t*60,P.tz.t*P.tz.t*150);X.rotate(P.tz.t*.25);X.globalAlpha=1-P.tz.t/1.6;fijo2(X,'tz'+(P.tz.w|0),-20,0,P.tz.w+40,240,()=>part(poly([0,24],[P.tz.w,40],[P.tz.w-20,190],[10,198]),'#d8f0fa','#8fc0dc'));X.restore()}
   if(P.k=='carreta')for(const x of[.16,.5,.84]){X.save();X.translate(W*x,212);X.rotate(time*9);fijo2(X,'rueda',-70,-70,140,140,()=>wheel(0,0,56,0));X.restore()}

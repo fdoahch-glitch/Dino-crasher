@@ -102,7 +102,7 @@ function hitProp(q,p,D0){if(q.golpe){q.golpe(q,p,D0);return}if(q.k=='npc'){golpe
   q.hp--;q.sh=.3;gx('hit');if(q.hp<=0)breakProp(q)}
 /* ---------- armado de la etapa ---------- */
 /* en Difícil el castigo se suaviza hacia el final, donde los jefes ya pegan muy fuerte solos */
-function ponDif(){const i=g.ins?3:save.opt.dif,d=DIFS[i];g.dif=i;g.dm=i==2?d.dm-g.S.i*.014:d.dm;g.hpm=d.hp*(RED.rol?1+.3*(RED.jug.length-1):1);g.cdm=d.cd;g.maxAtt=Math.max(2,3+(g.S.i>3)+(g.S.i>12)+(g.S.i>24)+d.at);g.dmin=Math.min(g.dmin===undefined?9:g.dmin,i)}
+function ponDif(){const i=g.ins?3:save.opt.dif,d=DIFS[i];g.dif=i;g.mn=i==1?d.mn*(1-g.S.i/40):d.mn;/* en Difícil, quien llega con mucho nivel de ventaja encuentra enemigos más duros */const nv=Math.max(...(g.ps.length?g.ps.map(p=>p.cd.lv):[charData(Game.hid).lv])),ex=i>1&&!g.S.arena?clamp(nv-3-g.S.i*2.6,0,40):0;g.dm=(i==2?d.dm-g.S.i*.066:i==1?d.dm-g.S.i*.009:d.dm)*(1+ex*.05);g.hpm=(i==2?d.hp-g.S.i*.006:d.hp)*(1+(i==2?ex*.045:0))*(RED.rol?1+.3*(RED.jug.length-1):1);g.cdm=d.cd+(i==2?g.S.i*.007:i==1?g.S.i*.0045:0);g.maxAtt=Math.max(2,3+(g.S.i>3)+(g.S.i>12)+(g.S.i>24)+d.at);g.dmin=Math.min(g.dmin===undefined?9:g.dmin,i)}
 function startStage(S,opt={}){SPR.clear();const R=rng(S.i*97+13);
   g={S,ins:!!opt.ins,ps:[],foes:[],shots:[],fx:[],eff:[],pick:[],props:[],lat:[],cam:0,scroll:0,shake:0,stop:0,att:0,maxAtt:3+(S.i>3)+(S.i>12)+(S.i>24),zr:[30,222],t:0,w:0,waves:[],lock:null,phase:'go',boss:null,cut:0,won:0,over:0,noAtk:true,usedMag:0,hits0:0,last:null,lastT:0,dir:1,opt,time:0,
     later(t,f){this.lat.push({t,f})}};{const k=charData(opt.ids?opt.ids[0]:Game.hid).ck;if(opt.parte&&k&&k.i==S.i&&!S.cu)g.dmin=k.d===undefined?1:k.d}ponDif();
