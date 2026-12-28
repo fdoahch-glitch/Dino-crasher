@@ -21,7 +21,7 @@ function hurtF(e,d,o={}){
   g.pinta=Math.min(1,(g.pinta||0)+.012);if(rnd()<.35)colorGota(e.x,e.z,e.y-e.h*.5);
   if(p){gainXP(p,real/(g.ins?3:1.15*g.hpm/DIFS[g.dif].xp));g.last=e;g.lastT=2.5}if(o.auto)g.selfHit=1;
   const st=o.st;if(st&&!e.boss){if(st=='frz'&&(e.mini?rnd()<.15:Math.random()<.6)&&!e.fly)e.frz=e.mini?1:2.2;if(st=='stn')e.stn=e.mini?.4:1.1;if(st=='psn'){e.psn=4;e.psd=d*.14}if(st=='brn'){e.brn=2.4;e.psd=d*.2}}else if(st&&(st=='psn'||st=='brn')){e.psn=3;e.psd=Math.min(d*.1,e.max*.003)}
-  e.psrc=p;
+  e.psrc=p;if(quimica(e,d,o,p,sx)&&e.cau>0)return true;
   if(e.hp<=0){die(e,o,sx);return true}
   if(e.boss){e.poi+=d;e.hc=(g.t-(e.hcT||0)<.7?e.hc:0)+1;e.hcT=g.t;
     if(e.poi>e.max*.09&&e.stag&&!e.arm){e.poi=0;e.stagT=.5;e.hc=0;e.vx=sgn(e.x-sx)*180;fxText(e.x,e.z,e.y-e.h-30,'¡AY!','#fff')}
@@ -41,7 +41,8 @@ function patota(dt){g.brT=(g.brT||0)-dt;if(g.brT>0)return;g.brT=.28;const L=g.fo
   g.gang=(g.gang===undefined?7:g.gang)-.28;if(g.gang<=0&&L.length>=4){g.gang=rnd(7,11);const M=L.filter(e=>e.st=='walk'&&e.ai=='melee').slice(0,3+(g.S.i>12));if(M.length>2){M.forEach((e,i)=>{e.rol='todos';e.cd=.05+i*.12;e.sd=i%2?1:-1});fxText(M[0].x,M[0].z,-190,pick(['¡Ahora, todos!','¡A la patota!','¡En montón!']),'#ff9a5a',1.1);gx('grito')}}}
 function stepFoe(e,dt){
   e.fl=Math.max(0,(e.fl||0)-dt);e.esq=Math.max(0,(e.esq||0)-dt);if(e.psn>0||e.brn>0){const q=Math.floor((e.psn+e.brn)*2.5);e.psn=Math.max(0,e.psn-dt);e.brn=Math.max(0,e.brn-dt);if(Math.floor((e.psn+e.brn)*2.5)!=q){e.hp-=e.psd;if(e.psrc)gainXP(e.psrc,Math.min(e.psd,Math.max(0,e.hp)));fxNum(e.x,e.z,e.y-e.h,Math.max(1,Math.round(e.psd)),e.brn>0?'#ff9a3a':'#8fe04a',.8);if(e.hp<=0){die(e,{src:e.psrc});if(e.boss)return}}}
-  if(e.boss)return stepBoss(e,dt);
+  if(atrapado(e,dt))return;if(e.boss)return stepBoss(e,dt);
+  if(e.em){stepEmb(e,dt);return}if(e.st=='sale'||e.st=='cae'){stepSale(e,dt);return}
   if(e.frz>0){e.frz-=dt;if(e.y<0){e.vy+=1900*dt;e.y=Math.min(0,e.y+e.vy*dt)}return}
   // quien se queda sin vida deja de bailar y cae: antes el fin del baile lo ponía de pie otra vez
   if(e.hp<=0){e.dance=0;if(e.st!='dying')die(e,{src:e.psrc})}
@@ -88,7 +89,7 @@ function stepFoe(e,dt){
    case'down':e.vx*=.86;if(e.t<=0){e.st='walk';e.esq=.15;e.cd=rnd(.2,.8);if(e.ai=='fly'){e.fly=1}}break}
   e.x+=e.vx*dt;e.z=clamp(e.z+(e.vz||0)*dt,g.zr[0]-4,g.zr[1]+4);if(e.st!='walk'&&e.st!='air'&&e.st!='leap'&&e.st!='hop'&&e.st!='carga')e.vz=0;
   const L=g.cam-90,R=g.cam+W+90;if(['air','hurt','dying','hop','leap','carga'].includes(e.st)){const a=e.x;e.x=clamp(e.x,g.cam+20,g.cam+W-20);if(e.st=='air'&&a!=e.x&&Math.abs(e.vx)>200){e.vx*=-.55;g.shake=Math.max(g.shake,5);gx('hit2');fxSpark(e.x,e.z,e.y-60,'#fff',6)}}else e.x=clamp(e.x,L-260,R+260)}
-function foePose(e){const w=e.ph;
+function foePose(e){const w=e.ph,z=poseZona(e);if(z)return z;
   if(e.dance>0){const f=Math.floor((time*8+e.x*.01)%6),s=Math.sin(f/6*2*PI);return['da'+f,pose({hx:s*12,hy:-Math.abs(s)*10,tr:s*14,hr:-s*16,sx:f<3?10:-50,sy:f<3?-150:-80,sa:f<3?-90:-150,fx:f<3?40:70,fy:f<3?-70:-140,lx:-20+s*8,ly:s>0?-14:0,rx:22+s*8,ry:s<0?-14:0,jaw:26,an:0})]}
   switch(e.st){
   case'walk':{if(e.taunt){const f=Math.floor(time*(e.taunt==2?14:8)+e.ph)%4;if(e.taunt==2)return['lo'+f,pose({tr:-14+f*2,hr:-20+f*4,hy:f%2*4,jaw:30+f%2*8,sx:20,sy:-36,sa:70,fx:26,fy:-44,an:0,blink:1})];return['ta'+f,pose({sx:-10,sy:-150,sa:-90,jaw:30,hy:-Math.abs(Math.sin(f/4*PI))*14,an:.2,blink:1})]}

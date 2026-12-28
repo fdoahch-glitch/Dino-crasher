@@ -8,7 +8,7 @@ const APODOS=['Chucao','Huemul','Pudú','Choroy','Loica','Monito','Queltehue','P
 /* Los datos fijos del juego son iguales en todos los equipos: se nombran por su número. El resto viaja una vez y después solo lo que cambia. */
 const FIJO=new Map(),FIJOL=[];
 {const mete=v=>{if(v===null||typeof v!='object'&&typeof v!='function'||FIJO.has(v))return;if(typeof v=='object'&&!Array.isArray(v)&&Object.getPrototypeOf(v)!==Object.prototype)return;FIJO.set(v,FIJOL.length);FIJOL.push(v);if(typeof v=='object')for(const k in v)mete(v[k])};
- for(const L of[HERO,LOOKS,SK,EL,FOES,BOSS,STAGES,WEAPONS,PETS,ITEMS,NPCS,ATK,PLAT,TRAMOS,DIFS,MONT,ANIMAL,ENC,MIEDO_J,COSA,EV,BICHOS,GEI,LIQ,REGALO,VENGA,RARO,MART,TROZO])mete(L)}
+ for(const L of[HERO,LOOKS,SK,EL,FOES,BOSS,STAGES,WEAPONS,PETS,ITEMS,NPCS,ATK,PLAT,TRAMOS,DIFS,MONT,ANIMAL,ENC,MIEDO_J,COSA,EV,BICHOS,GEI,LIQ,REGALO,VENGA,RARO,MART,TROZO,FZA,FZI,FZU,ESC,EST_J])mete(L)}
 /* cosas propias de cada equipo o que solo usa quien lleva la pelea */
 const NOVA=new Set(['spr','sprK','an_','po_','pad','gen','hs','later','upd','land','from','hpS','hs1','yA_','lv_','v_']),NOVAG=new Set(['lat','fx','opt','ev','waves','S0','bosses','res']);
 const REFE='\u0001',CONS='\u0002',RARN='\u0003',POSE='\u0004',NADA='\u0005';

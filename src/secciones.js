@@ -12,10 +12,10 @@ function cargaParte(n){const S=g.S0,Q=parteDe(S,n),N=nPartes(S.i),ult=n==N-1,R=r
   g.S={...S,th:Q.th,mode:sp=='R'?'run':sp=='B'||sp=='Z'?'raft':sp=='J'?'arena':null,ob:sp=='R'?S.ob||['tronco','barril'][n%2]:sp=='B'?'roca':null,boss:null,boss2:null,wat:S.wat&&Q.th=='templo'?1:0};
   if(S.i==23&&sp=='R')g.S.ob='meteorito';
   const jefes=ult?[S.boss,S.boss2].filter(Boolean):[];
-  Object.assign(g,{foes:[],shots:[],eff:[],pick:[],props:[],lat:[],cam:0,scroll:0,minCam:0,lock:null,boss:null,b1:0,auto:null,raft:0,zr:[30,222],dur:0,res:null,ac:null,w:0,ev:[],bosses:jefes,won:0,maxX:0,haz:null,cl:Q.cl,hielo:Q.cl.includes('h')?1:0,grav:Q.cl.includes('e')?.55:1,slow:0,dark:0,cf:-60,cfT:-60,gang:7,sale:0,aliado:null,plat:null});
+  Object.assign(g,{foes:[],shots:[],eff:[],pick:[],props:[],lat:[],cam:0,scroll:0,minCam:0,lock:null,boss:null,b1:0,auto:null,raft:0,zr:[30,222],dur:0,res:null,ac:null,w:0,ev:[],bosses:jefes,won:0,maxX:0,haz:null,cl:Q.cl,hielo:Q.cl.includes('h')?1:0,grav:Q.cl.includes('e')?.55:1,slow:0,dark:0,cf:-60,cfT:-60,gang:7,sale:0,aliado:null,plat:null,fzT:g.fzT===undefined?undefined:Math.max(6,g.fzT),embN:0,est:null});
   buildBg(Q.th);preparar();
   g.ps.forEach((p,i)=>{p.x=190-i*46;p.z=110+i*24;p.y=0;p.vx=p.vy=p.vz=0;p.f=1;p.atk=p.roll=p.fest=p.grab=null;if(p.pet){p.pet.x=p.x-60;p.pet.go=null}if(p.st=='dead'||p.st=='down'||p.st=='fly')p.st='free';p.hp=n&&n!=g.parte0?Math.min(p.s.hp,Math.max(p.hp,0)+p.s.hp*.35):Math.max(p.hp,p.s.hp);p.t=0});
-  for(const p of g.ps){p.lleva=null;if(sp)p.mon=null}
+  for(const p of g.ps){p.lleva=p.car=p.vol=p.bala=null;p.cau=p.cae=0;if(sp)p.mon=null}
   if(sp=='Z'){g.len=W;iniPlat(Q.pl);for(const p of g.ps)p.x=g.cam+240-p.i*46}
   else if(sp){g.len=W;g.auto=sp=='R'?'run':'raft';g.dur=sp=='J'?0:62;if(sp=='J')g.auto='raft';if(sp!='R'){g.raft=1;g.zr=[46,200]}g.ob=2.4;g.sp=5}
   else{let x=W*.62;[...Q.ev].forEach((k,i)=>{if(i)x+=k=='x'?620:640+R()*260;g.ev.push({k,x,i});if(k=='x')x+=1500});g.len=x+W*(jefes.length?1.05:.8);
@@ -54,7 +54,7 @@ const REG_DE=i=>({Metropolitana:'Metropolitana','La Araucanía':'de La Araucaní
 /* ---------- sucesos ---------- */
 const mezcla=(n,w=0)=>{const S=g.S,l=[],M=S.mix.length?S.mix:['ladron','compi','pteri','arquero'];for(let i=0;i<n;i++){let t=pick(M);if(t=='bruto'&&l.includes('bruto'))t=M[0];l.push(t)}return l};
 const tam=()=>5+(g.S.i>3)+(g.S.i>14)+(g.S.i>26)+(g.ps.length-1);
-function entra(L){L.forEach((t,i)=>{const s=i%3==1?-1:1,e=mkFoe(t,s>0?g.cam+W+50+i*30:g.cam-50-i*30,rz());if(i%4==3&&!e.fly){e.x=g.cam+rnd(200,W-200);e.y=-520;e.vy=100;e.st='air'}});g.ac&&(g.ac.sal=(g.ac.sal||0)+L.length)}
+function entra(L){L.forEach((t,i)=>{const s=i%3==1?-1:1,e=mkFoe(t,s>0?g.cam+W+50+i*30:g.cam-50-i*30,rz());if(i%4==3&&!e.fly){e.x=g.cam+rnd(200,W-200);e.y=-520;e.vy=100;e.st='air'}else embosca(e,i)});g.ac&&(g.ac.sal=(g.ac.sal||0)+L.length)}
 const vivos=()=>g.foes.filter(e=>e.hp>0&&!e.boss&&!e.free).length;
 const EV={
  o:{ini(a){a.q=[mezcla(Math.ceil(tam()*.6)),mezcla(Math.ceil(tam()*.6))];a.tot=a.q[0].length+a.q[1].length}},

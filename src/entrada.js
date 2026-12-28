@@ -1,14 +1,14 @@
 'use strict';
 /* Entrada: táctil, teclado y hasta 4 mandos. Cada jugador lee un "pad" con la misma forma. */
-/* L golpe, H fuerte, J salto, S escudo, M magia, R voltereta, E poder, V correr, I usar, N cambiar, T burla, P pausa */
-const BOT='LHJSMINPREVT';const mkPad=()=>{const p={x:0,y:0,q:[],on:false};for(const k of BOT)p[k]=0;return p};
+/* L golpe, H fuerte, J salto, S escudo, M magia, R voltereta, E poder, V correr, I usar, N cambiar, T burla, P pausa, Z agarrar, lanzar o usar la fuerza de la zona */
+const BOT='LHJSMINPREVTZ';const mkPad=()=>{const p={x:0,y:0,q:[],on:false};for(const k of BOT)p[k]=0;return p};
 const pads=[mkPad(),mkPad(),mkPad(),mkPad(),mkPad()]; // hasta 4 en el mismo equipo y hasta 5 en la misma Wi-Fi
-const KM0={ArrowLeft:'l',ArrowRight:'r',ArrowUp:'u',ArrowDown:'d',KeyA:'l',KeyD:'r',KeyW:'u',KeyS:'d',Space:'J',KeyJ:'L',KeyK:'H',KeyL:'S',KeyI:'M',KeyU:'I',KeyO:'N',Enter:'P',Escape:'P',ShiftLeft:'V',ShiftRight:'V',KeyE:'R',KeyH:'R',KeyQ:'E',KeyY:'E',KeyT:'T'};
+const KM0={ArrowLeft:'l',ArrowRight:'r',ArrowUp:'u',ArrowDown:'d',KeyA:'l',KeyD:'r',KeyW:'u',KeyS:'d',Space:'J',KeyJ:'L',KeyK:'H',KeyL:'S',KeyI:'M',KeyU:'I',KeyO:'N',Enter:'P',Escape:'P',ShiftLeft:'V',ShiftRight:'V',KeyE:'R',KeyH:'R',KeyQ:'E',KeyY:'E',KeyT:'T',KeyG:'Z'};
 let KM={...KM0};
 /* ---------- cambiar botones ---------- */
 /* save.opt.tec guarda {acción: tecla} y save.opt.man {acción: botón}; lo que no está ahí queda como viene */
-const ACC=[['L','Golpe'],['H','Fuerte'],['J','Salto'],['S','Escudo'],['M','Magia'],['R','Voltereta'],['V','Correr'],['E','Poder'],['I','Usar objeto'],['N','Cambiar objeto'],['T','Burla']];
-const PB0={J:0,R:1,L:2,H:3,E:4,V:5,S:6,M:7};
+const ACC=[['L','Golpe'],['H','Fuerte'],['J','Salto'],['S','Escudo'],['M','Magia'],['R','Voltereta'],['V','Correr'],['E','Poder'],['I','Usar objeto'],['N','Cambiar objeto'],['T','Burla'],['Z','Agarrar o zona']];
+const PB0={J:0,R:1,L:2,H:3,E:4,V:5,S:6,M:7,Z:11};
 const botonDe=a=>{const m=save&&save.opt.man;return m&&m[a]!==undefined?m[a]:PB0[a]};
 const teclaDe=a=>{const m=save&&save.opt.tec;return m&&m[a]||Object.keys(KM0).find(c=>KM0[c]==a)};
 function armaTeclas(){KM={...KM0};const m=save.opt.tec;for(const a in m)for(const c in KM)if(KM[c]==a)delete KM[c];for(const a in m)KM[m[a]]=a}
@@ -36,10 +36,10 @@ addEventListener('keyup',e=>{const k=KM[e.code];if(!k)return;held[k]=0;if(k.leng
 addEventListener('blur',()=>{for(const k in held)held[k]=0;for(const p of pads)for(const k of BOT)p[k]=0;touch.clear()});
 /* punteros convertidos al sistema del juego, también cuando la pantalla está girada */
 const ptr={x:0,y:0,down:false,hit:false,up:false,drag:0};const touch=new Map();let toGame=(x,y)=>[x,y];
-const TB=()=>{const r=46,R=W-62,b=H-62;return{L:[R-104,b-4,r],H:[R-6,b-46,r],J:[R-196,b-24,r-4],S:[R-22,b-150,r-8],M:[R-122,b-108,r-6],I:[R-214,b-122,r-12],N:[R-278,b-92,22],E:[R-118,b-206,36]}};
+const TB=()=>{const r=46,R=W-62,b=H-62;return{L:[R-104,b-4,r],H:[R-6,b-46,r],J:[R-196,b-24,r-4],S:[R-22,b-150,r-8],M:[R-122,b-108,r-6],I:[R-214,b-122,r-12],N:[R-278,b-92,22],E:[R-118,b-206,36],Z:[R-212,b-206,36]}};
 const STK={x:118,y:H-112,r:72,x0:118,y0:H-112};
 function pDown(e){Snd.init();const[x,y]=toGame(e.clientX,e.clientY);ptr.x=x;ptr.y=y;ptr.down=ptr.hit=true;ptr.sx=x;ptr.sy=y;ptr.drag=0;if(e.pointerType!='mouse')hasTouch=true;lastIn=e.pointerType=='mouse'?'mouse':'touch';
-  if((Game.mode=='play'&&!Game.paused)||(Game.mode=='mini'&&MINI.k=='voley'&&!MINI.end)){let k=null,bd=1e9;if(showTouch()&&Game.mode=='play'&&x>W-96&&y<86)k='P';if(showTouch()&&!k){for(const[n,q]of Object.entries(TB())){const d=Math.hypot(x-q[0],y-q[1]);if(d<q[2]+14&&d<bd){bd=d;k=n}}if(!k&&x<W*.42&&y>H*.3)k='stick'}
+  if((Game.mode=='play'&&!Game.paused)||(Game.mode=='mini'&&MINI.k=='voley'&&!MINI.end)){let k=null,bd=1e9;if(showTouch()&&Game.mode=='play'&&x>W-96&&y<86)k='P';if(showTouch()&&!k){for(const[n,q]of Object.entries(TB())){if(n=='Z'&&!(Game.mode=='play'&&zonaHace(yo())))continue;const d=Math.hypot(x-q[0],y-q[1]);if(d<q[2]+14&&d<bd){bd=d;k=n}}if(!k&&x<W*.42&&y>H*.3)k='stick'}
     if(k){touch.set(e.pointerId,{k,x,y});if(k=='stick'){STK.x=clamp(x,96,W*.4);STK.y=clamp(y,H*.42,H-90)}else if(k=='S'&&Math.hypot(pads[0].x,pads[0].y)>.4)press(pads[0],'R');else press(pads[0],k);if(Game.mode=='play'||k!='P')ptr.hit=Game.mode=='mini'?ptr.hit:false}}}
 function pMove(e){const[x,y]=toGame(e.clientX,e.clientY);const t=touch.get(e.pointerId);if(t){t.x=x;t.y=y;return}if(ptr.down)ptr.drag+=Math.abs(x-ptr.x)+Math.abs(y-ptr.y);ptr.dx=(ptr.dx||0)+(ptr.down?x-ptr.x:0);ptr.x=x;ptr.y=y}
 function pUp(e){const t=touch.get(e.pointerId);if(t){if(t.k!='stick')pads[0][t.k]=0;touch.delete(e.pointerId)}if(ptr.down)ptr.up=true;ptr.down=false}
@@ -62,7 +62,7 @@ function readInput(){
     // la cruceta mueve al dino solo si la palanca nunca se ha usado; si no, sirve para los objetos
     if(Math.abs(g.axes[0])>.5||Math.abs(g.axes[1])>.5)q.ana=1;const cz=!q.ana||Game.mode!='play';
     const ax=Math.abs(g.axes[0])>.22?g.axes[0]:cz?b(15)-b(14):0,ay=Math.abs(g.axes[1])>.22?g.axes[1]:cz?b(13)-b(12):0;if(ax||i)q.x=ax;if(ay||i)q.y=ay;
-    const m={J:B('J'),R:B('R'),L:B('L'),H:B('H'),S:B('S'),M:B('M'),E:B('E')|(usa(11)?0:b(11)),P:b(9)};if(q.ana){m.N=b(14)|b(15);m.I=b(12);m.T=b(13)}else{m.N=usa(8)?0:b(8);m.I=0}m.cr=cr;
+    const m={J:B('J'),R:B('R'),L:B('L'),H:B('H'),S:B('S'),M:B('M'),E:B('E')|(usa(11)?0:b(11)),Z:B('Z'),P:b(9)};if(q.ana){m.N=b(14)|b(15);m.I=b(12);m.T=b(13)}else{m.N=usa(8)?0:b(8);m.I=0}m.cr=cr;
     const c3=usa(10)?0:b(10);if(c3&&!pr.c3)q.trot=!q.trot;m.c3=c3;if(Math.hypot(ax,ay)<.2)q.trot=false;const rv=B('V')|(q.trot?1:0);if(rv||i)q.V=rv;
     // palanca derecha: voltereta hacia donde apuntes
     const rx=g.axes[2]||0,ry=g.axes[3]||0,rs=Math.hypot(rx,ry)>.65?1:0;if(rs&&!pr.rs){q.x=rx;q.y=ry;press(q,'R');lastIn='pad'}m.rs=rs;
