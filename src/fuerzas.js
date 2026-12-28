@@ -1,7 +1,7 @@
 'use strict';
 /* La Fuerza de la Zona, agarrar y lanzar, las mezclas de poderes y los enemigos que salen de todas partes.
    Nada de esto reemplaza la magia de cada dino: es del lugar, aparece en el suelo, se usa unas pocas veces y se acaba. */
-const banderita=(x,y,s=1,t=0)=>{c.save();c.translate(x,y);c.scale(s,s);part(limb([[0,4],[0,-66]],[3.5,3]),'#d8dce8','#8f98ac',null,0,0,3);const o=Math.sin(t*9)*4,F=(a,b,d,e)=>sm([[a,b+(a>20?o:0),1],[d,b+(d>20?o:0),1],[d,e+(d>20?o:0),1],[a,e+(a>20?o:0),1]]);
+const banderita=(x,y,s=1,t=0)=>{c.save();c.translate(x,y);c.scale(s,s);part(limb([[0,4],[0,-66]],[6,5.5]),'#e3b57a','#a8703c',null,-1,0,3);const o=Math.sin(t*9)*4,F=(a,b,d,e)=>sm([[a,b+(a>20?o:0),1],[d,b+(d>20?o:0),1],[d,e+(d>20?o:0),1],[a,e+(a>20?o:0),1]]);
   part(F(2,-66,56,-30),'#fff','#d8dce8',()=>{c.fillStyle='#d8403a';c.fill(F(2,-48,56,-28));c.fillStyle='#2f5ab8';c.fill(F(2,-68,20,-48));c.fillStyle='#fff';c.beginPath();for(let i=0;i<10;i++){const a=i*PI/5-PI/2,r=i%2?2.6:6.4;c.lineTo(11+Math.cos(a)*r,-57+Math.sin(a)*r)}c.fill()},0,0,3);c.restore()};
 /* ---------- las nueve fuerzas ---------- */
 const FZA={

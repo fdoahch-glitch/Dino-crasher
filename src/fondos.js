@@ -116,7 +116,7 @@ const THEMES={
 let bgL=null,bgT=null,rayC=null;
 const grisCol=h=>{const n=parseInt(h.slice(1),16),a=[n>>16,n>>8&255,n&255],l=a[0]*.3+a[1]*.59+a[2]*.11,t=[74,72,96];return'rgb('+a.map((v,i)=>Math.round((v*.3+l*.7)*.92+t[i]*.08)).join()+')'};
 function buildBg(name){
-  const T=THEMES[name];if(bgT&&bgT!==T)bgT.cc=bgT.cg=null;bgT=T;const L=[],s=name.length*7+name.charCodeAt(0);
+  const T=SUELO?{...THEMES[name],g:SUELO}:THEMES[name];if(bgT&&bgT!==T)bgT.cc=bgT.cg=null;bgT=T;const L=[],s=name.length*7+name.charCodeAt(0);
   if(T.far)L.push(mk(2000,-GY-10,40,.06,s,T.far));if(T.mid)L.push(mk(1700,-GY-10,50,.26,s+3,T.mid));if(T.near)L.push(mk(1700,-GY-10,48,.6,s+5,T.near));
   const g=mk(1600,-26,H-GY+4,1,s+9,(c,R)=>ground(c,R,1600,H-GY,T.g));
   bgL={L,g,top:T.top?mk(1500,-20,230,.8,s+11,T.top):null,fg:T.fg?mk(1500,-150,60,1.45,91,(c,R)=>{[[90,1],[560,.8],[1010,1.1]].forEach(([x,k])=>{for(const[a,b,l]of[[-2.7,-.8,150],[-2.2,-.8,170],[-1.65,.3,165],[-1.05,.8,175],[-.5,.8,150]])fern(c,x,50,l*k,a,b,'#0f3a37','#17504a')})}):null};

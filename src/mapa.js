@@ -49,6 +49,7 @@ const MAP={sel:0,cx:0,hx:0,vista:'c',ch:new Map(),
   L.sort((a,b)=>a[0]-b[0]);for(const q of L)q[1]();
   for(const[i,S]of SHOPS.entries()){if(i==6?!(d.pr>=36):Math.max(d.pr,top0('pr'))<S.at)continue;const v=this.via(i==6?.5:Math.min(35,S.at-1+.36)),x=v[0]+ox,y=v[1]+64;if(x<-60||x>W+60)continue;if(btn(X,'sh'+i,x-34,y-34,68,68,'',{c:'a',r:34,draw(X){icon(X,'pocion',0,20,.85)}})){UI.shop=S;UI.msg=null;go2('shop');return}txt(X,'Marite',x,y+46,19,'#fff','center')}
   for(const[i,A]of ARENAS.entries()){if(d.pr<A.at)continue;const v=this.via(Math.min(35,A.at-1+.68)),x=v[0]+ox,y=v[1]+66;if(x<-60||x>W+60)continue;if(btn(X,'ar'+i,x-32,y-32,64,64,'',{c:save.ar[i]?'v':'r',r:32,draw(X){for(const s of[1,-1]){X.save();X.scale(.36*s,.36);X.rotate(-.7);X.translate(-70,0);duo(X,13,()=>weapon({s:'broad'}));X.restore()}}}))act={i:clamp(A.lv,0,35),w:1,n:A.n,th:A.th,arena:A,ai:i,mix:[],wv:0};txt(X,'Arena',x,y+44,18,'#fff','center')}
+  if(locoAbre()&&d.pr>=1){const v=this.via(Math.min(35,Math.max(3,d.pr)-.45)),x=v[0]+ox,y=v[1]+70;if(x>-80&&x<W+80){if(btn(X,'loco',x-40,y-38,80,76,'',{c:'l',r:26,draw(X){dibu(X,'libro',0,2+Math.sin(time*4)*3,.86)}})&&!act){locoNuevo();return}txt(X,'Cuento Loco',x,y+52,19,'#ffe95a','center')}}
   if(act){Game.go(act,false);return}
   this.barra(X,d);if(UI.scr!='map')return;
   if(!UI.foc&&lastIn!='touch')UI.foc='go';if(UI.dir&&(UI.dir=='l'||UI.dir=='r')&&(!UI.foc||UI.foc=='go'||UI.foc=='cero'||/^n\d/.test(UI.foc))){this.sel=clamp(this.sel+(UI.dir=='l'?-1:1),0,Math.min(35,pr));UI.foc='go';this.lib=0}
