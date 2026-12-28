@@ -121,7 +121,7 @@ const RED={rol:null,fase:'sala',sala:null,jug:[],vistas:new Map(),pide:[],son:[]
  suena(k){if(this.graba&&this.son.length<14&&!this.son.includes(k))this.son.push(k)},
  emite(ya){if(this.rol!='jefe'||!g||this.jug.length<2){this.fx.length=this.son.length=this.ev.length=0;this.cod=null;this.pasos=0;return}const h=performance.now();if(!ya&&(this.pasos|0)<2&&h-(this.te||0)<90)return;this.te=h;
   const f={t:'f',n:this.pasos||0};if(!this.cod){this.cod=new Codifica();f.z=1}Object.assign(f,this.cod.foto());f.fx=this.fx.map(b=>{const q={};for(const k in b)if(k!='v_'&&k!='an_')q[k]=typeof b[k]=='number'?red0(b[k]):b[k];return q});f.s=this.son;f.e=this.ev;f.tm=red0(time*10)/10;f.mu=Snd.song;f.pa=Game.paused?1:0;if(f.pa&&this.quien)f.qp=this.quien;
-  const P=Game.pag;if(P)f.pg=[P.n,red0(P.t),red0(P.dur||3.4)];this.todos(f);this.fx=[];this.son=[];this.ev=[];this.pasos=0},
+  const P=Game.pag;if(P)f.pg=[P.n,red0(P.t),red0(P.dur||1e6)];this.todos(f);this.fx=[];this.son=[];this.ev=[];this.pasos=0},
  /* ---------- quien juega de invitado ---------- */
  botones(){const p=pads[0],h=performance.now(),q=p.q.splice(0).filter(k=>k!='P').join('');let b=0;for(let i=0;i<BOT.length;i++)if(p[BOT[i]])b|=1<<i;const x=red0(p.x),y=red0(p.y),k=x+','+y+','+b;if(!q&&k==this.ub&&h-this.uh<(this.quieto=x||y||b?60:250))return;this.ub=k;this.uh=h;const m={t:'in',x,y,b};if(q)m.q=q;this.di(-1,m)},
  aplica(f){if(f.z||!this.arma)this.arma=new Arma();const nuevo=f.z||!g;if(g&&!nuevo){const F=g.fx;g.fx=[];recuerda();g.fx=F}

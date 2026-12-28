@@ -17,7 +17,7 @@ function cuentoParte(Q){SUELO=Q.su?THEMES[Q.su].g:null;scBg=null;g.tw=null;g.cin
 function narra(t){const K=g.cu;if(!K)return;if(K.now&&K.now.j)K.now.L.push({t});else K.now={j:1,L:[{t}],i:0,t:0}}
 /* una frase que corrige a la anterior la deja tachada */
 const corrige=t=>/^(…no|No,|¿O sí|Tampoco|En realidad|Perdón|Era un calcetín|Falsa)/.test(t);
-const V_LEE=36,dura=t=>t.length/V_LEE+1.5+t.length*.022;
+const V_LEE=36,dura=t=>t.length/V_LEE+2.2+t.length*.045;
 function stepCuento(dt){const K=g.cu;if(!K||g.won||g.over||g.sale){if(K&&(g.won||g.over))K.now=null;return}K.t+=dt;if(g.tw&&(pasoLocura(g.tw,dt),(g.tw.fin-=dt)<=0)){g.tw=null}if(g.cineB>0)g.cineB-=dt;
   if(!g.nEv)K.ini[0]=0;else for(let i=0;i<g.w;i++)if(K.ini[i]===undefined)K.ini[i]=K.t;if(g.boss&&!g.ent&&K.ini.J===undefined)K.ini.J=K.t;
   K.L=K.L.filter(G=>{const a=K.ini[G.e];if(a===undefined||K.t-a<G.t)return true;K.q.push(G);return false});

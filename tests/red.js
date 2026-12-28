@@ -30,6 +30,8 @@ const url='file://'+path.resolve(__dirname,'../index.html'),esp=ms=>new Promise(
  const D=await abre('Dani',{width:712,height:320},{h:'ataca',c:{}});await toca(D,'lan');await D.ok(()=>RED.vistas.size==1);await toca(D,'v0');await A.ok(()=>RED.pide.length==1);await toca(A,'pi_no');await D.ok(()=>UI.scr=='lan'&&!RED.rol);assert.equal(await A.e(()=>RED.jug.length),3);
  // se corta la conexión de Beto y vuelve solo
  await A.e(()=>RED.net({o:'echa',c:RED.jug.find(j=>j.n=='Beto').c}));await A.ok(()=>RED.jug.length==2);await A.ok(()=>RED.jug.length==3&&g.ps.length==3);await B.ok(()=>Game.mode=='play'&&!RED.vuelve&&yo().nm=='Beto');
+ // la página del Libro espera a todos y cualquiera la da vuelta: aquí la toca Beto
+ await A.e(()=>pagina(g.parte+1));for(const q of[A,B,C])await q.ok(()=>Game.pag&&UI.list.some(e=>e.id=='sigue'));await esp(4500);for(const q of[A,B,C])assert(await q.e(()=>!!Game.pag),'la página no esperó en la sala');await toca(B,'sigue');for(const q of[A,B,C])await q.ok(()=>!Game.pag&&g.parte==1);
  // termina la etapa: cada uno guarda lo suyo y nadie salta etapas
  await A.e(()=>{for(const p of g.ps)gainXP(p,4000);g.later(.1,win)});for(const q of[A,B,C])await q.ok(()=>UI.scr=='res',0,15000);await B.foto('res');
  assert.deepEqual(await A.e(()=>[save.chars.chile.pr,RED.sala.pr,RED.sala.et]),[6,5,5]);assert.equal(await B.e(()=>save.chars.chile.pr),5);assert.equal(await C.e(()=>save.chars.stego.pr),0);const nv=await Promise.all([A,B,C].map(q=>q.e(()=>save.chars[save.hid].lv)));assert(nv[0]>=20&&nv[1]>6&&nv[2]>1,'niveles '+nv);

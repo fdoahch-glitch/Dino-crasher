@@ -89,6 +89,7 @@ Medida con `tests/robot.js` de corrido, con un solo dino: cerca de 5 horas y 50 
 - `node tests/miedos.js`: miedos de los 24 jefes y pistas.
 - `SEGUIDO=1 node tests/robot.js 0 35`: un robot juega todas las etapas y mide la duración.
 - `node tests/cuadros.js`: más cuadros por segundo sin cambiar la velocidad del juego. `node tests/inicio.js`: el inicio solo se omite con su botón.
+- `node tests/paginas.js`: las páginas del Libro esperan a que se toque Seguir.
 - `sh tests/nombres.sh`: busca nombres repetidos entre archivos.
 
 Tipografías Lilita One y Baloo 2, con licencia libre SIL OFL. Sonidos y código de terceros: ver `licencias/`.
