@@ -2,7 +2,7 @@
 /* Entrada: táctil, teclado y hasta 4 mandos. Cada jugador lee un "pad" con la misma forma. */
 /* L golpe, H fuerte, J salto, S escudo, M magia, R voltereta, E poder, V correr, I usar, N cambiar, T burla, P pausa */
 const BOT='LHJSMINPREVT';const mkPad=()=>{const p={x:0,y:0,q:[],on:false};for(const k of BOT)p[k]=0;return p};
-const pads=[mkPad(),mkPad(),mkPad(),mkPad()];
+const pads=[mkPad(),mkPad(),mkPad(),mkPad(),mkPad()]; // hasta 4 en el mismo equipo y hasta 5 en la misma Wi-Fi
 const KM0={ArrowLeft:'l',ArrowRight:'r',ArrowUp:'u',ArrowDown:'d',KeyA:'l',KeyD:'r',KeyW:'u',KeyS:'d',Space:'J',KeyJ:'L',KeyK:'H',KeyL:'S',KeyI:'M',KeyU:'I',KeyO:'N',Enter:'P',Escape:'P',ShiftLeft:'V',ShiftRight:'V',KeyE:'R',KeyH:'R',KeyQ:'E',KeyY:'E',KeyT:'T'};
 let KM={...KM0};
 /* ---------- cambiar botones ---------- */
@@ -56,7 +56,7 @@ function readInput(){
   if(![...touch.values()].some(t=>t.k=='stick')){STK.kx=STK.ky=0;STK.x=lerp(STK.x,STK.x0,.2);STK.y=lerp(STK.y,STK.y0,.2)}if(tv)p.V=1;
   p.x=x;p.y=y;p.on=true;
   let gs=[];try{gs=[...(navigator.getGamepads?navigator.getGamepads():[])].filter(Boolean)}catch(e){}
-  const of=Game.n>gs.length?1:0;mandoDe.length=0;gs.slice(0,4-of).forEach((g,j0)=>{const i=j0+of,q=pads[i],b=n=>g.buttons[n]&&(g.buttons[n].pressed||g.buttons[n].value>.4)?1:0,pr=gpPrev[i]||{};q.on=true;mandoDe[i]=g;const B=a=>b(botonDe(a));
+  const of=!RED.rol&&Game.n>gs.length?1:0;mandoDe.length=0;gs.slice(0,RED.rol?1:4-of).forEach((g,j0)=>{const i=j0+of,q=pads[i],b=n=>g.buttons[n]&&(g.buttons[n].pressed||g.buttons[n].value>.4)?1:0,pr=gpPrev[i]||{};q.on=true;mandoDe[i]=g;const B=a=>b(botonDe(a));
     const cr=g.buttons.map((_,n)=>b(n)),nuevo=cr.findIndex((v,n)=>v&&!(pr.cr||[])[n]);if(nuevo>=0){lastIn='pad';MANDO=tipoMando(g);if(oye&&!oye.tec){if(nuevo==9)oye=null;else if(nuevo<9||nuevo==10||nuevo==11){asigna(oye.a,nuevo);vibra(i,.5,120)}gpPrev[i]={...pr,cr,J:1,R:1,ok:1,no:1};return}}
     const usa=n=>Object.keys(PB0).some(a=>botonDe(a)==n);
     // la cruceta mueve al dino solo si la palanca nunca se ha usado; si no, sirve para los objetos

@@ -1,5 +1,5 @@
 'use strict';
-/* Programa de Windows: abre el juego, que viene completo adentro, en su propia ventana. Solo usa internet al tocar «Actualizar». */
+/* Programa de Windows: abre el juego, que viene completo adentro, en su propia ventana. Solo usa internet al tocar «Actualizar»; para jugar en la misma Wi-Fi usa la red de la casa. */
 const {app,BrowserWindow,session,protocol,net,ipcMain,shell,powerSaveBlocker,Menu}=require('electron');
 const path=require('path'),fs=require('fs'),{pathToFileURL}=require('url'),{spawn}=require('child_process'),crypto=require('crypto');
 const REPO='fdoahch-glitch/dino-crasher',WEB='https://github.com/'+REPO+'/',BAJADAS=process.env.MOCHA_BAJADAS||'https://raw.githubusercontent.com/'+REPO+'/HEAD/descargas/';
@@ -24,12 +24,15 @@ function ventana(){
   v.once('ready-to-show',()=>v.show());
   const w=v.webContents;w.setWindowOpenHandler(()=>({action:'deny'}));w.on('will-navigate',e=>e.preventDefault());w.session.setPermissionRequestHandler((_,p,ok)=>ok(p=='fullscreen'));
   w.on('before-input-event',(e,i)=>{if(i.type=='keyDown'&&!i.isAutoRepeat&&(i.key=='F11'||i.alt&&i.key=='Enter')){e.preventDefault();pantalla()}});
-  w.on('render-process-gone',(_,d)=>{if(d.reason!='clean-exit')w.reload()});
+  w.on('did-start-loading',()=>red.fin());w.on('render-process-gone',(_,d)=>{if(d.reason!='clean-exit')w.reload()});
   v.loadURL(CASA+'index.html')}
 function pantalla(){aj.llena=!v.isFullScreen();v.setFullScreen(aj.llena);guarda()}
 ipcMain.on('pantalla',pantalla);ipcMain.on('salir',()=>app.quit());
 ipcMain.on('limite',(e,b)=>{const cambia=aj.libre!=!!b;aj.libre=!!b;if(cambia)guarda();e.returnValue=!!b&&!app.commandLine.hasSwitch('disable-gpu-vsync')});
 ipcMain.on('abre',(_,u)=>{if(typeof u=='string'&&u.startsWith(WEB))shell.openExternal(u)});
+/* ---------- jugar en la misma Wi-Fi ---------- */
+const red=require('./red')(s=>{if(v&&!v.isDestroyed())v.webContents.send('red',s)});
+ipcMain.on('red',(_,o)=>{if(o&&typeof o=='object')red.pide(o)});ipcMain.on('redDi',(_,c,m)=>red.di(c|0,m));app.on('will-quit',()=>red.fin());
 /* ---------- actualizar ---------- */
 ipcMain.handle('busca',async()=>{const r=await net.fetch(BAJADAS+'version.json',{cache:'no-store'});if(!r.ok)return{ok:false};nueva=await r.json();return{ok:true,d:{version:String(nueva.version),apk:String(nueva.apk)}}});
 /* baja el actualizador, que trae solo el juego, y comprueba su huella antes de aceptarlo */

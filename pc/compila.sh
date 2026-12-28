@@ -11,7 +11,7 @@ VC=${VC:-$(git -C "$R" rev-list --count HEAD)}; VN=${VN:-2.$VC}; P=$T/p; A=$P/re
 mkdir -p "$P"; unzip -q "$ELECTRON" -d "$P"
 rm -f "$P/resources/default_app.asar"
 find "$P/locales" -name '*.pak' ! -name 'es*.pak' ! -name 'en-US.pak' -delete
-mkdir -p "$A/juego"; cp "$D/principal.js" "$D/puente.js" "$A/"
+mkdir -p "$A/juego"; cp "$D/principal.js" "$D/puente.js" "$D/red.js" "$A/"
 sed "s/\"0.0.0\"/\"$VN.0\"/" "$D/package.json" > "$A/package.json"
 cp -r "$R/index.html" "$R/estilo.css" "$R/manifest.json" "$R/src" "$R/licencias" "$A/juego/"
 mv "$P/electron.exe" "$P/MochaDinos.exe"

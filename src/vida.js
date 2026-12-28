@@ -21,7 +21,7 @@ const VENGA={
  perro(q,p){dice(q,'¡Fiu fiiiu! ¡Sultán, a él!',1.8);g.later(.5,()=>{const s=p.x>g.cam+W/2?-1:1,b=bicho('perro',s>0?g.cam-60:g.cam+W+60,p.z);b.s='muerde';b.pr=p;b.t=3;g.props.push(b);gx('ladrido')})},
 };
 function chancla(q,p){const o={x:q.x+20*(q.f||1),z:q.z+2,y:-90,t:0,life:1.5,upd(o,dt){const k=1-Math.exp(-dt*3),dx=p.x-o.x,dz=p.z-o.z,l=Math.hypot(dx,dz)||1,v=430+o.t*500;o.x+=dx/l*v*dt;o.z+=dz/l*v*dt;o.y=lerp(o.y,p.y-90,k*2);if(!o.b&&l<34){o.b=1;const rodo=!!p.roll;if(golpeChiste(p,q.x))fxText(p.x,p.z,p.y-210,'¡CHANCLAZO!','#ff9ac8',1.2);else if(rodo||p.block)dice(q,'¡Buenos reflejos!');o.t=o.life}},
-  draw(X,o){shadow(X,o.x,o.z,20,o.y);X.translate(o.x,o.z+o.y);X.rotate(o.t*20);duo(X,10,()=>{part(sm([[-34,-8],[-10,-13],[16,-15],[34,-4],[30,12],[4,12],[-28,11]]),'#ff7ab0','#c2407a');part(sm([[-2,-13,1],[10,-24],[24,-9,1],[16,-5],[10,-13],[4,-8,1]]),'#5ad0ff','#2f8ab0',null,0,0,3)})}};g.eff.push(o)}
+  dib:'chancla'};g.eff.push(o)}
 /* vecinos con gracia propia */
 const RARO={
  radio(q){Snd.jolgorio&&Snd.jolgorio(4);g.fiesta=Math.max(g.fiesta||0,3.5);for(const e of g.foes)if(!e.boss&&e.hp>0)e.dance=3;for(const p of g.ps)g.later(.8,()=>fest(p,'baile',2.4));fxText(q.x,q.z,-230,'♪ ¡Todos a bailar! ♪','#ffe95a',1.6)},
@@ -66,7 +66,7 @@ function estampida(q,p){fxBanner('¡La venganza de las gallinas!','Eso te pasa p
 function amistad(q,p){const B=BICHOS[q.b];q.s='amigo';q.t=B.don=='perro'?B.dt:2.6;q.pr=p;q.y=-1;q.vy=-340;q.cd=.6;gx('item');gx('yupi');fxRing(q.x,q.z,90,'#ff7ab0');for(let i=0;i<8;i++)colorGota(q.x,q.z,-50);
   if(B.don=='huevos'){for(let i=0;i<7;i++)drop(q.x,q.z,'oro',3+(g.S.i/4|0));drop(q.x,q.z,'huevo')}else if(B.don=='fresco'){p.mp=p.s.mp;addPw(p,45)}else if(B.don!='perro')p.don={k:B.don,b:q.b,t:B.dt,m:B.dt};
   fxText(p.x,p.z,p.y-225,'¡'+B.dn+'!','#ffe95a',1.8);save.bich=save.bich||{};
-  if(!save.bich[q.b]){save.bich[q.b]=1;const n=Object.keys(save.bich).length,T=Object.keys(BICHOS).length;toast('Amigo nuevo: '+B.n+' ('+n+' de '+T+')',B.dd);if(n==T){for(const r of g.ps)r.cd.pts+=2;toast('¡Amigo de todos los animales!','Ganaste 2 puntos para repartir')}store()}}
+  if(!save.bich[q.b]){save.bich[q.b]=1;RED.marca('bich',q.b);const n=Object.keys(save.bich).length,T=Object.keys(BICHOS).length;toast('Amigo nuevo: '+B.n+' ('+n+' de '+T+')',B.dd);if(n==T){for(const r of g.ps)r.cd.pts+=2;toast('¡Amigo de todos los animales!','Ganaste 2 puntos para repartir')}store()}}
 function stepBicho(q,dt){if(q.dice&&(q.dice[1]-=dt)<=0)q.dice=null;if(q.x<g.cam-500||q.x>g.cam+W+500){if(q.s=='muerde'||q.s=='amigo')q.fuera=1;return}
   if(q.y<0||q.vy<0){q.vy+=1900*dt;q.y+=q.vy*dt;if(q.y>=0){q.y=0;q.vy=0;fxDust(q.x,q.z,2,80)}}
   if(q.act){q.an=0;return}
@@ -114,3 +114,5 @@ function drawBicho(X,q){const m=q.y<-6&&q.s!='amigo'||q.s=='huye'&&q.y<0?'a':q.a
 SHOT.gallinaza=s=>{if(s.vx<0){c.scale(-1,1)}BARTE.gallina(s.vy<0?'a':'w',time*24,(s.x|0)*0+(Math.abs(s.z|0)%3))};
 /* regalo activo: carita del animal y tiempo que queda, sobre la cabeza */
 function drawDon(X,p){const d=p.don;if(!d||p.st=='dead')return;const y=p.z+p.y-(p.big>0?300:196),v=0;X.save();X.translate(p.x-14,y);if(d.t>4||time*5%2<1.3){X.save();X.scale(.5,.5);pinta(X,estampa('bi'+d.b+v+'m0',-90,-140,180,160,PX,X=>duo(X,10,()=>BARTE[d.b]('m',0,v))));X.restore();bar(X,-10,6,48,5,d.t/d.m,'#ff9ac8')}X.restore()}
+/* dibujos de los efectos de este archivo: van aparte y por nombre para que también se vean en los otros aparatos de la sala */
+DIB.chancla=(X,o)=>{shadow(X,o.x,o.z,20,o.y);X.translate(o.x,o.z+o.y);X.rotate(o.t*20);duo(X,10,()=>{part(sm([[-34,-8],[-10,-13],[16,-15],[34,-4],[30,12],[4,12],[-28,11]]),'#ff7ab0','#c2407a');part(sm([[-2,-13,1],[10,-24],[24,-9,1],[16,-5],[10,-13],[4,-8,1]]),'#5ad0ff','#2f8ab0',null,0,0,3)})};

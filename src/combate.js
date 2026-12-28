@@ -16,7 +16,7 @@ const gem=n=>gemas()>=n;
 function slowmo(t){g.slow=Math.max(g.slow||0,t)}
 function fest(p,k,t=1.5){if(p&&p.st=='free'&&!(p.fest&&p.fest.t>.3))p.fest={k,t,t0:t}}
 function addPw(p,v){p.pw=Math.min(100,p.pw+v*(gem(9)?1.6:1)*(gem(7)?1.25:1))}
-function hurtP(p,d,o={}){if(p.ally)return hurtAliado(p,d);
+function hurtP(p,d,o={}){if(p.ally)return hurtAliado(p,d);if(RED.rol)d*=RED.alivio(p);
   if(p.st=='dead'||p.inv>0||g.over||g.cut>0)return false;
   if(p.roll){if(!p.roll.pf){p.roll.pf=1;addPw(p,12);p.mp=Math.min(p.s.mp,p.mp+6);slowmo(.3);gx('magic');fxText(p.x,p.z,p.y-190,pick(['¡Olé!','¡Ni me tocas!','¡Uy, casi!']),'#9af0ff');fxRing(p.x,p.z,80,'#9af0ff')}return false}
   const sx=o.x===undefined?p.x+p.f:o.x,face=sgn(sx-p.x)==p.f||Math.abs(sx-p.x)<14;

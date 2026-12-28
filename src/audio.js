@@ -6,12 +6,12 @@ const Snd={ctx:null,on:true,mus:true,song:null,step:0,next:0,
  vol:{hit:.75,hit2:1,swing:.35,swing2:.5,paso:.3,aplauso:.6,risa:.7},
  real(k,t){const L=this.buf&&this.buf[k];if(!L||!L.length)return false;const c=this.ctx,s=c.createBufferSource(),a=c.createGain();s.buffer=L[Math.random()*L.length|0];s.playbackRate.value=.92+Math.random()*.18;a.gain.value=(this.vol[k]||.8)*1.5;s.connect(a);a.connect(this.sg);s.start(t);return true},
  // baja la música un momento para que se luzca un poder
- duck(){if(!this.ctx)return;const v=this.mg.gain,t=this.ctx.currentTime;v.cancelScheduledValues(t);v.setValueAtTime(.05,t);v.linearRampToValueAtTime(.22,t+1.6)},
- jolgorio(d){const o=this.song;this.music('cumbia');clearTimeout(this.jt);this.jt=setTimeout(()=>{if(this.song=='cumbia')this.music(o)},d*1000)},
+ duck(){RED.anota('d');if(!this.ctx)return;const v=this.mg.gain,t=this.ctx.currentTime;v.cancelScheduledValues(t);v.setValueAtTime(.05,t);v.linearRampToValueAtTime(.22,t+1.6)},
+ jolgorio(d){RED.anota('j',d);const o=this.song;this.music('cumbia');clearTimeout(this.jt);this.jt=setTimeout(()=>{if(this.song=='cumbia')this.music(o)},d*1000)},
  tone(f,t,d,type,v,to,g){const c=this.ctx,o=c.createOscillator(),a=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(Math.max(20,to),t+d);a.gain.setValueAtTime(0,t);a.gain.linearRampToValueAtTime(v,t+.006);a.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(a);a.connect(g||this.sg);o.start(t);o.stop(t+d+.02)},
  noise(t,d,f,v,q=1,g,type='bandpass'){const c=this.ctx,s=c.createBufferSource(),b=c.createBiquadFilter(),a=c.createGain();s.buffer=this.nz;b.type=type;b.frequency.value=f;b.Q.value=q;a.gain.setValueAtTime(v,t);a.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(b);b.connect(a);a.connect(g||this.sg);s.start(t,Math.random()*.5,d+.02)},
  last:{},
- play(k){const c=this.ctx;if(!c||!this.on)return;const t=c.currentTime;if(t-(this.last[k]||0)<.035)return;this.last[k]=t;if(this.real(k,t)&&!['hurt','win'].includes(k))return;const T=(...a)=>this.tone(...a),N=(...a)=>this.noise(...a);
+ play(k){RED.suena(k);const c=this.ctx;if(!c||!this.on)return;const t=c.currentTime;if(t-(this.last[k]||0)<.035)return;this.last[k]=t;if(this.real(k,t)&&!['hurt','win'].includes(k))return;const T=(...a)=>this.tone(...a),N=(...a)=>this.noise(...a);
   ({swing(){N(t,.13,1500,.35,.8)},swing2(){N(t,.22,700,.5,.8)},hit(){N(t,.09,900,.8,.7);T(190,t,.1,'square',.25,70)},hit2(){N(t,.18,420,1,.6);T(130,t,.2,'square',.4,40)},ooh(){T(300,t,.4,'triangle',.2,200)},block(){T(1200,t,.09,'square',.18,800);N(t,.06,3500,.4,2)},
    jump(){T(260,t,.14,'square',.16,560)},land(){N(t,.09,260,.5,.7)},coin(){T(1050,t,.07,'square',.14);T(1570,t+.06,.13,'square',.14)},item(){[523,659,784].forEach((f,i)=>T(f,t+i*.06,.13,'triangle',.3))},lvl(){[523,659,784,1046,1318].forEach((f,i)=>T(f,t+i*.08,.24,'square',.18))},
    hurt(){Snd.real('auch',t);T(240,t,.2,'sawtooth',.26,90)},die(){T(420,t,.7,'sawtooth',.28,50)},boom(){N(t,.55,130,1.4,.5,0,'lowpass');T(95,t,.5,'sine',.8,28)},zap(){for(let i=0;i<5;i++)T(900+Math.random()*1500,t+i*.03,.05,'sawtooth',.14)},ice(){[1800,2300,2900].forEach((f,i)=>T(f,t+i*.04,.18,'triangle',.18))},fire(){N(t,.4,520,.7,.6);T(120,t,.35,'sawtooth',.14,60)},
@@ -37,7 +37,7 @@ const Snd={ctx:null,on:true,mus:true,song:null,step:0,next:0,
   while(this.next<c.currentTime+.16){const t=this.next,s=this.step,bar=(s/S.st|0)%4,k=s%S.st,ch=S.ch[bar],R=S.rt;
    const K=()=>{this.tone(130,t,.14,'sine',.9,42,G0)},SN=v=>this.noise(t,.12,1700,v||.5,.6,G0),HH=v=>this.noise(t,.035,7500,v||.22,1,G0,'highpass'),BS=(n,d)=>this.tone(mf(R+n),t,d||.22,'triangle',.75,0,G0),CH=(d,v)=>ch.forEach(n=>this.tone(mf(R+12+n),t,d||.1,'square',v||.07,0,G0));
    // la música se calienta con tus combos
-   const cal=Game.mode=='play'&&!Game.paused&&g&&g.ps[0].combo>14;if(cal){if(k%2)HH(.2);if(k%4==0)this.noise(t,.05,420,.4,1,G0)}
+   const cal=Game.mode=='play'&&!Game.paused&&g&&yo().combo>14;if(cal){if(k%2)HH(.2);if(k%4==0)this.noise(t,.05,420,.4,1,G0)}
    if(S.p=='andino'){if(k%4==0)K();if(k%4==2)this.noise(t,.09,210,.55,1,G0);if([0,3,4,7,8,11,12,14].includes(k))CH(.07,.06);if(k%8==0)BS(ch[0],.3);if(k%8==6)BS(ch[2]-12,.2);if(k%2==0)HH(.16)}
    else if(S.p=='cueca'){if(k==0||k==6)K();if([0,3,6,9].includes(k))BS(ch[k%6?2:0]-(k==9?12:0));if([2,4,5,8,10,11].includes(k))CH(.07);if(k%2==0)HH(.3);if(k==4||k==10)SN(.35)}
    else if(S.p=='cumbia'){if(k%8==0)K();if([0,6,8,14].includes(k))BS(ch[k==6?1:k==14?2:0]);if(k%8==4)CH(.12,.09);if(k%4!=1)this.noise(t,.05,5200,k%4==0?.4:.22,2,G0);if(k==12)SN(.3)}

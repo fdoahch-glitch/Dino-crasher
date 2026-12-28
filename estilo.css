@@ -4,3 +4,9 @@
 html,body{margin:0;height:100%;overflow:hidden;background:#1b1030;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
 #juego{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);touch-action:none;display:block;outline:none}
 #carga{position:fixed;inset:0;display:grid;place-items:center;color:#ffe95a;font:700 22px "Trebuchet MS",sans-serif}
+
+/* escribir el nombre para jugar en Wi-Fi */
+.nombre{position:fixed;inset:0;display:flex;gap:12px;align-items:flex-start;justify-content:center;padding-top:9vh;background:#1b1030d9;z-index:5}
+.nombre input,.nombre button{font:700 26px 'Baloo 2',sans-serif;padding:8px 16px;border:5px solid #2a1626;border-radius:16px;color:#2a1626;background:#fffdf2}
+.nombre input{width:min(320px,55vw)}
+.nombre button{background:#8fd052;color:#fff;text-shadow:0 2px 0 #2a1626}

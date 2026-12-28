@@ -12,7 +12,7 @@ const MONT={
 };
 const rnd1=()=>Math.random();
 const montura=(m,x,z)=>({k:'montura',m,x,z,t:rnd(3),vx:0,f:-1,ph:0});
-function subir(p,q){q.fuera=1;p.mon={k:q.m,hp:MONT[q.m].vida,t:26,m:26,ph:0,cd:0,car:0,hs:new Map()};p.atk=p.roll=null;p.y=-1;p.vy=-420;gx('yupi');gx('resorte');fxRing(p.x,p.z,120,'#ffe95a');fxText(p.x,p.z,-260,MONT[q.m].ay,'#ffe95a',1.6);fxBanner('',MONT[q.m].n+' · '+MONT[q.m].tx);save.mont=save.mont||{};if(!save.mont[q.m]){save.mont[q.m]=1;store();const n=Object.keys(save.mont).length;if(n==8){for(const r of g.ps)r.cd.pts+=2;toast('¡Jinete de todo!','Montaste los 8 animales: ganas 2 puntos')}}}
+function subir(p,q){q.fuera=1;p.mon={k:q.m,hp:MONT[q.m].vida,t:26,m:26,ph:0,cd:0,car:0,hs:new Map()};p.atk=p.roll=null;p.y=-1;p.vy=-420;gx('yupi');gx('resorte');fxRing(p.x,p.z,120,'#ffe95a');fxText(p.x,p.z,-260,MONT[q.m].ay,'#ffe95a',1.6);fxBanner('',MONT[q.m].n+' · '+MONT[q.m].tx);save.mont=save.mont||{};if(!save.mont[q.m]){save.mont[q.m]=1;RED.marca('mont',q.m);store();const n=Object.keys(save.mont).length;if(n==8){for(const r of g.ps)r.cd.pts+=2;toast('¡Jinete de todo!','Montaste los 8 animales: ganas 2 puntos')}}}
 function bajar(p,tx){const m=p.mon;if(!m)return;p.mon=null;p.inv=Math.max(p.inv,1);p.y=Math.min(p.y,-40);p.vy=-430;p.st='free';g.props.push({...montura(m.k,p.x,p.z),va:1,vx:p.f*620,f:p.f});if(tx)fxText(p.x,p.z,-240,tx,'#fff',1.2);gx('resorte')}
 /* el animal recibe el golpe por ti */
 function montaGolpe(p,sx){const m=p.mon;if(m.k=='quirquincho'&&m.car>0)return true;m.hp--;p.inv=.9;m.sus=.4;g.shake=Math.max(g.shake,5);gx('quejido');fxSpark(p.x,p.z,p.y-70,'#ffb0a0',6);p.x+=sgn(p.x-sx)*14;if(m.hp<=0)bajar(p,pick(['¡Chao, no me pagan!','¡Arréglatelas solo!','¡Renuncio!']));return true}

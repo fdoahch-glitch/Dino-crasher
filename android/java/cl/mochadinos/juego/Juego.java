@@ -6,8 +6,10 @@ import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
+import android.content.Context;
 import android.graphics.Color;
 import android.net.Uri;
+import android.net.wifi.WifiManager;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.SystemClock;
@@ -26,8 +28,10 @@ import android.webkit.WebViewClient;
 import android.widget.Toast;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import org.json.JSONException;
+import org.json.JSONObject;
 
-/** Muestra el juego, que viene completo dentro de la app. Solo usa internet al tocar «Actualizar». */
+/** Muestra el juego, que viene completo dentro de la app. Solo usa internet al tocar «Actualizar»; para jugar en la misma Wi-Fi usa la red de la casa. */
 public class Juego extends Activity {
   /* Dirección reservada por Google para archivos internos. No cambiarla: la partida guardada depende de ella. */
   private static final String CASA = "https://appassets.androidplatform.net/";
@@ -37,6 +41,9 @@ public class Juego extends Activity {
   private WebView web;
   private long atras = -10000;
   private int caidas;
+  private final Red red = new Red();
+  private WifiManager.MulticastLock avisos;
+  private WifiManager.WifiLock veloz;
 
   @Override protected void onCreate(Bundle b) {
     super.onCreate(b);
@@ -74,6 +81,46 @@ public class Juego extends Activity {
         try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(u))); } catch (ActivityNotFoundException e) { avisa("No hay un navegador para abrir las descargas."); }
       });
     }
+
+    /* jugar en la misma Wi-Fi: el juego pide, manda y pregunta en cada cuadro si llegó algo */
+    @JavascriptInterface public void red(String p) {
+      try {
+        JSONObject o = new JSONObject(p);
+        switch (o.getString("o")) {
+          case "busca": antena(true); red.busca(); break;
+          case "para": red.para(); break;
+          case "abre": antena(true); red.abre(o.getString("i")); break;
+          case "info": red.info(o.getString("i")); break;
+          case "cierra": red.cierra(); break;
+          case "une": antena(true); red.une(o.getString("ip"), o.getInt("p")); break;
+          case "sale": red.sale(); break;
+          case "echa": red.echa(o.getInt("c")); break;
+          case "fin": red.fin(); antena(false); break;
+          default: break;
+        }
+      } catch (JSONException | RuntimeException e) { /* pedido mal escrito: se ignora */ }
+    }
+
+    @JavascriptInterface public void redDi(int c, String m) { red.di(c, m); }
+
+    @JavascriptInterface public String redLee() { return red.lee(); }
+
+    @JavascriptInterface public String aparato() { return Build.MODEL; }
+  }
+
+  /* mientras se juega en la misma Wi-Fi, la antena no se duerme y deja pasar los avisos de las salas */
+  @SuppressWarnings("deprecation")
+  private synchronized void antena(boolean si) {
+    try {
+      if (avisos == null) {
+        WifiManager w = (WifiManager) getApplicationContext().getSystemService(Context.WIFI_SERVICE);
+        avisos = w.createMulticastLock("mocha");
+        avisos.setReferenceCounted(false);
+        veloz = w.createWifiLock(Build.VERSION.SDK_INT >= 29 ? WifiManager.WIFI_MODE_FULL_LOW_LATENCY : WifiManager.WIFI_MODE_FULL_HIGH_PERF, "mocha");
+        veloz.setReferenceCounted(false);
+      }
+      if (si) { avisos.acquire(); veloz.acquire(); } else { avisos.release(); veloz.release(); }
+    } catch (RuntimeException e) { /* el juego sigue igual, solo con la red menos ágil */ }
   }
 
   /* versión del navegador interno de Android, que es el que dibuja el juego */
@@ -102,6 +149,7 @@ public class Juego extends Activity {
     web.addJavascriptInterface(new Puente(), "MochaAndroid");
     web.setWebViewClient(new Cliente());
     setContentView(web);
+    vigila();
     web.requestFocus();
     web.loadUrl(CASA + "index.html");
     completa();
@@ -143,6 +191,26 @@ public class Juego extends Activity {
     return "application/octet-stream";
   }
 
+  /* si las barras del sistema aparecen (un aviso, una captura, un dedo en la orilla), se esconden solas al rato */
+  private void vigila() {
+    if (Build.VERSION.SDK_INT >= 30) {
+      web.setOnApplyWindowInsetsListener((v, i) -> {
+        if (i.isVisible(WindowInsets.Type.navigationBars()) || i.isVisible(WindowInsets.Type.statusBars())) esconde();
+        return WindowInsets.CONSUMED;
+      });
+    } else {
+      getWindow().getDecorView().setOnSystemUiVisibilityChangeListener(f -> { if ((f & View.SYSTEM_UI_FLAG_HIDE_NAVIGATION) == 0) esconde(); });
+    }
+  }
+
+  private final Runnable tapa = () -> { if (hasWindowFocus()) completa(); };
+
+  private void esconde() {
+    View d = getWindow().getDecorView();
+    d.removeCallbacks(tapa);
+    d.postDelayed(tapa, 1200);
+  }
+
   private void completa() {
     if (Build.VERSION.SDK_INT >= 30) {
       getWindow().setDecorFitsSystemWindows(false);
@@ -170,9 +238,10 @@ public class Juego extends Activity {
     atras = t;
     if (web != null) web.evaluateJavascript("if(Game.mode=='play')Game.paused=true", null);
     Toast.makeText(this, "Atrás otra vez para salir", Toast.LENGTH_SHORT).show();
+    esconde();
   }
 
   @Override protected void onPause() { if (web != null) web.onPause(); super.onPause(); }
   @Override protected void onResume() { super.onResume(); if (web != null) web.onResume(); completa(); }
-  @Override protected void onDestroy() { if (web != null) web.destroy(); super.onDestroy(); }
+  @Override protected void onDestroy() { red.fin(); antena(false); if (web != null) web.destroy(); super.onDestroy(); }
 }

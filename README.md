@@ -26,6 +26,15 @@ En **Opciones, Controles** se cambian las teclas y los botones. Reconoce mandos 
 
 Hasta 4 jugadores en el mismo aparato, conectando mandos.
 
+## Jugar en la misma Wi-Fi
+Hasta 5 jugadores, cada uno en su equipo (app de Android o programa de Windows, mezclados). No usa internet ni códigos.
+- «Jugar en Wi-Fi», «Crear sala»: los demás la ven en su lista y entran. Quien la crea elige la etapa.
+- Cada uno juega con sus propios dinos desbloqueados y su propio nivel, y lo que gana queda guardado en su equipo.
+- Una sala nueva parte en la etapa que todos ya abrieron y avanza de a una. Quien gana una etapa que todavía no le tocaba en su historia se lleva la experiencia, pero no se la salta en su avance.
+- «Recuperar sala anterior»: la levanta cualquiera de los que estaban, en la parte donde quedaron. Los que ya eran de la sala entran directo; alguien nuevo pide permiso y lo acepta cualquiera de los que están adentro.
+- Todos deben tener la misma versión del juego.
+- Por dentro: `src/red.js`. El equipo que crea la sala lleva la pelea y manda los cambios unas 30 veces por segundo (cerca de 50 KB por segundo a cada uno). La conexión está en `pc/red.js` y `android/.../Red.java`, que hablan igual: puertos 47610 a 47612 TCP, y 47610 y 47619 UDP. Los dibujos de efectos van por nombre en `DIB`: un efecto nuevo con su propio dibujo debe agregarse ahí para que los demás lo vean.
+
 ## Calidad de imagen
 En **Opciones** hay cuatro niveles: Baja, Media, Alta y Ultra 4K (3840×2160 en una pantalla 4K). El contenido y los dibujos son iguales en todos; cambian la nitidez y la cantidad de luces y partículas. En automático, el juego mide el equipo la primera vez y, si una pelea va lenta, baja un nivel. Los cuadros por segundo pueden ser 60, 90, 120, 144 o sin límite: el mundo avanza siempre a 60 pasos por segundo, así que la velocidad del juego no cambia. Los menús, los minijuegos y las escenas van a 60.
 
@@ -64,6 +73,7 @@ Medida con `tests/robot.js` de corrido, con un solo dino: cerca de 5 horas y 50 
 - `src/ui.js`, `minijuegos.js`, `entrada.js`, `audio.js`, `sonidos.js`, `principal.js`: menús, controles, sonido y arranque.
 
 ## Pruebas (requieren Playwright)
+- `node tests/red.js`: cinco juegos en la misma red (crear, entrar, aceptar, cortes, avance, recuperar). `node tests/copia.js [de] [a]`: lo que ve un invitado es igual a lo que ve quien lleva la pelea.
 - `node tests/prueba.js`: menús, toques, pelea y pantalla girada.
 - `node tests/vida.js`: aldeanos y animales. `node tests/dificultad.js`: niveles de dificultad.
 - `node tests/epico.js`: entradas de jefes, monturas, tramos móviles, rescates y partidas viejas.
