@@ -13,6 +13,7 @@ import android.net.wifi.WifiManager;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.SystemClock;
+import android.provider.Settings;
 import android.view.Display;
 import android.view.View;
 import android.view.WindowInsets;
@@ -35,12 +36,12 @@ import org.json.JSONObject;
 public class Juego extends Activity {
   /* Dirección reservada por Google para archivos internos. No cambiarla: la partida guardada depende de ella. */
   private static final String CASA = "https://appassets.androidplatform.net/";
-  /* lo único de internet que se permite: preguntar por la última versión y abrir las descargas del juego */
-  private static final String VERSIONES = "https://raw.githubusercontent.com/fdoahch-glitch/dino-crasher/HEAD/descargas/version.json";
-  private static final String BAJADAS = "https://github.com/fdoahch-glitch/dino-crasher/";
+  /* lo único de internet que se permite: preguntar por la última versión y bajarla. Es la misma dirección de src/programa.js y pc/principal.js */
+  private static final String BAJADAS = "https://raw.githubusercontent.com/fdoahch-glitch/dino-crasher/HEAD/descargas/";
   private WebView web;
   private long atras = -10000;
   private int caidas;
+  private boolean permiso;
   private final Red red = new Red();
   private WifiManager.MulticastLock avisos;
   private WifiManager.WifiLock veloz;
@@ -75,12 +76,15 @@ public class Juego extends Activity {
       try { return getPackageManager().getPackageInfo(getPackageName(), 0).versionName; } catch (PackageManager.NameNotFoundException e) { return ""; }
     }
 
-    @JavascriptInterface public void abre(String u) {
-      if (u == null || !u.startsWith(BAJADAS)) return;
-      runOnUiThread(() -> {
-        try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(u))); } catch (ActivityNotFoundException e) { avisa("No hay un navegador para abrir las descargas."); }
-      });
+    /* actualizar: baja la app nueva, dice cómo va y abre el instalador de Android */
+    @JavascriptInterface public void baja(String apk, String peso, String huella) {
+      if (!apk.matches("[\\w.-]+\\.apk") || !peso.matches("\\d{1,9}") || !huella.matches("[0-9a-f]{64}")) return;
+      Bajada.empieza(getApplicationContext(), BAJADAS + apk, Long.parseLong(peso), huella);
     }
+
+    @JavascriptInterface public String bajada() { return Bajada.estado(); }
+
+    @JavascriptInterface public void instala() { runOnUiThread(Juego.this::instala); }
 
     /* jugar en la misma Wi-Fi: el juego pide, manda y pregunta en cada cuadro si llegó algo */
     @JavascriptInterface public void red(String p) {
@@ -133,6 +137,27 @@ public class Juego extends Activity {
     new AlertDialog.Builder(this).setTitle("Mocha Dinos").setMessage(s).setPositiveButton("Entendido", null).show();
   }
 
+  /* la primera vez, Android pide permitir que el juego instale su propia versión nueva; al volver, sigue solo */
+  private void instala() {
+    if (!Bajada.archivo(this).exists()) return;
+    try {
+      if (!getPackageManager().canRequestPackageInstalls()) {
+        permiso = true;
+        Toast.makeText(this, "Activa «Permitir de esta fuente» y vuelve atrás", Toast.LENGTH_LONG).show();
+        startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + getPackageName())));
+        return;
+      }
+      startActivity(new Intent(Intent.ACTION_VIEW).setDataAndType(Bajada.direccion(this), "application/vnd.android.package-archive")
+        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK));
+    } catch (ActivityNotFoundException | SecurityException e) { avisa("Tu celular no dejó abrir el instalador."); }
+  }
+
+  private void sigueInstalando() {
+    if (!permiso) return;
+    permiso = false;
+    if (getPackageManager().canRequestPackageInstalls()) instala();
+  }
+
   private void abre() {
     web = new WebView(this);
     web.setBackgroundColor(Color.rgb(27, 16, 48));
@@ -158,7 +183,7 @@ public class Juego extends Activity {
   private class Cliente extends WebViewClient {
     @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
       String u = r.getUrl().toString();
-      if (u.equals(VERSIONES)) return null;
+      if (u.equals(BAJADAS + "version.json")) return null;
       if (u.startsWith(CASA)) {
         String ruta = r.getUrl().getPath().substring(1);
         try {
@@ -242,6 +267,6 @@ public class Juego extends Activity {
   }
 
   @Override protected void onPause() { if (web != null) web.onPause(); super.onPause(); }
-  @Override protected void onResume() { super.onResume(); if (web != null) web.onResume(); completa(); }
+  @Override protected void onResume() { super.onResume(); if (web != null) web.onResume(); completa(); sigueInstalando(); }
   @Override protected void onDestroy() { red.fin(); antena(false); if (web != null) web.destroy(); super.onDestroy(); }
 }

@@ -1,8 +1,9 @@
 'use strict';
 /* Programa de Windows: abre el juego, que viene completo adentro, en su propia ventana. Solo usa internet al tocar «Actualizar»; para jugar en la misma Wi-Fi usa la red de la casa. */
-const {app,BrowserWindow,session,protocol,net,ipcMain,shell,powerSaveBlocker,Menu}=require('electron');
+const {app,BrowserWindow,session,protocol,net,ipcMain,powerSaveBlocker,Menu}=require('electron');
 const path=require('path'),fs=require('fs'),{pathToFileURL}=require('url'),{spawn}=require('child_process'),crypto=require('crypto');
-const REPO='fdoahch-glitch/dino-crasher',WEB='https://github.com/'+REPO+'/',BAJADAS=process.env.MOCHA_BAJADAS||'https://raw.githubusercontent.com/'+REPO+'/HEAD/descargas/';
+/* la misma dirección de src/programa.js y Juego.java */
+const BAJADAS=process.env.MOCHA_BAJADAS||'https://raw.githubusercontent.com/fdoahch-glitch/dino-crasher/HEAD/descargas/';
 /* La partida guardada depende de esta carpeta y de la dirección mocha://juego. No cambiarlas. */
 app.setPath('userData',path.join(app.getPath('appData'),'MochaDinos'));
 const CASA='mocha://juego/',JUEGO=path.join(__dirname,'juego'),AJUSTES=path.join(app.getPath('userData'),'programa.json');
@@ -31,7 +32,6 @@ function pantalla(){aj.llena=!v.isFullScreen();v.setFullScreen(aj.llena);guarda(
 function sale(){red.fin();session.defaultSession.flushStorageData();setTimeout(()=>app.exit(0),4000);app.quit()}
 ipcMain.on('pantalla',pantalla);ipcMain.on('salir',sale);
 ipcMain.on('limite',(e,b)=>{const cambia=aj.libre!=!!b;aj.libre=!!b;if(cambia)guarda();e.returnValue=!!b&&!app.commandLine.hasSwitch('disable-gpu-vsync')});
-ipcMain.on('abre',(_,u)=>{if(typeof u=='string'&&u.startsWith(WEB))shell.openExternal(u)});
 /* ---------- jugar en la misma Wi-Fi ---------- */
 const red=require('./red')(s=>{if(v&&!v.isDestroyed())v.webContents.send('red',s)});
 ipcMain.on('red',(_,o)=>{if(o&&typeof o=='object')red.pide(o)});ipcMain.on('redDi',(_,c,m)=>red.di(c|0,m));app.on('will-quit',()=>red.fin());
