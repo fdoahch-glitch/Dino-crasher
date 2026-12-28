@@ -63,6 +63,7 @@ Medida con `tests/robot.js` de corrido, con un solo dino: cerca de 5 horas y 50 
 
 ## Archivos
 - `src/art.js`, `rig.js`, `personajes.js`, `fondos.js`, `dibujo.js`: arte.
+- `src/ambiente.js`: tono, rayos de luz y reflejos propios de cada escenario.
 - `src/datos.js`: armas, mascotas, etapas, historia y chistes. `src/capitulos.js`: partes, regiones, jaulas y gemas. Aquí se ajusta casi todo.
 - `src/combate.js`, `enemigos.js`, `jefes.js`, `poderes.js`, `mundo.js`: combate, enemigos y poderes.
 - `src/vida.js`: aldeanos que responden, animales y sus regalos.

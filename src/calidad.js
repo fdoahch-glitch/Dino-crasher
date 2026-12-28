@@ -11,7 +11,7 @@ const nomCal=()=>save.opt.cal<0?'Auto ('+CALI[nivel].n+')':CALI[save.opt.cal].n;
 function mideEquipo(){
   try{const w=1280,h=720,a=document.createElement('canvas'),b=document.createElement('canvas');a.width=b.width=w;a.height=b.height=h;const x=a.getContext('2d',{alpha:false}),y=b.getContext('2d');y.fillStyle='#8fd05288';y.fillRect(0,0,w,h);
     const vuelta=n=>{const t=performance.now();for(let i=0;i<n;i++)x.drawImage(b,i%7,0);x.getImageData(0,0,1,1);return performance.now()-t};vuelta(8);let n=24,t=vuelta(n);if(t<12){n=240;t=vuelta(n)}
-    const porPunto=t/(n*w*h),pide=k=>1067*600*k*k*9*porPunto,cel=matchMedia('(pointer:coarse)').matches,mem=navigator.deviceMemory||8,nuc=navigator.hardwareConcurrency||4;
+    const porPunto=t/(n*w*h),pide=k=>1067*600*k*k*11*porPunto,cel=matchMedia('(pointer:coarse)').matches,mem=navigator.deviceMemory||8,nuc=navigator.hardwareConcurrency||4;
     if(pide(1.6)>40)return 0;if(mem<4||nuc<4)return 1;if(pide(3.6)<5&&!cel&&mem>=8)return 3;return pide(2.4)<5?2:1}catch(e){return 1}}
 /* ---------- cuadros por segundo ---------- */
 /* El mundo avanza siempre a 60 pasos por segundo, así que la velocidad del juego no cambia nunca.
@@ -53,7 +53,8 @@ function salpica(X){X.strokeStyle='#e4f4ff';X.lineWidth=2;for(let i=0;i<22;i++){
 /* motas grandes y desenfocadas muy cerca de la cámara, y un borde apenas más oscuro que da profundidad */
 let BORDE=null;
 function cerquita(X,cam,t,col){for(let i=0;i<7;i++){const x=((i*263-cam*1.35+Math.sin(t*.5+i)*40+t*9)%(W+240)+W+240)%(W+240)-120,y=(i*137+Math.sin(t*.35+i*2)*50)%H;brillo(X,x,y,34+i%3*16,col,.12)}
-  if(!BORDE){const c=lienzo(160,90),x=c.getContext('2d'),q=x.createRadialGradient(80,45,34,80,45,98);q.addColorStop(0,'rgba(20,8,40,0)');q.addColorStop(1,'rgba(20,8,40,.34)');x.fillStyle=q;x.fillRect(0,0,160,90);BORDE=foto(c)}X.drawImage(BORDE,-20,-20,W+40,H+40)}
+  const am=bgT.am;if(!BORDE||BORDE.am!=am){const c=lienzo(160,90),x=c.getContext('2d'),q=x.createRadialGradient(80,45,34,80,45,98);q.addColorStop(0,'rgba(20,8,40,0)');q.addColorStop(1,'rgba(20,8,40,.34)');x.fillStyle=q;x.fillRect(0,0,160,90);
+    if(am){const sx=160*am.x,z=x.createLinearGradient(sx,am.ab?90:0,160-sx,am.ab?0:90);z.addColorStop(0,am.a+'30');z.addColorStop(.42,am.a+'00');z.addColorStop(.6,am.b+'00');z.addColorStop(1,am.b+'3c');x.fillStyle=z;x.fillRect(0,0,160,90)}BORDE={c:foto(c),am}}X.drawImage(BORDE.c,-20,-20,W+40,H+40)}
 /* contador, para quien quiera ver el rendimiento */
 let cuFps=0,tFps=0,vFps=0;
 function verFps(X){cuFps++;const t=performance.now();if(t-tFps>500){vFps=Math.round(cuFps*1000/(t-tFps));tFps=t;cuFps=0}if(save.opt.vfps)txt(X,vFps+' FPS · '+cv.width+'×'+cv.height,W/2,H-12,15,'#d8ffb0','center',{b:1,lw:4})}
