@@ -42,7 +42,7 @@ jobs:
         run: |
           set -euo pipefail
           APPDIR="$PWD/salida/MochaDinos.AppDir"
-          mkdir -p "$APPDIR/usr/lib/mocha-dinos/resources/app" "$APPDIR/usr/bin" "$APPDIR/usr/share/icons/hicolor/512x512/apps"
+          mkdir -p "$APPDIR/usr/lib/mocha-dinos/resources/app/juego" "$APPDIR/usr/bin" "$APPDIR/usr/share/icons/hicolor/512x512/apps"
           cp -a electron-linux/. "$APPDIR/usr/lib/mocha-dinos/"
           rm -f "$APPDIR/usr/lib/mocha-dinos/resources/default_app.asar"
           cp pc/principal.js pc/puente.js pc/red.js "$APPDIR/usr/lib/mocha-dinos/resources/app/"
