@@ -10,6 +10,8 @@ on:
       - "estilo.css"
       - "manifest.json"
       - ".github/workflows/linux-appimage.yml"
+  pull_request:
+    branches: [claude/project-thread-22f9de]
   workflow_dispatch:
 
 permissions:
