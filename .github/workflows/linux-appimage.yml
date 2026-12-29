@@ -2,7 +2,7 @@ name: Compilar AppImage Linux
 
 on:
   push:
-    branches: [linux-appimage-build]
+    branches: [claude/project-thread-22f9de, linux-appimage-build]
     paths:
       - "pc/**"
       - "src/**"
