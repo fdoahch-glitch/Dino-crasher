@@ -6,7 +6,7 @@ const path=require('path'),fs=require('fs'),{pathToFileURL}=require('url'),{spaw
 const BAJADAS=process.env.MOCHA_BAJADAS||'https://raw.githubusercontent.com/fdoahch-glitch/dino-crasher/HEAD/descargas/';
 /* La partida guardada depende de esta carpeta y de la dirección mocha://juego. No cambiarlas. */
 app.setPath('userData',path.join(app.getPath('appData'),'MochaDinos'));
-const LINUX=process.platform==='linux';
+const LINUX=process.platform==='linux',ZIP=path.join(__dirname,'unzip');
 const CASA='mocha://juego/',JUEGO_EMPAQUETADO=path.join(__dirname,'juego'),JUEGO=LINUX?path.join(app.getPath('userData'),'juego'):JUEGO_EMPAQUETADO,AJUSTES=path.join(app.getPath('userData'),'programa.json');
 let aj={llena:true,libre:false};try{aj={...aj,...JSON.parse(fs.readFileSync(AJUSTES,'utf8'))}}catch(e){}
 const guarda=()=>{try{fs.mkdirSync(path.dirname(AJUSTES),{recursive:true});fs.writeFileSync(AJUSTES,JSON.stringify(aj))}catch(e){}};
@@ -47,7 +47,7 @@ ipcMain.on('red',(_,o)=>{if(o&&typeof o=='object')red.pide(o)});ipcMain.on('redD
 ipcMain.handle('busca',async()=>{const r=await net.fetch(BAJADAS+'version.json',{cache:'no-store'});if(!r.ok)return{ok:false};nueva=await r.json();return{ok:true,d:{version:String(nueva.version),apk:String(nueva.apk)}}});
 /* Linux: el AppImage es de solo lectura. Se actualiza el juego en userData y luego se relanza el propio AppImage. */
 function validaZipLinux(archivo){
-  const listado=spawnSync('unzip',['-Z1',archivo],{encoding:'utf8',timeout:30000,maxBuffer:8*1024*1024});
+  const listado=spawnSync(ZIP,['-Z1',archivo],{encoding:'utf8',timeout:30000,maxBuffer:8*1024*1024});
   if(listado.error||listado.status!==0)throw new Error('No se encontró unzip o el paquete no es válido');
   const nombres=listado.stdout.split(/\r?\n/).filter(Boolean);
   if(!nombres.some(n=>n==='index.html')||!nombres.some(n=>n==='version.txt'))throw new Error('El paquete no contiene el juego completo');
@@ -64,7 +64,7 @@ ipcMain.handle('baja',async e=>{
       await new Promise((o,x)=>{s.on('error',x);s.end(o)});
       if(n!==Number(a.pesoJuego)||h.digest('hex')!==String(a.shaJuego).toLowerCase())throw new Error('El paquete descargado no coincide con su huella');
       validaZipLinux(f);
-      const stage=path.join(dir,'juego-nuevo'),unzip=spawnSync('unzip',['-q',f,'-d',stage],{encoding:'utf8',timeout:120000});
+      const stage=path.join(dir,'juego-nuevo'),unzip=spawnSync(ZIP,['-q',f,'-d',stage],{encoding:'utf8',timeout:120000});
       if(unzip.error||unzip.status!==0)throw new Error('No se pudo extraer la actualización');
       if(!fs.existsSync(path.join(stage,'index.html'))||fs.readFileSync(path.join(stage,'version.txt'),'utf8').trim()!==String(a.version))throw new Error('La versión descargada no coincide');
       if(pendienteLinux)fs.rmSync(pendienteLinux,{recursive:true,force:true});
