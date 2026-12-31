@@ -58,7 +58,7 @@ ipcMain.handle('baja',async e=>{
   if(LINUX){
     if(!a||!/^[\w.-]+\.zip$/.test(a.juego||'')||!/^[0-9a-f]{64}$/i.test(a.shaJuego||'')||!Number.isSafeInteger(Number(a.pesoJuego))||Number(a.pesoJuego)<1)throw new Error('No hay paquete Linux válido');
     const r=await net.fetch(BAJADAS+a.juego,{cache:'no-store'});if(!r.ok)throw new Error('No se pudo descargar el juego');
-    const dir=fs.mkdtempSync(path.join(app.getPath('temp'),'mocha-linux-')),f=path.join(dir,a.juego),h=crypto.createHash('sha256'),s=fs.createWriteStream(f);let n=0,p=-1;
+    const dir=fs.mkdtempSync(path.join(path.dirname(JUEGO),'.mocha-linux-')),f=path.join(dir,a.juego),h=crypto.createHash('sha256'),s=fs.createWriteStream(f);let n=0,p=-1;
     try{
       for await(const c of r.body){n+=c.length;h.update(c);if(!s.write(c))await new Promise(o=>s.once('drain',o));const q=Math.min(99,Math.floor(n/Number(a.pesoJuego)*100));if(q!==p){p=q;e.sender.send('avance',q)}}
       await new Promise((o,x)=>{s.on('error',x);s.end(o)});
@@ -67,7 +67,7 @@ ipcMain.handle('baja',async e=>{
       const stage=path.join(dir,'juego-nuevo'),unzip=spawnSync(ZIP,['-q',f,'-d',stage],{encoding:'utf8',timeout:120000});
       if(unzip.error||unzip.status!==0)throw new Error('No se pudo extraer la actualización');
       if(!fs.existsSync(path.join(stage,'index.html'))||fs.readFileSync(path.join(stage,'version.txt'),'utf8').trim()!==String(a.version))throw new Error('La versión descargada no coincide');
-      if(pendienteLinux)fs.rmSync(pendienteLinux,{recursive:true,force:true});
+      if(pendienteLinux)fs.rmSync(path.dirname(pendienteLinux),{recursive:true,force:true});
       pendienteLinux=stage;bajado=f;return true;
     }catch(err){fs.rmSync(dir,{recursive:true,force:true});throw err}
   }
@@ -77,6 +77,6 @@ ipcMain.handle('baja',async e=>{
   await new Promise((o,x)=>{s.on('error',x);s.end(o)});if(h.digest('hex')!=a.sha256){fs.rmSync(f,{force:true});throw new Error('Archivo dañado')}bajado=f;return true
 });
 ipcMain.on('instala',()=>{
-  if(LINUX){if(!pendienteLinux)return;try{const anterior=JUEGO+'.anterior';fs.rmSync(anterior,{recursive:true,force:true});if(fs.existsSync(JUEGO))fs.renameSync(JUEGO,anterior);try{fs.renameSync(pendienteLinux,JUEGO)}catch(err){if(fs.existsSync(anterior))fs.renameSync(anterior,JUEGO);throw err}fs.rmSync(anterior,{recursive:true,force:true});const imagen=process.env.APPIMAGE;if(imagen)spawn(imagen,[],{detached:true,stdio:'ignore',env:process.env}).unref();else app.relaunch();app.exit(0)}catch(err){console.error('No se pudo instalar Mocha Dinos:',err);return}return}
+  if(LINUX){if(!pendienteLinux)return;try{const anterior=JUEGO+'.anterior',temporal=path.dirname(pendienteLinux);fs.rmSync(anterior,{recursive:true,force:true});if(fs.existsSync(JUEGO))fs.renameSync(JUEGO,anterior);try{fs.renameSync(pendienteLinux,JUEGO)}catch(err){if(fs.existsSync(anterior))fs.renameSync(anterior,JUEGO);throw err}fs.rmSync(anterior,{recursive:true,force:true});fs.rmSync(temporal,{recursive:true,force:true});pendienteLinux=null;const imagen=process.env.APPIMAGE;if(imagen)spawn(imagen,[],{detached:true,stdio:'ignore',env:process.env}).unref();else app.relaunch();app.exit(0)}catch(err){console.error('No se pudo instalar Mocha Dinos:',err);return}return}
   if(!bajado)return;spawn(bajado,['/S','/abrir'],{detached:true,stdio:'ignore'}).unref();app.quit()
 });
