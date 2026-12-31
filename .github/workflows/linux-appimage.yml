@@ -2,7 +2,7 @@ name: Compilar AppImage Linux
 
 on:
   push:
-    branches: [claude/project-thread-22f9de, linux-appimage-build]
+    branches: [claude/project-thread-22f9de, linux-appimage-build, fix/linux-auto-updater]
     paths:
       - "pc/**"
       - "src/**"
@@ -44,11 +44,14 @@ jobs:
         run: |
           set -euo pipefail
           APPDIR="$PWD/salida/MochaDinos.AppDir"
+          GAME_VERSION="$(node -p \"require('./descargas/version.json').version\")"
+          APP_VERSION="${GAME_VERSION}.0"
           mkdir -p "$APPDIR/usr/lib/mocha-dinos/resources/app/juego" "$APPDIR/usr/bin" "$APPDIR/usr/share/icons/hicolor/512x512/apps"
           cp -a electron-linux/. "$APPDIR/usr/lib/mocha-dinos/"
           rm -f "$APPDIR/usr/lib/mocha-dinos/resources/default_app.asar"
           cp pc/principal.js pc/puente.js pc/red.js "$APPDIR/usr/lib/mocha-dinos/resources/app/"
-          cp pc/package.json "$APPDIR/usr/lib/mocha-dinos/resources/app/package.json"
+          sed "s/\\\"0.0.0\\\"/\\\"$APP_VERSION\\\"/" pc/package.json > "$APPDIR/usr/lib/mocha-dinos/resources/app/package.json"
+          printf '%s\\n' "$GAME_VERSION" > "$APPDIR/usr/lib/mocha-dinos/resources/app/juego/version.txt"
           cp -a index.html estilo.css manifest.json src licencias "$APPDIR/usr/lib/mocha-dinos/resources/app/juego"
           mkdir -p "$APPDIR/usr/lib/mocha-dinos/resources/app/juego"
           # Colocar el juego dentro de la carpeta que espera principal.js.
@@ -76,8 +79,7 @@ jobs:
           Categories=Game;ArcadeGame;
           Terminal=false
           EOF
-          VC="$(git rev-list --count HEAD)"
-          echo "VERSION=2.$VC.0" >> "$GITHUB_ENV"
+          echo "VERSION=$APP_VERSION" >> "$GITHUB_ENV"
           echo "APPDIR=$APPDIR" >> "$GITHUB_ENV"
 
       - name: Crear AppImage
