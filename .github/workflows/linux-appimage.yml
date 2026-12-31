@@ -2,7 +2,7 @@ name: Compilar AppImage Linux
 
 on:
   push:
-    branches: [claude/project-thread-22f9de, linux-appimage-build]
+    branches: [claude/project-thread-22f9de, linux-appimage-build, fix/linux-auto-updater]
     paths:
       - "pc/**"
       - "src/**"
@@ -30,7 +30,7 @@ jobs:
       - name: Instalar herramientas
         run: |
           sudo apt-get update
-          sudo apt-get install -y imagemagick file wget
+          sudo apt-get install -y imagemagick file wget unzip
 
       - name: Descargar Electron para Linux
         run: |
@@ -44,11 +44,21 @@ jobs:
         run: |
           set -euo pipefail
           APPDIR="$PWD/salida/MochaDinos.AppDir"
+          GAME_VERSION="$(node -p "require('./descargas/version.json').version")"
+          APP_VERSION="${GAME_VERSION}.0"
           mkdir -p "$APPDIR/usr/lib/mocha-dinos/resources/app/juego" "$APPDIR/usr/bin" "$APPDIR/usr/share/icons/hicolor/512x512/apps"
           cp -a electron-linux/. "$APPDIR/usr/lib/mocha-dinos/"
           rm -f "$APPDIR/usr/lib/mocha-dinos/resources/default_app.asar"
           cp pc/principal.js pc/puente.js pc/red.js "$APPDIR/usr/lib/mocha-dinos/resources/app/"
-          cp pc/package.json "$APPDIR/usr/lib/mocha-dinos/resources/app/package.json"
+          cp "$(command -v unzip)" "$APPDIR/usr/lib/mocha-dinos/resources/app/unzip"
+          chmod +x "$APPDIR/usr/lib/mocha-dinos/resources/app/unzip"
+          # Incluir bibliotecas de unzip que no suelen venir en todas las distribuciones.
+          mkdir -p "$APPDIR/usr/lib/mocha-dinos/lib"
+          BZ2="$(ldconfig -p | awk '$1=="libbz2.so.1.0" {print $NF; exit}')"
+          if [ -n "$BZ2" ]; then cp -L "$BZ2" "$APPDIR/usr/lib/mocha-dinos/lib/"; fi
+          node --check pc/principal.js
+          sed "s/0.0.0/$APP_VERSION/" pc/package.json > "$APPDIR/usr/lib/mocha-dinos/resources/app/package.json"
+          printf '%s\n' "$GAME_VERSION" > "$APPDIR/usr/lib/mocha-dinos/resources/app/juego/version.txt"
           cp -a index.html estilo.css manifest.json src licencias "$APPDIR/usr/lib/mocha-dinos/resources/app/juego"
           mkdir -p "$APPDIR/usr/lib/mocha-dinos/resources/app/juego"
           # Colocar el juego dentro de la carpeta que espera principal.js.
@@ -59,6 +69,7 @@ jobs:
           cat > "$APPDIR/AppRun" <<'EOF'
           #!/bin/sh
           HERE="$(dirname "$(readlink -f "$0")")"
+          export LD_LIBRARY_PATH="$HERE/usr/lib/mocha-dinos/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
           exec "$HERE/usr/lib/mocha-dinos/electron" "$HERE/usr/lib/mocha-dinos/resources/app" "$@"
           EOF
           chmod +x "$APPDIR/AppRun" "$APPDIR/usr/lib/mocha-dinos/electron"
@@ -76,8 +87,7 @@ jobs:
           Categories=Game;ArcadeGame;
           Terminal=false
           EOF
-          VC="$(git rev-list --count HEAD)"
-          echo "VERSION=2.$VC.0" >> "$GITHUB_ENV"
+          echo "VERSION=$APP_VERSION" >> "$GITHUB_ENV"
           echo "APPDIR=$APPDIR" >> "$GITHUB_ENV"
 
       - name: Crear AppImage
