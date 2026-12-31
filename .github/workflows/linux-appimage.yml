@@ -30,7 +30,7 @@ jobs:
       - name: Instalar herramientas
         run: |
           sudo apt-get update
-          sudo apt-get install -y imagemagick file wget
+          sudo apt-get install -y imagemagick file wget unzip
 
       - name: Descargar Electron para Linux
         run: |
@@ -50,6 +50,14 @@ jobs:
           cp -a electron-linux/. "$APPDIR/usr/lib/mocha-dinos/"
           rm -f "$APPDIR/usr/lib/mocha-dinos/resources/default_app.asar"
           cp pc/principal.js pc/puente.js pc/red.js "$APPDIR/usr/lib/mocha-dinos/resources/app/"
+          cp "$(command -v unzip)" "$APPDIR/usr/lib/mocha-dinos/resources/app/unzip"
+          chmod +x "$APPDIR/usr/lib/mocha-dinos/resources/app/unzip"
+          # Incluir bibliotecas de unzip que no suelen venir en todas las distribuciones.
+          mkdir -p "$APPDIR/usr/lib/mocha-dinos/lib"
+          ldd "$(command -v unzip)" | awk '/=> \\// {print $3} /^\\// {print $1}' | while read -r lib; do
+            case "$lib" in */libc.so*|*/libm.so*|*/libpthread.so*|*/libdl.so*|*/ld-linux*) ;; *) cp -L "$lib" "$APPDIR/usr/lib/mocha-dinos/lib/" ;; esac
+          done
+          node --check pc/principal.js
           sed "s/0.0.0/$APP_VERSION/" pc/package.json > "$APPDIR/usr/lib/mocha-dinos/resources/app/package.json"
           printf '%s\n' "$GAME_VERSION" > "$APPDIR/usr/lib/mocha-dinos/resources/app/juego/version.txt"
           cp -a index.html estilo.css manifest.json src licencias "$APPDIR/usr/lib/mocha-dinos/resources/app/juego"
@@ -62,6 +70,7 @@ jobs:
           cat > "$APPDIR/AppRun" <<'EOF'
           #!/bin/sh
           HERE="$(dirname "$(readlink -f "$0")")"
+          export LD_LIBRARY_PATH="$HERE/usr/lib/mocha-dinos/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
           exec "$HERE/usr/lib/mocha-dinos/electron" "$HERE/usr/lib/mocha-dinos/resources/app" "$@"
           EOF
           chmod +x "$APPDIR/AppRun" "$APPDIR/usr/lib/mocha-dinos/electron"
