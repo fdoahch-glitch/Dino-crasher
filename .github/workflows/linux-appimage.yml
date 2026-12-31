@@ -44,14 +44,14 @@ jobs:
         run: |
           set -euo pipefail
           APPDIR="$PWD/salida/MochaDinos.AppDir"
-          GAME_VERSION="$(node -p \"require('./descargas/version.json').version\")"
+          GAME_VERSION="$(node -p "require('./descargas/version.json').version")"
           APP_VERSION="${GAME_VERSION}.0"
           mkdir -p "$APPDIR/usr/lib/mocha-dinos/resources/app/juego" "$APPDIR/usr/bin" "$APPDIR/usr/share/icons/hicolor/512x512/apps"
           cp -a electron-linux/. "$APPDIR/usr/lib/mocha-dinos/"
           rm -f "$APPDIR/usr/lib/mocha-dinos/resources/default_app.asar"
           cp pc/principal.js pc/puente.js pc/red.js "$APPDIR/usr/lib/mocha-dinos/resources/app/"
-          sed "s/\\\"0.0.0\\\"/\\\"$APP_VERSION\\\"/" pc/package.json > "$APPDIR/usr/lib/mocha-dinos/resources/app/package.json"
-          printf '%s\\n' "$GAME_VERSION" > "$APPDIR/usr/lib/mocha-dinos/resources/app/juego/version.txt"
+          sed "s/0.0.0/$APP_VERSION/" pc/package.json > "$APPDIR/usr/lib/mocha-dinos/resources/app/package.json"
+          printf '%s\n' "$GAME_VERSION" > "$APPDIR/usr/lib/mocha-dinos/resources/app/juego/version.txt"
           cp -a index.html estilo.css manifest.json src licencias "$APPDIR/usr/lib/mocha-dinos/resources/app/juego"
           mkdir -p "$APPDIR/usr/lib/mocha-dinos/resources/app/juego"
           # Colocar el juego dentro de la carpeta que espera principal.js.
