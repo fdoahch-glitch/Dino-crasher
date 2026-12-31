@@ -49,14 +49,14 @@ ipcMain.handle('busca',async()=>{const r=await net.fetch(BAJADAS+'version.json',
 function validaZipLinux(archivo){
   const listado=spawnSync('unzip',['-Z1',archivo],{encoding:'utf8',timeout:30000,maxBuffer:8*1024*1024});
   if(listado.error||listado.status!==0)throw new Error('No se encontró unzip o el paquete no es válido');
-  const nombres=listado.stdout.split(/\\r?\\n/).filter(Boolean);
+  const nombres=listado.stdout.split(/\r?\n/).filter(Boolean);
   if(!nombres.some(n=>n==='index.html')||!nombres.some(n=>n==='version.txt'))throw new Error('El paquete no contiene el juego completo');
-  for(const n of nombres){const p=n.replace(/\\\\/g,'/');if(p.startsWith('/')||/^[A-Za-z]:/.test(p)||p.split('/').includes('..'))throw new Error('Ruta insegura dentro del paquete')}
+  for(const n of nombres){const p=n.replace(/\\/g,'/');if(p.startsWith('/')||/^[A-Za-z]:/.test(p)||p.split('/').includes('..'))throw new Error('Ruta insegura dentro del paquete')}
 }
 ipcMain.handle('baja',async e=>{
   const a=nueva;
   if(LINUX){
-    if(!a||!/^[\\w.-]+\\.zip$/.test(a.juego||'')||!/^[0-9a-f]{64}$/i.test(a.shaJuego||'')||!Number.isSafeInteger(Number(a.pesoJuego))||Number(a.pesoJuego)<1)throw new Error('No hay paquete Linux válido');
+    if(!a||!/^[\w.-]+\.zip$/.test(a.juego||'')||!/^[0-9a-f]{64}$/i.test(a.shaJuego||'')||!Number.isSafeInteger(Number(a.pesoJuego))||Number(a.pesoJuego)<1)throw new Error('No hay paquete Linux válido');
     const r=await net.fetch(BAJADAS+a.juego,{cache:'no-store'});if(!r.ok)throw new Error('No se pudo descargar el juego');
     const dir=fs.mkdtempSync(path.join(app.getPath('temp'),'mocha-linux-')),f=path.join(dir,a.juego),h=crypto.createHash('sha256'),s=fs.createWriteStream(f);let n=0,p=-1;
     try{
@@ -71,7 +71,7 @@ ipcMain.handle('baja',async e=>{
       pendienteLinux=stage;bajado=f;return true;
     }catch(err){fs.rmSync(dir,{recursive:true,force:true});throw err}
   }
-  if(!a||!/^[\\w.-]+\\.exe$/.test(a.exe)||!/^[0-9a-f]{64}$/.test(a.sha256))throw new Error('Sin actualizador');
+  if(!a||!/^[\w.-]+\.exe$/.test(a.exe)||!/^[0-9a-f]{64}$/.test(a.sha256))throw new Error('Sin actualizador');
   const r=await net.fetch(BAJADAS+a.exe,{cache:'no-store'});if(!r.ok)throw new Error('No se pudo bajar');const f=path.join(fs.mkdtempSync(path.join(app.getPath('temp'),'mocha-')),a.exe),h=crypto.createHash('sha256'),s=fs.createWriteStream(f);let n=0,p=-1;
   for await(const c of r.body){n+=c.length;h.update(c);if(!s.write(c))await new Promise(o=>s.once('drain',o));const q=Math.min(99,Math.floor(n/a.peso*100));if(q!=p){p=q;e.sender.send('avance',q)}}
   await new Promise((o,x)=>{s.on('error',x);s.end(o)});if(h.digest('hex')!=a.sha256){fs.rmSync(f,{force:true});throw new Error('Archivo dañado')}bajado=f;return true
