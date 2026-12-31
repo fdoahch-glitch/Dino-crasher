@@ -54,9 +54,8 @@ jobs:
           chmod +x "$APPDIR/usr/lib/mocha-dinos/resources/app/unzip"
           # Incluir bibliotecas de unzip que no suelen venir en todas las distribuciones.
           mkdir -p "$APPDIR/usr/lib/mocha-dinos/lib"
-          ldd "$(command -v unzip)" | awk '/=> \\// {print $3} /^\\// {print $1}' | while read -r lib; do
-            case "$lib" in */libc.so*|*/libm.so*|*/libpthread.so*|*/libdl.so*|*/ld-linux*) ;; *) cp -L "$lib" "$APPDIR/usr/lib/mocha-dinos/lib/" ;; esac
-          done
+          BZ2="$(ldconfig -p | awk '$1=="libbz2.so.1.0" {print $NF; exit}')"
+          if [ -n "$BZ2" ]; then cp -L "$BZ2" "$APPDIR/usr/lib/mocha-dinos/lib/"; fi
           node --check pc/principal.js
           sed "s/0.0.0/$APP_VERSION/" pc/package.json > "$APPDIR/usr/lib/mocha-dinos/resources/app/package.json"
           printf '%s\n' "$GAME_VERSION" > "$APPDIR/usr/lib/mocha-dinos/resources/app/juego/version.txt"
