@@ -108,7 +108,7 @@ ach(X){scene('noche');drawBg(X,300,time);dim(X,.4);title(X,'Logros');if(backBtn(
    txt(X,d.n,x+w/2,y+238,36,'#ffcf4a','center',{max:w-24});txt(X,off?'Termina la historia para abrirlo':d.f,x+w/2,y+272,17,'#c25d2a','center',{b:1,flat:1,max:w-20});
    d.l.forEach((s,k)=>txt(X,s,x+w/2,y+302+k*25,18,'#5b3222','center',{b:1,flat:1,max:w-24}));
    if(btn(X,'d'+i,x+16,y+H-126-78,w-32,62,on?'Elegido':off?'Cerrado':'Elegir',{c:d.c,n:28,off})&&!off){const era=Game.ins;Game.ins=i==3;if(i<3)save.opt.dif=i;if(era!=Game.ins){charData(Game.hid).sel=undefined;MAP.init()}store();gx(i>1?'roar':'ok');go2('map')}})},
-opt(X){scene('bosque');drawBg(X,900,time);dim(X,.4);title(X,'Opciones');if(backBtn(X,'title'))return;const o=save.opt,w=Math.min(440,(W-70)/2),h=62,sn=k=>o[k]?'sí':'no',pos=(c,i)=>[W/2+(c?10:-w-10),96+i*74];UI.def='cal';
+opt(X){scene('bosque');drawBg(X,900,time);dim(X,.4);title(X,'Opciones');if(backBtn(X,'title'))return;const o=save.opt,w=Math.min(440,(W-70)/2),h=62,sn=k=>o[k]?'sí':'no',pos=(c,i)=>[W/2+(c?10:-w-10),96+i*(PC&&PC.linux?64:74)];UI.def='cal';
   const B=(c,i,id,s,co,n=27)=>btn(X,id,...pos(c,i),w,h,s,{c:co,n}),si=k=>o[k]?'v':'g';
   if(B(0,0,'snd','Sonidos: '+sn('snd'),si('snd'))){o.snd=o.snd?0:1;Snd.on=!!o.snd;Snd.music(o.mus?'menu':null);store()}
   if(B(0,1,'mus','Música: '+sn('mus'),si('mus'))){o.mus=o.mus?0:1;Snd.mus=!!o.mus;Snd.music(o.mus?'menu':null);store()}
