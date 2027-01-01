@@ -36,7 +36,16 @@ function ventana(){
   w.on('before-input-event',(e,i)=>{if(i.type=='keyDown'&&!i.isAutoRepeat&&(i.key=='F11'||i.alt&&i.key=='Enter')){e.preventDefault();pantalla()}});
   w.on('did-start-loading',()=>red.fin());w.on('render-process-gone',(_,d)=>{if(d.reason!='clean-exit')w.reload()});
   v.loadURL(CASA+'index.html')}
-function pantalla(){aj.llena=!v.isFullScreen();v.setFullScreen(aj.llena);guarda()}
+function pantalla(){
+  aj.llena=!v.isFullScreen();
+  if(LINUX&&!aj.llena&&aj.res){
+    const nativa=screen.getPrimaryDisplay().size;
+    if(aj.res.w===nativa.width&&aj.res.h===nativa.height)aj.res={w:1280,h:720};
+  }
+  v.setFullScreen(aj.llena);
+  if(LINUX&&!aj.llena&&aj.res){v.setContentSize(aj.res.w,aj.res.h);v.center()}
+  guarda()
+}
 /* guarda y cierra; si algo se queda pegado, igual se cierra a los pocos segundos */
 function sale(){red.fin();session.defaultSession.flushStorageData();setTimeout(()=>app.exit(0),4000);app.quit()}
 ipcMain.on('pantalla',pantalla);ipcMain.on('salir',sale);
@@ -60,7 +69,7 @@ function cambiaResolucionLinux(){
   aj.res={w:siguiente.w,h:siguiente.h};const nativa=screen.getPrimaryDisplay().size;aj.llena=siguiente.w===nativa.width&&siguiente.h===nativa.height;guarda();
   if(v.isFullScreen()!==aj.llena)v.setFullScreen(aj.llena);
   if(!aj.llena){v.setContentSize(siguiente.w,siguiente.h);v.center()}
-  return datosResolucionLinux();
+  return{opciones:d.opciones,actual:{w:siguiente.w,h:siguiente.h,n:siguiente.n},indice:d.opciones.findIndex(o=>o.w===siguiente.w&&o.h===siguiente.h)};
 }
 ipcMain.on('resolucion',e=>{e.returnValue=LINUX?datosResolucionLinux():null});
 ipcMain.on('cambiaResolucion',e=>{e.returnValue=LINUX?cambiaResolucionLinux():null});
