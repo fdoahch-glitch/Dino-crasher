@@ -29,7 +29,7 @@ if(!app.requestSingleInstanceLock())app.quit();else{
   app.on('window-all-closed',()=>app.quit())}
 function ventana(){
   const tam=LINUX&&aj.res&&Number.isInteger(aj.res.w)&&Number.isInteger(aj.res.h)?aj.res:{w:1280,h:720};
-  v=new BrowserWindow({width:tam.w,height:tam.h,minWidth:640,minHeight:360,useContentSize:true,fullscreen:LINUX?aj.llena&&!aj.res:aj.llena,backgroundColor:'#1b1030',title:'Mocha Dinos',show:false,
+  v=new BrowserWindow({width:tam.w,height:tam.h,minWidth:640,minHeight:360,useContentSize:true,fullscreen:aj.llena,backgroundColor:'#1b1030',title:'Mocha Dinos',show:false,
     webPreferences:{preload:path.join(__dirname,'puente.js'),contextIsolation:true,sandbox:true,spellcheck:false,nodeIntegration:false,autoplayPolicy:'no-user-gesture-required',additionalArguments:['--mocha-version='+(LINUX?versionJuego():app.getVersion())]}});
   v.once('ready-to-show',()=>v.show());
   const w=v.webContents;w.setWindowOpenHandler(()=>({action:'deny'}));w.on('will-navigate',e=>e.preventDefault());w.session.setPermissionRequestHandler((_,p,ok)=>ok(p=='fullscreen'));
