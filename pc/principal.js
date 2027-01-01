@@ -1,6 +1,6 @@
 'use strict';
 /* Programa de Windows: abre el juego, que viene completo adentro, en su propia ventana. Solo usa internet para buscar una versión nueva; para jugar en la misma Wi-Fi usa la red de la casa. */
-const {app,BrowserWindow,session,protocol,net,ipcMain,powerSaveBlocker,Menu}=require('electron');
+const {app,BrowserWindow,session,protocol,net,ipcMain,powerSaveBlocker,Menu,screen}=require('electron');
 const path=require('path'),fs=require('fs'),{pathToFileURL}=require('url'),{spawn,spawnSync}=require('child_process'),crypto=require('crypto');
 /* la misma dirección de src/programa.js y Juego.java */
 const BAJADAS=process.env.MOCHA_BAJADAS||'https://raw.githubusercontent.com/fdoahch-glitch/dino-crasher/HEAD/descargas/';
@@ -8,7 +8,7 @@ const BAJADAS=process.env.MOCHA_BAJADAS||'https://raw.githubusercontent.com/fdoa
 app.setPath('userData',path.join(app.getPath('appData'),'MochaDinos'));
 const LINUX=process.platform==='linux',ZIP=path.join(__dirname,'unzip');
 const CASA='mocha://juego/',JUEGO_EMPAQUETADO=path.join(__dirname,'juego'),JUEGO=LINUX?path.join(app.getPath('userData'),'juego'):JUEGO_EMPAQUETADO,AJUSTES=path.join(app.getPath('userData'),'programa.json');
-let aj={llena:true,libre:false};try{aj={...aj,...JSON.parse(fs.readFileSync(AJUSTES,'utf8'))}}catch(e){}
+let aj={llena:true,libre:false,res:null};try{aj={...aj,...JSON.parse(fs.readFileSync(AJUSTES,'utf8'))}}catch(e){}
 const guarda=()=>{try{fs.mkdirSync(path.dirname(AJUSTES),{recursive:true});fs.writeFileSync(AJUSTES,JSON.stringify(aj))}catch(e){}};
 function preparaJuegoLinux(){
   if(!LINUX)return;
@@ -28,17 +28,51 @@ if(!app.requestSingleInstanceLock())app.quit();else{
     session.defaultSession.setSpellCheckerEnabled(false);Menu.setApplicationMenu(null);powerSaveBlocker.start('prevent-display-sleep');ventana()});
   app.on('window-all-closed',()=>app.quit())}
 function ventana(){
-  v=new BrowserWindow({width:1280,height:720,minWidth:640,minHeight:360,useContentSize:true,fullscreen:aj.llena,backgroundColor:'#1b1030',title:'Mocha Dinos',show:false,
+  const tam=LINUX&&aj.res&&Number.isInteger(aj.res.w)&&Number.isInteger(aj.res.h)?aj.res:{w:1280,h:720};
+  v=new BrowserWindow({width:tam.w,height:tam.h,minWidth:640,minHeight:360,useContentSize:true,fullscreen:aj.llena,backgroundColor:'#1b1030',title:'Mocha Dinos',show:false,
     webPreferences:{preload:path.join(__dirname,'puente.js'),contextIsolation:true,sandbox:true,spellcheck:false,nodeIntegration:false,autoplayPolicy:'no-user-gesture-required',additionalArguments:['--mocha-version='+(LINUX?versionJuego():app.getVersion())]}});
   v.once('ready-to-show',()=>v.show());
   const w=v.webContents;w.setWindowOpenHandler(()=>({action:'deny'}));w.on('will-navigate',e=>e.preventDefault());w.session.setPermissionRequestHandler((_,p,ok)=>ok(p=='fullscreen'));
   w.on('before-input-event',(e,i)=>{if(i.type=='keyDown'&&!i.isAutoRepeat&&(i.key=='F11'||i.alt&&i.key=='Enter')){e.preventDefault();pantalla()}});
   w.on('did-start-loading',()=>red.fin());w.on('render-process-gone',(_,d)=>{if(d.reason!='clean-exit')w.reload()});
   v.loadURL(CASA+'index.html')}
-function pantalla(){aj.llena=!v.isFullScreen();v.setFullScreen(aj.llena);guarda()}
+function pantalla(){
+  aj.llena=!v.isFullScreen();
+  if(LINUX&&!aj.llena&&aj.res){
+    const nativa=screen.getPrimaryDisplay().size;
+    if(aj.res.w===nativa.width&&aj.res.h===nativa.height)aj.res={w:1280,h:720};
+  }
+  v.setFullScreen(aj.llena);
+  if(LINUX&&!aj.llena&&aj.res){v.setContentSize(aj.res.w,aj.res.h);v.center()}
+  guarda()
+}
 /* guarda y cierra; si algo se queda pegado, igual se cierra a los pocos segundos */
 function sale(){red.fin();session.defaultSession.flushStorageData();setTimeout(()=>app.exit(0),4000);app.quit()}
 ipcMain.on('pantalla',pantalla);ipcMain.on('salir',sale);
+/* Resolución de ventana exclusiva de Linux. Solo ofrece tamaños que caben en el área útil del monitor. */
+function listaResolucionesLinux(){
+  const display=screen.getPrimaryDisplay(),area=display.workAreaSize,nativa=display.size,limiteH=Math.max(360,area.height-8);
+  const candidatas=[[1280,720],[1366,768],[1600,900],[1920,1080],[2560,1440],[3840,2160]];
+  const opciones=candidatas.filter(([w,h])=>(w<=area.width&&h<=limiteH)||(w===nativa.width&&h===nativa.height)).map(([w,h])=>({w,h,n:w===3840?'3840 × 2160 (4K)':`${w} × ${h}`}));
+  if(!opciones.length)opciones.push({w:Math.max(640,Math.min(1280,area.width)),h:Math.max(360,Math.min(720,limiteH)),n:'Ajustada a pantalla'});
+  return opciones;
+}
+function datosResolucionLinux(){
+  const opciones=listaResolucionesLinux(),actual=v&&!v.isDestroyed()?v.getContentSize():[1280,720];
+  let indice=opciones.findIndex(o=>o.w===actual[0]&&o.h===actual[1]);
+  if(indice<0)indice=0;
+  return{opciones,actual:{w:actual[0],h:actual[1],n:`${actual[0]} × ${actual[1]}`},indice};
+}
+function cambiaResolucionLinux(){
+  if(!LINUX||!v||v.isDestroyed())return null;
+  const d=datosResolucionLinux(),siguiente=d.opciones[(d.indice+1)%d.opciones.length];
+  aj.res={w:siguiente.w,h:siguiente.h};const nativa=screen.getPrimaryDisplay().size;aj.llena=siguiente.w===nativa.width&&siguiente.h===nativa.height;guarda();
+  if(v.isFullScreen()!==aj.llena)v.setFullScreen(aj.llena);
+  if(!aj.llena){v.setContentSize(siguiente.w,siguiente.h);v.center()}
+  return{opciones:d.opciones,actual:{w:siguiente.w,h:siguiente.h,n:siguiente.n},indice:d.opciones.findIndex(o=>o.w===siguiente.w&&o.h===siguiente.h)};
+}
+ipcMain.on('resolucion',e=>{e.returnValue=LINUX?datosResolucionLinux():null});
+ipcMain.on('cambiaResolucion',e=>{e.returnValue=LINUX?cambiaResolucionLinux():null});
 ipcMain.on('limite',(e,b)=>{const cambia=aj.libre!=!!b;aj.libre=!!b;if(cambia)guarda();e.returnValue=!!b&&!app.commandLine.hasSwitch('disable-gpu-vsync')});
 /* ---------- jugar en la misma Wi-Fi ---------- */
 const red=require('./red')(s=>{if(v&&!v.isDestroyed())v.webContents.send('red',s)});

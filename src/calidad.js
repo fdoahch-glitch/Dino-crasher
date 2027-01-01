@@ -5,8 +5,9 @@ const CALI=[{n:'Baja',px:1,fx:0},{n:'Media',px:1.6,fx:1},{n:'Alta',px:2.4,fx:2},
 const FPS=[{n:'Auto',v:-1},{n:'60',v:60},{n:'90',v:90},{n:'120',v:120},{n:'144',v:144},{n:'Sin límite',v:0}];
 let nivel=1,FX=1;
 /* nitidez que corresponde a esta pantalla: nunca más puntos de los que tiene */
-const nitidez=()=>{const o=save.opt;if(o.cal<0){if(o.av===undefined)o.av=mideEquipo();nivel=clamp(o.av,0,3)}else nivel=clamp(o.cal,0,3);FX=CALI[nivel].fx;return Math.min(CALI[nivel].px,scl*(devicePixelRatio||1))};
-const nomCal=()=>save.opt.cal<0?'Auto ('+CALI[nivel].n+')':CALI[save.opt.cal].n;
+const maxCalidad=()=>PC&&PC.linux?2:3;
+const nitidez=()=>{const o=save.opt;if(o.cal<0){if(o.av===undefined)o.av=mideEquipo();nivel=clamp(o.av,0,maxCalidad())}else nivel=clamp(o.cal,0,maxCalidad());FX=CALI[nivel].fx;return Math.min(CALI[nivel].px,scl*(devicePixelRatio||1))};
+const nomCal=()=>PC&&PC.linux?CALI[nivel].n:save.opt.cal<0?'Auto ('+CALI[nivel].n+')':CALI[save.opt.cal].n;
 /* pinta capas del tamaño del juego durante un instante y ve qué nivel aguanta el equipo con holgura */
 function mideEquipo(){
   try{const w=1280,h=720,a=document.createElement('canvas'),b=document.createElement('canvas');a.width=b.width=w;a.height=b.height=h;const x=a.getContext('2d',{alpha:false}),y=b.getContext('2d');y.fillStyle='#8fd05288';y.fillRect(0,0,w,h);

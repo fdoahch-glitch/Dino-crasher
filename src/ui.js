@@ -108,7 +108,7 @@ ach(X){scene('noche');drawBg(X,300,time);dim(X,.4);title(X,'Logros');if(backBtn(
    txt(X,d.n,x+w/2,y+238,36,'#ffcf4a','center',{max:w-24});txt(X,off?'Termina la historia para abrirlo':d.f,x+w/2,y+272,17,'#c25d2a','center',{b:1,flat:1,max:w-20});
    d.l.forEach((s,k)=>txt(X,s,x+w/2,y+302+k*25,18,'#5b3222','center',{b:1,flat:1,max:w-24}));
    if(btn(X,'d'+i,x+16,y+H-126-78,w-32,62,on?'Elegido':off?'Cerrado':'Elegir',{c:d.c,n:28,off})&&!off){const era=Game.ins;Game.ins=i==3;if(i<3)save.opt.dif=i;if(era!=Game.ins){charData(Game.hid).sel=undefined;MAP.init()}store();gx(i>1?'roar':'ok');go2('map')}})},
-opt(X){scene('bosque');drawBg(X,900,time);dim(X,.4);title(X,'Opciones');if(backBtn(X,'title'))return;const o=save.opt,w=Math.min(440,(W-70)/2),h=62,sn=k=>o[k]?'sí':'no',pos=(c,i)=>[W/2+(c?10:-w-10),96+i*74];UI.def='cal';
+opt(X){scene('bosque');drawBg(X,900,time);dim(X,.4);title(X,'Opciones');if(backBtn(X,'title'))return;const o=save.opt,w=Math.min(440,(W-70)/2),h=62,sn=k=>o[k]?'sí':'no',pos=(c,i)=>[W/2+(c?10:-w-10),96+i*(PC&&PC.linux?64:74)];UI.def='cal';
   const B=(c,i,id,s,co,n=27)=>btn(X,id,...pos(c,i),w,h,s,{c:co,n}),si=k=>o[k]?'v':'g';
   if(B(0,0,'snd','Sonidos: '+sn('snd'),si('snd'))){o.snd=o.snd?0:1;Snd.on=!!o.snd;Snd.music(o.mus?'menu':null);store()}
   if(B(0,1,'mus','Música: '+sn('mus'),si('mus'))){o.mus=o.mus?0:1;Snd.mus=!!o.mus;Snd.music(o.mus?'menu':null);store()}
@@ -116,10 +116,10 @@ opt(X){scene('bosque');drawBg(X,900,time);dim(X,.4);title(X,'Opciones');if(backB
   if(B(0,3,'vib','Vibración: '+sn('vib'),si('vib'))){o.vib=o.vib?0:1;store();vibra(0,.8,220)}
   if(B(0,4,'ctl','Controles','z')){oye=null;go2('ctl');return}
   if(B(0,5,'intro','Ver el inicio otra vez','m'))pelicula(()=>go2('opt'));
-  if(B(1,0,'cal','Calidad: '+nomCal(),'a')){o.cal=o.cal>=3?-1:o.cal+1;if(o.cal<0)delete o.av;store();resize()}
+  if(B(1,0,'cal','Calidad: '+nomCal(),'a')){if(PC&&PC.linux){o.cal=(Math.max(0,nivel)+1)%3;delete o.av}else{o.cal=o.cal>=3?-1:o.cal+1;if(o.cal<0)delete o.av}store();resize()}
   if(B(1,1,'fps','Cuadros por segundo: '+nomFps(),'a',25)){o.fps=(o.fps+1)%FPS.length;lento=0;store();if(PC&&PC.limite(o.fps==FPS.length-1))toast('Casi listo','Sin límite empieza al volver a abrir el juego')}
   if(B(1,2,'vfps','Mostrar cuadros: '+sn('vfps'),si('vfps'))){o.vfps=o.vfps?0:1;store()}
-  let f=3;if(puedeLlena()&&B(1,f++,'fs','Pantalla completa','z'))pantallaLlena();if(APP&&B(1,f++,'act',nomAct(),'v'))actualiza();
+  let f=3;if(PC&&PC.linux){const r=UI.resLinux||(UI.resLinux=PC.resolucion());if(B(1,f++,'res','Resolución: '+(r?r.actual.n:'Automática'),'z')){const n=PC.cambiaResolucion();if(n){UI.resLinux=n;toast('Resolución aplicada',n.actual.n)}}}if(puedeLlena()&&B(1,f++,'fs','Pantalla completa','z'))pantallaLlena();if(APP&&B(1,f++,'act',nomAct(),'v'))actualiza();
   if(B(1,f,'del',UI.sure?'¿Seguro? Toca otra vez':'Borrar partida','r')){if(UI.sure){UI.sure=0;const op=o;try{localStorage.removeItem(KEY)}catch(e){}loadSave();save.opt=op;store();go2('title')}else UI.sure=1}if(UI.t<.1)UI.sure=0;
   txt(X,CALI[nivel].n+' · '+cv.width+'×'+cv.height+(VERSION?' · Versión '+VERSION:''),W/2,H-28,18,'#fffbe0','center',{b:1,lw:4})},
 /* cambiar teclas y botones */
