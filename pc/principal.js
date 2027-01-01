@@ -42,9 +42,9 @@ function sale(){red.fin();session.defaultSession.flushStorageData();setTimeout((
 ipcMain.on('pantalla',pantalla);ipcMain.on('salir',sale);
 /* Resolución de ventana exclusiva de Linux. Solo ofrece tamaños que caben en el área útil del monitor. */
 function listaResolucionesLinux(){
-  const area=screen.getPrimaryDisplay().workAreaSize,limiteH=Math.max(360,area.height-8);
+  const display=screen.getPrimaryDisplay(),area=display.workAreaSize,nativa=display.size,limiteH=Math.max(360,area.height-8);
   const candidatas=[[1280,720],[1366,768],[1600,900],[1920,1080],[2560,1440],[3840,2160]];
-  const opciones=candidatas.filter(([w,h])=>w<=area.width&&h<=limiteH).map(([w,h])=>({w,h,n:w===3840?'3840 × 2160 (4K)':`${w} × ${h}`}));
+  const opciones=candidatas.filter(([w,h])=>(w<=area.width&&h<=limiteH)||(w===nativa.width&&h===nativa.height)).map(([w,h])=>({w,h,n:w===3840?'3840 × 2160 (4K)':`${w} × ${h}`}));
   if(!opciones.length)opciones.push({w:Math.max(640,Math.min(1280,area.width)),h:Math.max(360,Math.min(720,limiteH)),n:'Ajustada a pantalla'});
   return opciones;
 }
@@ -57,9 +57,9 @@ function datosResolucionLinux(){
 function cambiaResolucionLinux(){
   if(!LINUX||!v||v.isDestroyed())return null;
   const d=datosResolucionLinux(),siguiente=d.opciones[(d.indice+1)%d.opciones.length];
-  aj.res={w:siguiente.w,h:siguiente.h};aj.llena=false;guarda();
-  if(v.isFullScreen())v.setFullScreen(false);
-  v.setContentSize(siguiente.w,siguiente.h);v.center();
+  aj.res={w:siguiente.w,h:siguiente.h};const nativa=screen.getPrimaryDisplay().size;aj.llena=siguiente.w===nativa.width&&siguiente.h===nativa.height;guarda();
+  if(v.isFullScreen()!==aj.llena)v.setFullScreen(aj.llena);
+  if(!aj.llena){v.setContentSize(siguiente.w,siguiente.h);v.center()}
   return datosResolucionLinux();
 }
 ipcMain.on('resolucion',e=>{e.returnValue=LINUX?datosResolucionLinux():null});
